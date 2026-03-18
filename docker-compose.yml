@@ -1,0 +1,42 @@
+
+services:
+  # 1. THE BRAIN: NestJS API Gateway
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_URL=postgres://user:pass@postgres:5432/aura_db
+      - AI_SERVICE_URL=http://ai-processor:8000
+      - LIVEKIT_URL=http://livekit-server:7880
+    depends_on:
+      - postgres
+      - ai-processor
+
+  # 2. THE INTELLIGENCE: FastAPI (Python)
+  ai-processor:
+    build: ./services/ai-processor
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    # No ports exposed to the public! Only the Gateway can talk to this.
+
+  # 3. THE VOICE: LiveKit Agent (Python Worker)
+  livekit-worker:
+    build: ./services/livekit-worker
+    environment:
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+    # This connects out to the LiveKit server or local instance
+
+  # 4. THE DATA: PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=aura_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
