@@ -1,3 +1,5 @@
+@custom-variant dark (&:is(.dark *));
+
 /* Base Tailwind layer and CSS variables */
 @layer base {
   :root {
