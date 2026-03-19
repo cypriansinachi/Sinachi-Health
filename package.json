@@ -1,6 +1,7 @@
 {
   "name": "aura-health-monorepo",
   "private": true,
+  "packageManager": "pnpm@10.26.2",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
