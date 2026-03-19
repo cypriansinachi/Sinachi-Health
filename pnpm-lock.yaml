@@ -17,10 +17,10 @@ importers:
 
   apps/dashboard:
     dependencies:
-      '@aura/types':
+      '@sinachi/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@aura/ui':
+      '@sinachi/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       next:
@@ -63,10 +63,10 @@ importers:
 
   apps/portal:
     dependencies:
-      '@aura/types':
+      '@sinachi/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@aura/ui':
+      '@sinachi/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       next:

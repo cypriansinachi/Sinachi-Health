@@ -6,7 +6,7 @@ services:
     ports:
       - "4000:4000"
     environment:
-      - DATABASE_URL=postgres://user:pass@postgres:5432/aura_db
+      - DATABASE_URL=postgres://user:pass@postgres:5432/sinachi_db
       - AI_SERVICE_URL=http://ai-processor:8000
       - LIVEKIT_URL=http://livekit-server:7880
     depends_on:
@@ -34,7 +34,7 @@ services:
     environment:
       - POSTGRES_USER=user
       - POSTGRES_PASSWORD=pass
-      - POSTGRES_DB=aura_db
+      - POSTGRES_DB=sinachi_db
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

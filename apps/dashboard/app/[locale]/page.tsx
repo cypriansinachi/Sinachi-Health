@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, ThemeToggle } from '@aura/ui';
+import { Button, ThemeToggle } from '@sinachi/ui';
 import {useTranslations} from 'next-intl';
 
 export default function Home() {

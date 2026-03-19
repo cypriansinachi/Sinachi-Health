@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ThemeToggle } from "@aura/ui";
+import { ThemeToggle } from "@sinachi/ui";
 import {useTranslations} from 'next-intl';
 
 export default function Home() {

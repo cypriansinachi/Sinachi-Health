@@ -1,4 +1,4 @@
 @import "tailwindcss";
-@import "@aura/ui/theme.css";
+@import "@sinachi/ui/theme.css";
 
 @source "../../../../packages/ui/src";

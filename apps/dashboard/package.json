@@ -1,5 +1,5 @@
 {
-  "name": "@aura/dashboard",
+  "name": "@sinachi/dashboard",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,8 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@aura/types": "workspace:*",
-    "@aura/ui": "workspace:*",
+    "@sinachi/types": "workspace:*",
+    "@sinachi/ui": "workspace:*",
     "next": "16.2.0",
     "next-intl": "^4.8.3",
     "react": "19.2.4",

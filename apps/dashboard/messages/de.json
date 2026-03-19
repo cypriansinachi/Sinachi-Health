@@ -1,7 +1,7 @@
 {
   "Dashboard": {
-    "title": "Willkommen beim Aura Health Dashboard",
-    "description": "Diese Seite beweist, dass die @aura/ui und Tailwind-Konfiguration perfekt funktioniert!",
-    "button": "Klick mich (@aura/ui)"
+    "title": "Willkommen beim Sinachi Health Dashboard",
+    "description": "Diese Seite beweist, dass die @sinachi/ui und Tailwind-Konfiguration perfekt funktioniert!",
+    "button": "Klick mich (@sinachi/ui)"
   }
 }

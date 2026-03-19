@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ThemeProvider } from "@aura/ui";
+import { ThemeProvider } from "@sinachi/ui";
 import "./globals.css";
 import {NextIntlClientProvider} from 'next-intl';
 import {getMessages} from 'next-intl/server';
@@ -7,8 +7,8 @@ import {notFound} from 'next/navigation';
 import {routing} from '../../i18n/routing';
 
 export const metadata: Metadata = {
-  title: "Aura Health Dashboard",
-  description: "Aura Health Medical Dashboard",
+  title: "Sinachi Health Dashboard",
+  description: "Sinachi Health Medical Dashboard",
 };
 
 export default async function RootLayout({
