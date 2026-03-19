@@ -1,0 +1,7 @@
+{
+  "Dashboard": {
+    "title": "Welcome to Aura Health Dashboard",
+    "description": "This page proves the @aura/ui and Tailwind configuration is working perfectly!",
+    "button": "Click Me (Styled from @aura/ui)"
+  }
+}
