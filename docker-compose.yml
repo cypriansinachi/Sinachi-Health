@@ -38,5 +38,19 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  # 5. THE MESSAGE BROKER: RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: sinachi-rabbitmq
+    ports:
+      - "5672:5672"   # AMQP protocol port (NestJS)
+      - "15672:15672" # Web Management UI
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
 volumes:
   postgres_data:
+  rabbitmq_data:
