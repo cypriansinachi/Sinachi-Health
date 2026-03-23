@@ -1,42 +1,50 @@
 
 services:
-  # 1. THE BRAIN: NestJS API Gateway
-  api-gateway:
-    build: ./services/api-gateway
-    ports:
-      - "4000:4000"
-    environment:
-      - DATABASE_URL=postgres://user:pass@postgres:5432/sinachi_db
-      - AI_SERVICE_URL=http://ai-processor:8000
-      - LIVEKIT_URL=http://livekit-server:7880
-    depends_on:
-      - postgres
-      - ai-processor
+  # # 1. THE BRAIN: NestJS API Gateway
+  # # (Commented out because during active development, it is 100x faster to run this 
+  # # natively on your Mac using `npm run start:dev` to get Hot-Reloading, rather than 
+  # # waiting for Docker to rebuild a container every time you save a file!)
+  # api-gateway:
+  #   build: ./services/api-gateway
+  #   ports:
+  #     - "4000:4000"
+  #   env_file:
+  #     - ./services/api-gateway/.env
+  #   depends_on:
+  #     - postgres
+  #     # - ai-processor
 
-  # 2. THE INTELLIGENCE: FastAPI (Python)
-  ai-processor:
-    build: ./services/ai-processor
-    environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-    # No ports exposed to the public! Only the Gateway can talk to this.
+  # # 2. THE INTELLIGENCE: FastAPI (Python)
+  # ai-processor:
+  #   build: ./services/ai-processor
+  #   # The AI Processor has its own independent .env file!
+  #   env_file:
+  #     - ./services/ai-processor/.env
+  #   # No ports exposed to the public! Only the Gateway can talk to this.
 
-  # 3. THE VOICE: LiveKit Agent (Python Worker)
-  livekit-worker:
-    build: ./services/livekit-worker
-    environment:
-      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
-      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
-    # This connects out to the LiveKit server or local instance
+  # # 3. THE VOICE: LiveKit Agent (Python Worker)
+  # livekit-worker:
+  #   build: ./services/livekit-worker
+  #   # The LiveKit Worker points to its own local env file
+  #   env_file:
+  #     - ./services/livekit-worker/.env
+  #   # This connects out to the LiveKit server or local instance
 
   # 4. THE DATA: PostgreSQL
   postgres:
     image: postgres:15-alpine
     environment:
-      - POSTGRES_USER=user
-      - POSTGRES_PASSWORD=pass
+      # These are intentionally hardcoded dummy credentials for LOCAL DEVELOPMENT ONLY.
+      # Production passwords will be completely different and stored per-service.
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=localdevpass
       - POSTGRES_DB=sinachi_db
+    ports:
+      - "5432:5432"  # Exposed to our Mac so Prisma/TypeORM can connect!
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      # This magical script auto-creates our microservice databases on startup!
+      - ./infrastructure/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init.sql
 
   # 5. THE MESSAGE BROKER: RabbitMQ
   rabbitmq:
@@ -46,6 +54,7 @@ services:
       - "5672:5672"   # AMQP protocol port (NestJS)
       - "15672:15672" # Web Management UI
     environment:
+      # Local Dev Dummy Credentials
       - RABBITMQ_DEFAULT_USER=guest
       - RABBITMQ_DEFAULT_PASS=guest
     volumes:
