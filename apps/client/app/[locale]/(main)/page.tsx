@@ -1,7 +1,6 @@
 "use client";
 
 import { Button, Logo } from '@sinachi/ui';
-import { useTranslations } from 'next-intl';
 import { useQueryState } from 'nuqs';
 
 export default function MarketingPage() {

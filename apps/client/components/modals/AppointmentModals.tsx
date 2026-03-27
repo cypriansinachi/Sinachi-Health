@@ -65,7 +65,13 @@ export function BookAppointmentModal() {
 /**
  * 2. View Appointment Details (Premium UI)
  */
-export function ViewAppointmentModal({ appointmentId }: { appointmentId: string }) {
+export function ViewAppointmentModal({ 
+  appointmentId, 
+  patientId 
+}: { 
+  appointmentId: string;
+  patientId?: string | null;
+}) {
   const [_, setModal] = useQueryState('appointment');
 
   return (
@@ -74,7 +80,9 @@ export function ViewAppointmentModal({ appointmentId }: { appointmentId: string 
       <div className="bg-gradient-to-br from-teal-500/10 to-purple-500/10 p-8 border-b border-white/10">
         <div className="flex justify-between items-start">
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-600 dark:text-teal-400">Appointment ID: {appointmentId}</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-600 dark:text-teal-400">
+              Appointment ID: {appointmentId} {patientId ? `• Patient: ${patientId}` : ''}
+            </span>
             <DialogTitle className="text-3xl font-black tracking-tighter">Medical Consultation</DialogTitle>
             <div className="flex items-center gap-2 mt-2">
               <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
