@@ -1,64 +1,246 @@
 @custom-variant dark (&:is(.dark *));
 
-/* Base Tailwind layer and CSS variables */
+@theme {
+  /* Restored Core Brand Palette */
+  --color-brand-primary: #006D77;
+  /* Deep Ocean Teal */
+  --color-brand-secondary: #83C5BE;
+  /* Soft Sage Green */
+  --color-brand-accent: #FF6B6B;
+  /* Warm Coral */
+
+  /* Functional UI Colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  /* Feedback Colors */
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+
+  /* Text Colors */
+  --color-text-dark: var(--text-dark);
+  --color-text-medium: var(--text-medium);
+  --color-text-muted: var(--text-muted);
+  --color-text-light: var(--text-light);
+
+  /* Shortcuts */
+  --color-primary: var(--brand-primary);
+  --color-secondary: var(--brand-secondary);
+
+  --radius-lg: 1.25rem;
+  --radius-md: calc(1.25rem - 4px);
+  --radius-sm: calc(1.25rem - 8px);
+
+  /* Shadows */
+  --shadow-premium: var(--premium-shadow);
+
+  /* Animations */
+  --animate-gradient-shift: gradient-shift 6s ease infinite;
+  --animate-shimmer: shimmer 2.5s infinite linear;
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.5s ease-out forwards;
+
+  /* Typography */
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  @keyframes gradient-shift {
+    0% {
+      background-position: 0% 50%;
+    }
+
+    50% {
+      background-position: 100% 50%;
+    }
+
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  @keyframes float {
+
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Base Styles */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --brand-primary: #006D77;
+    --brand-primary-hover: #005861;
+    --brand-secondary: #83C5BE;
+    --brand-secondary-hover: #72b0a9;
+    --brand-accent: #FF6B6B;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --background: #F8FAFC;
+    --foreground: #1E2937;
+    --surface: #FFFFFF;
+    --muted: #F1F5F9;
+    --border: #E2E8F0;
 
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
+    --success: #10B981;
+    --error: #EF4444;
+    --warning: #F59E0B;
+    --info: #3B82F6;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --border: 214.3 31.8% 91.4%;
+    --text-dark: #1E2937;
+    --text-medium: #334155;
+    --text-muted: #64748B;
+    --text-light: #FFFFFF;
+    --premium-shadow: 0px 18px 40px rgba(0, 109, 119, 0.08);
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --brand-primary: #006D77;
+    --brand-primary-hover: #008fa0;
+    --brand-secondary: #83C5BE;
+    --brand-secondary-hover: #a1d4cf;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --background: #0F172A;
+    --foreground: #F8FAFC;
+    --surface: #1E2937;
+    --muted: #334155;
+    --border: #334155;
 
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --success: #34D399;
+    --error: #F87171;
+    --warning: #FBBF24;
+    --info: #60A5FA;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --border: 217.2 32.6% 17.5%;
+    --text-dark: #F1F5F9;
+    --text-medium: #CBD5E1;
+    --text-muted: #94A3B8;
+    --premium-shadow: 0px 18px 40px rgba(0, 0, 0, 0.4);
   }
-}
 
-@theme {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-border: hsl(var(--border));
-
-  --color-brand-blue: #0f172a;
-  
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
-}
-
-@layer base {
   * {
     border-color: var(--border);
   }
+
+
   body {
     background-color: var(--background);
     color: var(--foreground);
+    @apply antialiased;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss02", "ss03", "cv02", "cv03", "cv04";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .animate-gradient {
+    @apply animate-gradient-shift;
+    background-size: 200% 200%;
+  }
+
+  .animate-shimmer {
+    @apply animate-shimmer;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.05) 50%,
+        transparent 100%);
+    background-size: 200% 100%;
+  }
+
+  /* Glassmorphism */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.01);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  .dark .glass-card {
+    background: rgba(15, 23, 42, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .glass-icon-button {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glass-icon-button:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: scale(1.05);
+  }
+
+  /* Gradient Utilities */
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-primary via-brand-secondary to-brand-accent;
+  }
+
+  /* Shimmer Effects */
+  .shimmer-text {
+    background: linear-gradient(90deg,
+        var(--text-dark) 0%,
+        var(--brand-secondary) 50%,
+        var(--text-dark) 100%);
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
