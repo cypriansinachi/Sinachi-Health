@@ -29,7 +29,7 @@ export default function MarketingPage() {
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-brand-primary/20 bg-brand-primary/5 text-xs font-bold text-brand-primary uppercase tracking-[0.2em] animate-fade-in animate-delay-1">
              The Future of Medical Care
           </div>
-          <h1 className="text-6xl md:text-8xl font-black tracking-tight leading-[1.05] animate-fade-in animate-delay-1 max-w-4xl">
+          <h1 className="text-6xl md:text-8xl font-extrabold tracking-tight leading-[1.05] animate-fade-in animate-delay-1 max-w-4xl">
              Your Health, Unified in One <span className="text-gradient">Hub.</span>
           </h1>
           <p className="text-xl text-text-medium max-w-2xl leading-relaxed animate-fade-in animate-delay-2">
@@ -55,7 +55,7 @@ export default function MarketingPage() {
             { title: 'Health Wallet', desc: 'A dedicated financial ecosystem for easy clinic payments and pharmaceutical shopping.' }
           ].map((feature, i) => (
             <div key={i} className="bg-surface/30 backdrop-blur-xl p-10 rounded-[2.5rem] border border-border/10 shadow-premium hover:scale-[1.02] transition-all cursor-default">
-              <h3 className="text-2xl font-black mb-4">{feature.title}</h3>
+              <h3 className="text-2xl font-bold mb-4">{feature.title}</h3>
               <p className="text-text-medium leading-relaxed font-medium opacity-80">{feature.desc}</p>
             </div>
           ))}

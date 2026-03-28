@@ -9,7 +9,7 @@ export default function HubPage() {
       <header className="h-20 border-b border-border/10 px-8 flex items-center justify-between bg-surface/40 backdrop-blur-xl fixed top-0 left-0 right-0 z-50">
         <div className="flex items-center gap-3">
           <Logo size={32} variant="icon" />
-          <span className="text-lg font-black tracking-tighter">SINACHI <span className="text-brand-primary">HUB</span></span>
+          <span className="text-lg font-bold tracking-tighter uppercase text-foreground">SINACHI <span className="text-brand-primary">HUB</span></span>
         </div>
         <div className="flex gap-4">
           <Button variant="ghost" size="sm">Explore</Button>
@@ -20,7 +20,7 @@ export default function HubPage() {
 
       <main className="max-w-5xl mx-auto pt-32 px-6 w-full flex flex-col gap-12">
         <div className="flex flex-col gap-4">
-          <h1 className="text-4xl font-extrabold">Public Feed</h1>
+          <h1 className="text-4xl font-bold tracking-tight">Public Feed</h1>
           <p className="text-text-medium">Welcome to the Hub—the central place for health knowledge and community stories.</p>
         </div>
 
@@ -40,14 +40,14 @@ export default function HubPage() {
           ].map((post, k) => (
             <div key={k} className="group bg-surface hover:shadow-premium p-8 rounded-[2rem] border border-border/20 transition-all cursor-pointer flex flex-col gap-6">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 bg-surface ring-1 ring-border rounded-lg text-text-muted">{post.date}</span>
+                <span className="text-xs font-semibold uppercase tracking-widest px-3 py-1 bg-surface ring-1 ring-border rounded-lg text-text-muted">{post.date}</span>
                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: post.color }} />
               </div>
-              <h3 className="text-2xl font-black group-hover:text-brand-primary transition-colors leading-tight">{post.title}</h3>
+              <h3 className="text-2xl font-bold group-hover:text-brand-primary transition-colors leading-tight">{post.title}</h3>
               <div className="mt-auto flex items-center justify-between pt-6 border-t border-border/10">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-brand-primary/10 flex items-center justify-center text-[10px] font-black text-brand-primary">{post.author[0]}</div>
-                  <span className="text-sm font-bold opacity-80">{post.author}</span>
+                  <div className="w-8 h-8 rounded-full bg-brand-primary/10 flex items-center justify-center text-[10px] font-bold text-brand-primary">{post.author[0]}</div>
+                  <span className="text-sm font-semibold opacity-80">{post.author}</span>
                 </div>
                 <Button variant="ghost" size="sm" className="text-xs font-bold uppercase group-hover:translate-x-1 transition-transform">Read More →</Button>
               </div>

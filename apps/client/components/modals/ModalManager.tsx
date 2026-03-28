@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useQueryState } from 'nuqs';
 import { useModalStore } from '../../store/modalStore';
-import { Dialog } from '@sinachi/ui';
+import { Dialog, Heading, Text } from '@sinachi/ui';
 
 // Feature Modules (Standardized Domain Pattern)
 import * as AppointmentModals from './AppointmentModals';
@@ -56,11 +56,12 @@ export function ModalManager() {
         </Dialog>
       )}
 
-      {/* 🚀 Feature: Multi-Purpose Views */}
+      {/* 🚀 Feature: Diagnostic/Multi-Purpose Views */}
       {view && (
         <Dialog open={true} onOpenChange={() => setView(null)}>
-           <div className="p-20 border-2 rounded-[2.5rem] bg-zinc-50 dark:bg-zinc-900 shadow-premium text-center">
-             System View: {view}
+           <div className="p-10 border border-border rounded-[20px] bg-surface shadow-premium">
+              <Heading variant="h5" className="font-bold mb-4">Diagnostic Review</Heading>
+              <Text className="text-foreground/60 italic">Lab records for 'View: {view}' are being retrieved from the Sinachi EHR Cloud...</Text>
            </div>
         </Dialog>
       )}

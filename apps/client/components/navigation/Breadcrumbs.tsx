@@ -58,11 +58,11 @@ export function Breadcrumbs() {
           <React.Fragment key={path}>
             <ChevronRight size={12} className="text-text-muted/40 shrink-0" />
             {isLast ? (
-              <span className="text-sm font-black text-foreground tracking-tight px-2 py-1 bg-surface/50 dark:bg-zinc-800 rounded-lg shadow-sm border border-border/10">
+              <span className="text-sm font-bold text-foreground tracking-tight px-2 py-1 bg-surface/50 dark:bg-zinc-800 rounded-lg shadow-sm border border-border/10">
                 {getLabel(segment)}
               </span>
             ) : (
-              <Link href={path} className="text-sm font-bold text-text-muted hover:text-brand-primary transition-colors whitespace-nowrap">
+              <Link href={path} className="text-sm font-medium text-text-muted hover:text-brand-primary transition-colors whitespace-nowrap">
                 {getLabel(segment)}
               </Link>
             )}
