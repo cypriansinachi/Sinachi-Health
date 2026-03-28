@@ -7,9 +7,9 @@ import {
   Clock,
   CreditCard,
   MapPin,
-  ExternalLink,
+  ArrowSquareOut,
   Stethoscope
-} from "lucide-react";
+} from "@phosphor-icons/react";
 
 /**
  * 🎯 Feature: Appointment Modals
@@ -136,7 +136,7 @@ export function ViewAppointmentModal({
             </div>
             <Button size="sm" variant="outline" className="rounded-xl font-bold gap-2">
               Add to Calendar
-              <ExternalLink className="w-3 h-3" />
+              <ArrowSquareOut size={12} />
             </Button>
           </div>
         </div>

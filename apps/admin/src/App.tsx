@@ -1,15 +1,15 @@
 import { 
   Users, 
-  LayoutDashboard, 
+  SquaresFour, 
   Hospital, 
-  Settings, 
-  Activity, 
+  Gear, 
+  Pulse, 
   Bell, 
-  Search,
+  MagnifyingGlass,
   ShieldCheck,
-  TrendingUp,
+  TrendUp,
   CreditCard
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { Button, Logo } from '@sinachi/ui';
 import { ThemeToggle } from './components/theme/ThemeToggle';
 import { useQueryState } from 'nuqs';
@@ -26,16 +26,16 @@ function App() {
         <Logo size={32} variant="short" />
         
         <nav className="flex-1 flex flex-col gap-2">
-          <NavItem icon={<LayoutDashboard size={20} />} label="Overview" active />
+          <NavItem icon={<SquaresFour size={20} />} label="Overview" active />
           <NavItem icon={<Hospital size={20} />} label="Clinics" />
           <NavItem icon={<Users size={20} />} label="Doctors" />
-          <NavItem icon={<Activity size={20} />} label="System Pulse" />
+          <NavItem icon={<Pulse size={20} />} label="System Pulse" />
           <NavItem icon={<ShieldCheck size={20} />} label="Verifications" />
           <NavItem icon={<CreditCard size={20} />} label="Transactions" />
           
           <div className="mt-8 pt-8 border-t border-border/10 flex flex-col gap-2">
              <div onClick={() => { setView('settings'); setUser('self'); }}>
-               <NavItem icon={<Settings size={20} />} label="Settings" />
+               <NavItem icon={<Gear size={20} />} label="Settings" />
              </div>
           </div>
         </nav>
@@ -54,7 +54,7 @@ function App() {
         {/* Header */}
         <header className="h-20 border-b border-border/40 flex items-center justify-between px-10 bg-surface/30 backdrop-blur-xl">
           <div className="flex items-center gap-4 bg-surface/60 border border-border/20 px-4 py-2 rounded-xl w-96 group focus-within:ring-2 focus-within:ring-brand-primary/20 transition-all">
-            <Search size={18} className="text-text-muted" />
+            <MagnifyingGlass size={18} className="text-text-muted" />
             <input type="text" placeholder="Search clinics, docs, or logs..." className="bg-transparent border-none outline-none text-sm w-full" />
           </div>
 
@@ -86,7 +86,7 @@ function App() {
 
           {/* Stats Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <StatCard label="Total Revenue" value="$42,380.00" trend="+12.5%" icon={<TrendingUp size={24} />} color="var(--brand-primary)" />
+            <StatCard label="Total Revenue" value="$42,380.00" trend="+12.5%" icon={<TrendUp size={24} />} color="var(--brand-primary)" />
             <StatCard label="Active Clinics" value="154" trend="+4" icon={<Hospital size={24} />} color="var(--brand-secondary)" />
             <StatCard label="Patients Registered" value="12,482" trend="+340" icon={<Users size={24} />} color="var(--success)" />
             <StatCard label="Pending Verifications" value="28" trend="Urgent" icon={<ShieldCheck size={24} />} color="var(--brand-accent)" />
@@ -109,7 +109,7 @@ function App() {
                   <div key={i} onClick={() => setItem(item.id)} className="flex items-center justify-between py-5 border-b border-border/10 last:border-0 hover:bg-surface/50 px-4 rounded-xl transition-all cursor-pointer group">
                     <div className="flex items-center gap-4">
                       <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-brand-primary border border-border/40 group-hover:scale-110 transition-transform">
-                        <Activity size={18} />
+                        <Pulse size={18} />
                       </div>
                       <div>
                         <p className="font-bold">{item.name}</p>

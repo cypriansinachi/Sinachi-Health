@@ -4,3 +4,6 @@ export * from './components/typography';
 export * from './components/card';
 export * from './components/input';
 export * from './components/dialog';
+export * from './components/tabs';
+export * from './components/date-select';
+export * from './lib/utils';

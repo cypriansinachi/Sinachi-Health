@@ -3,18 +3,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname, useParams } from 'next/navigation';
-import { ChevronRight, Home } from 'lucide-react';
+import { CaretRight, House } from '@phosphor-icons/react';
 
-/**
- * 🗺️ Architectural Breadcrumbs System
- * -----------------------------------
- * This component dynamically generates human-readable navigation paths 
- * based on the current URL structure. It automatically handles:
- * - I18n locale stripping
- * - Human-friendly title conversion (kebab-case to Title Case)
- * - Semantic static route mapping
- * - Active vs. Inactive state styling
- */
+
 
 const breedcrumbLabels: Record<string, string> = {
   portal: 'Dashboard',
@@ -47,7 +38,7 @@ export function Breadcrumbs() {
   return (
     <nav aria-label="Breadcrumb" className="flex items-center gap-3 overflow-x-auto no-scrollbar py-2 animate-fade-in">
       <Link href={`/${locale}/portal`} className="text-text-muted hover:text-brand-primary transition-colors flex items-center">
-        <Home size={14} className="mr-0.5" />
+        <House size={14} className="mr-0.5" />
       </Link>
 
       {segments.map((segment, index) => {
@@ -56,7 +47,7 @@ export function Breadcrumbs() {
 
         return (
           <React.Fragment key={path}>
-            <ChevronRight size={12} className="text-text-muted/40 shrink-0" />
+            <CaretRight size={12} className="text-text-muted/40 shrink-0" />
             {isLast ? (
               <span className="text-sm font-bold text-foreground tracking-tight px-2 py-1 bg-surface/50 dark:bg-zinc-800 rounded-lg shadow-sm border border-border/10">
                 {getLabel(segment)}

@@ -1,5 +1,5 @@
 import { DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@sinachi/ui";
-import { Settings, User, Shield } from "lucide-react";
+import { Gear, User, Shield } from "@phosphor-icons/react";
 
 /**
  * 🎯 Feature: User Management Modals
@@ -16,7 +16,7 @@ export function UserSettingsModal({ userId }: { userId?: string }) {
     <DialogContent className="max-w-2xl">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
-          <Settings className="w-5 h-5" /> 
+          <Gear className="w-5 h-5" /> 
           Account Settings {userId ? `(ID: ${userId})` : ''}
         </DialogTitle>
         <DialogDescription>
