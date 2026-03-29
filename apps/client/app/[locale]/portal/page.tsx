@@ -13,7 +13,8 @@ import {
    SelectItem,
    DateSelect,
    Flex,
-   Stack,
+   VStack,
+   HStack,
    Grid,
    MetricCard as UICard,
    Badge,
@@ -70,25 +71,25 @@ export default function Home() {
    const currentDiag = diagnoses[activeDiagnosis] || diagnoses['Heart Rhythm'];
 
    return (
-      <Stack gap={{ initial: 6, lg: 8 }} className="pb-20">
+      <VStack gap={{ initial: 6, lg: 8 }} className="pb-20">
          {/* Greeting Header*/}
          <Flex align="center" justify="between" className="border-b border-border/10 pb-6">
-            <Stack gap={1}>
+            <VStack gap={1}>
                <Heading variant="h4" as="h1" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-3">
                   Good Morning, Monica! 👋
                </Heading>
-            </Stack>
+            </VStack>
          </Flex>
 
          <Grid cols={{ initial: 1, lg: 12 }} gap={{ initial: 6, lg: 8 }}>
             {/* 🏥 Left Perspective: Clinical Workspace (8/12) */}
-            <Stack className="lg:col-span-8" gap={{ initial: 6, lg: 8 }}>
+            <VStack className="lg:col-span-8" gap={{ initial: 6, lg: 8 }}>
 
                {/* 💓 Health Overview (Reference 2 Style) */}
-               <Stack gap={6}>
-                  <Flex direction={{ initial: 'col', sm: 'row' }} align={{ initial: 'start', sm: 'center' }} justify="between" gap={4}>
+               <VStack gap={6}>
+                  <HStack direction={{ initial: 'col', sm: 'row' }} align={{ initial: 'start', sm: 'center' }} justify="between" gap={4}>
                      <Heading variant="h5" className="font-black tracking-tight text-foreground">Health Overview</Heading>
-                     <Flex align="center" gap={4} className="w-full sm:w-auto">
+                     <HStack align="center" gap={4} className="w-full sm:w-auto">
                         <Select value={category || 'Heart'} onValueChange={setCategory}>
                            <SelectTrigger className="w-[140px]">
                               <SelectValue placeholder="Category" />
@@ -102,8 +103,8 @@ export default function Home() {
                         <Show when={true} className="hidden sm:flex">
                            <DateSelect />
                         </Show>
-                     </Flex>
-                  </Flex>
+                     </HStack>
+                  </HStack>
 
                   <Grid cols={{ initial: 1, sm: 2, lg: 4 }} gap={{ initial: 4, lg: 5 }}>
                      <UICard
@@ -143,13 +144,13 @@ export default function Home() {
                         bg="bg-brand-primary/5"
                      />
                   </Grid>
-               </Stack>
+               </VStack>
 
                {/* 🧬 History of Diagnosis (Reference 2 Style) */}
-               <Stack className="bg-surface/40 border border-border/60 rounded-[24px] p-6 lg:p-8 relative overflow-hidden group shadow-sm hover:shadow-premium transition-all" gap={8}>
-                  <Flex direction={{ initial: 'col', sm: 'row' }} align={{ initial: 'start', sm: 'center' }} justify="between" gap={6} className="relative z-20">
+               <VStack className="bg-surface/40 border border-border/60 rounded-[24px] p-6 lg:p-8 relative overflow-hidden group shadow-sm hover:shadow-premium transition-all" gap={8}>
+                  <HStack direction={{ initial: 'col', sm: 'row' }} align={{ initial: 'start', sm: 'center' }} justify="between" gap={6} className="relative z-20">
                      <Heading variant="h5" className="font-black tracking-tight text-foreground">History of Diagnosis</Heading>
-                     <Flex align="center" gap={4} className="w-full sm:w-auto">
+                     <HStack align="center" gap={4} className="w-full sm:w-auto">
                         <Button
                            variant="ghost"
                            onClick={() => setView('diagnostic')}
@@ -160,10 +161,10 @@ export default function Home() {
                         <Show when={true} className="hidden sm:flex">
                            <DateSelect />
                         </Show>
-                     </Flex>
-                  </Flex>
+                     </HStack>
+                  </HStack>
 
-                  <Flex direction={{ initial: 'col', xl: 'row' }} align="center" gap={{ initial: 10, lg: 12 }} className="relative z-10">
+                  <Flex direction={{ initial: 'row', md: 'col' }} align="center" gap={{ initial: 10, lg: 12 }} className="relative z-10">
                      {/* Detailed Anatomical Body Placeholder */}
                      <Flex direction="col" align="center" justify="center" className="relative w-full max-w-[320px] aspect-[1/1.6] p-4">
                         <div className="absolute inset-0 bg-brand-primary/5 rounded-full blur-[100px] animate-pulse" />
@@ -215,19 +216,19 @@ export default function Home() {
                      </Flex>
 
                      {/* Detail Card Overlay: Reference 2 Style */}
-                     <Stack key={activeDiagnosis} gap={8} className="flex-1 w-full max-w-md bg-surface border border-border/60 rounded-[32px] p-8 shadow-premium relative z-10 animate-in fade-in zoom-in-95 slide-in-from-right-12 duration-700 ease-out-quint">
-                        <Flex align="start" justify="between">
-                           <Flex align="center" gap={4}>
+                     <VStack key={activeDiagnosis} gap={8} className="flex-1 w-full max-w-md bg-surface border border-border/60 rounded-[32px] p-8 shadow-premium relative z-10 animate-in fade-in zoom-in-95 slide-in-from-right-12 duration-700 ease-out-quint">
+                        <HStack align="start" justify="between">
+                           <HStack align="center" gap={4}>
                               <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 flex items-center justify-center text-brand-primary">
                                  <Heart size={24} weight="fill" />
                               </div>
-                              <Stack gap={0.5}>
+                              <VStack gap={0.5}>
                                  <Heading variant="h6" className="font-bold text-base text-foreground tracking-tight">{currentDiag.title}</Heading>
                                  <Text variant="tiny" className="opacity-40 font-bold uppercase tracking-widest mt-0.5">{currentDiag.doctor}</Text>
-                              </Stack>
-                           </Flex>
+                              </VStack>
+                           </HStack>
                            <Button variant="ghost" size="sm" className="text-text-muted/20 hover:text-foreground transition-colors p-0 h-auto"><DotsThree size={20} weight="bold" /></Button>
-                        </Flex>
+                        </HStack>
 
                         <Text variant="body-small" className="opacity-70 leading-relaxed text-[12px] font-medium text-foreground h-[60px] overflow-hidden">
                            {currentDiag.desc}
@@ -244,12 +245,12 @@ export default function Home() {
                               </div>
                            ))}
                         </Grid>
-                     </Stack>
+                     </VStack>
                   </Flex>
-               </Stack>
+               </VStack>
 
                {/* 💊 Your Prescriptions (Mature Style) */}
-               <Stack gap={{ initial: 4, lg: 6 }}>
+               <VStack gap={{ initial: 4, lg: 6 }}>
                   <Flex align="center" justify="between">
                      <Heading variant="h5" className="font-black tracking-tight text-foreground">Your Prescriptions</Heading>
                      <Button variant="ghost" size="sm" className="text-brand-primary font-bold text-xs hover:bg-brand-primary/5">View Full List</Button>
@@ -267,13 +268,13 @@ export default function Home() {
                         times={{ morning: true, afternoon: false, evening: true }}
                      />
                   </Grid>
-               </Stack>
-            </Stack>
+               </VStack>
+            </VStack>
 
             {/* 🔮 Right Perspective: Appointments (4/12) */}
-            <Stack className="lg:col-span-4 mt-4 lg:mt-0" gap={{ initial: 6, lg: 8 }}>
+            <VStack className="lg:col-span-4 mt-4 lg:mt-0" gap={{ initial: 6, lg: 8 }}>
                {/* 📅 Upcoming Appointments (Mature Style) */}
-               <Stack className="bg-surface/60 border border-border/60 rounded-[20px] p-8 shadow-sm flex-1" gap={6}>
+               <VStack className="bg-surface/60 border border-border/60 rounded-[20px] p-8 shadow-sm flex-1" gap={6}>
                   <Flex align="center" justify="between" className="mb-2">
                      <Heading variant="h6" className="font-black text-foreground">Upcoming Appointments</Heading>
                      <Hide when={false} className="text-[10px] font-black uppercase text-text-muted/40 tracking-widest">Today</Hide>
@@ -282,14 +283,14 @@ export default function Home() {
                   {/* Mini Calendar strip */}
                   <Flex justify="between" align="center" className="mb-6 bg-surface/40 p-2 rounded-[1.25rem] border border-border/10">
                      {[8, 9, 10, 11, 12, 13, 14].map((d) => (
-                        <Stack key={d} align="center" gap={1} className={`w-10 py-3 rounded-2xl transition-all ${d === 10 ? 'bg-brand-primary text-foreground shadow-glow-primary scale-110' : 'text-text-muted/60 hover:bg-surface/60 cursor-pointer'}`}>
+                        <VStack key={d} align="center" gap={1} className={`w-10 py-3 rounded-2xl transition-all ${d === 10 ? 'bg-brand-primary text-foreground shadow-glow-primary scale-110' : 'text-text-muted/60 hover:bg-surface/60 cursor-pointer'}`}>
                            <span className="text-[9px] font-bold opacity-60">Sun</span>
                            <span className="text-sm font-black">{d}</span>
-                        </Stack>
+                        </VStack>
                      ))}
                   </Flex>
 
-                  <Stack gap={4}>
+                  <VStack gap={4}>
                      <AppointmentItem
                         title="MRI-Right thing"
                         doctor="Dr. Damian Lewis"
@@ -309,18 +310,18 @@ export default function Home() {
                         specialty="Internal Medicine"
                         time="10:00AM"
                      />
-                  </Stack>
+                  </VStack>
 
-                  <Stack className="mt-auto p-4 bg-brand-primary/5 rounded-2xl border border-brand-primary/10" gap={2}>
+                  <VStack className="mt-auto p-4 bg-brand-primary/5 rounded-2xl border border-brand-primary/10" gap={2}>
                      <Text variant="tiny" className="font-black text-brand-primary uppercase tracking-[0.2em]">Pro Tip</Text>
                      <Text variant="body-small" className="text-foreground/60 leading-relaxed italic">
                         &quot;Remember to bring your latest EEG reports for the MRI preparation.&quot;
                      </Text>
-                  </Stack>
-               </Stack>
-            </Stack>
+                  </VStack>
+               </VStack>
+            </VStack>
          </Grid>
-      </Stack>
+      </VStack>
    );
 }
 
@@ -355,14 +356,14 @@ function Hotspot({ x, y, variant = "brand", label, status, active = false, onCli
             className={`w-3 h-3 rounded-full ${colorClass} border-2 border-surface relative z-10 cursor-pointer shadow-sm hover:scale-150 transition-transform`}
          />
          {active && label && (
-            <Stack gap={2} className="absolute left-10 top-1/2 -translate-y-1/2 whitespace-nowrap bg-zinc-900/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-premium animate-in fade-in zoom-in-95 slide-in-from-left-8 duration-500 z-[100] border border-white/5">
+            <VStack gap={2} className="absolute left-10 top-1/2 -translate-y-1/2 whitespace-nowrap bg-zinc-900/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-premium animate-in fade-in zoom-in-95 slide-in-from-left-8 duration-500 z-[100] border border-white/5">
                <Text variant="tiny" className="font-black text-white uppercase tracking-[0.25em] text-[8px]">{label}</Text>
                <Flex align="center" gap={2.5}>
                   <div className={`w-2 h-2 rounded-full ${colorClass} shadow-glow animate-pulse`} />
                   <Badge variant={variant} className="bg-transparent border-none text-white/40 p-0 font-black uppercase tracking-widest text-[8px]">{status}</Badge>
                </Flex>
                <div className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-zinc-900/95 rotate-45 border-l border-b border-white/5" />
-            </Stack>
+            </VStack>
          )}
       </div>
    );
@@ -379,31 +380,31 @@ interface AppointmentItemProps {
 /** 📅 Appointment Item Utility */
 function AppointmentItem({ title, doctor, specialty, time, active = false }: AppointmentItemProps) {
    return (
-      <Stack gap={4} className={cn(
+      <VStack gap={4} className={cn(
          "bg-surface border p-5 rounded-[20px] transition-all duration-500 group cursor-pointer shadow-sm relative overflow-hidden",
          active ? "border-brand-primary/40 bg-brand-primary/[0.02]" : "border-border/10 hover:border-border/30 hover:bg-surface-muted/30"
       )}>
          {active && <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />}
-         <Flex align="center" justify="between">
+         <HStack align="center" justify="between">
             <Heading variant="h6" className="text-[14px] font-black tracking-tight text-foreground">{title}</Heading>
             <Button size="sm" className={cn("h-7 px-4 rounded-lg text-[9px] font-black uppercase border-none", active ? "bg-brand-primary text-white" : "bg-surface-muted text-text-muted")}>Join Now</Button>
-         </Flex>
-         <Flex align="center" justify="between">
-            <Flex align="center" gap={3}>
+         </HStack>
+         <HStack align="center" justify="between">
+            <HStack align="center" gap={3}>
                <div className="w-9 h-9 rounded-xl bg-surface border border-border flex items-center justify-center overflow-hidden">
                   <img src="https://images.unsplash.com/photo-1559839734-2b71f1e194da?w=100" alt={doctor} className="w-full h-full object-cover" />
                </div>
-               <Stack gap={0}>
+               <VStack gap={0}>
                   <Text variant="body-small" className="text-foreground font-bold text-[12px]">{doctor}</Text>
                   <Text variant="tiny" className="opacity-40 uppercase tracking-tighter text-foreground text-[10px]">{specialty}</Text>
-               </Stack>
-            </Flex>
-            <Flex align="center" gap={1.5} className="px-2 py-1 rounded-full bg-surface border border-border/40">
+               </VStack>
+            </HStack>
+            <HStack align="center" gap={1.5} className="px-2 py-1 rounded-full bg-surface border border-border/40">
                <Clock size={12} className="text-brand-primary/60" />
                <span className="text-[10px] font-bold uppercase tracking-tight text-foreground">{time}</span>
-            </Flex>
-         </Flex>
-      </Stack>
+            </HStack>
+         </HStack>
+      </VStack>
    );
 }
 
@@ -420,27 +421,27 @@ interface PrescriptionCardProps {
 /** 💊 Prescription Card Component */
 function PrescriptionCard({ name, instruction, times }: PrescriptionCardProps) {
    return (
-      <Flex className="bg-surface border border-border/60 p-8 rounded-[20px] hover:shadow-premium transition-all duration-500 group border-l-4 border-l-brand-primary shadow-sm" gap={6} align="start">
+      <HStack className="bg-surface border border-border/60 p-8 rounded-[20px] hover:shadow-premium transition-all duration-500 group border-l-4 border-l-brand-primary shadow-sm" gap={6} align="start">
          <div className="w-14 h-14 rounded-2xl bg-brand-primary/5 border border-brand-primary/10 flex items-center justify-center text-brand-primary shadow-inner">
             <Pill size={28} />
          </div>
-         <Stack gap={2} className="flex-1">
-            <Flex align="center" justify="between">
+         <VStack gap={2} className="flex-1">
+            <HStack align="center" justify="between">
                <Heading variant="h6" className="text-[16px] font-extrabold tracking-tight text-foreground">{name}</Heading>
                <DotsThree size={18} className="text-text-muted/20 cursor-pointer" />
-            </Flex>
+            </HStack>
             <Text variant="body-small" className="opacity-60 font-medium mb-4 text-[13px] italic leading-snug text-foreground">&quot;{instruction}&quot;</Text>
-            <Flex gap={5} className="font-black uppercase tracking-widest text-[9px] text-foreground">
+            <HStack gap={5} className="font-black uppercase tracking-widest text-[9px] text-foreground">
                {['Morning', 'Afternoon', 'Evening'].map((t) => (
-                  <Flex key={t} align="center" gap={2} className={`transition-all duration-300 ${times[t.toLowerCase() as keyof typeof times] ? 'opacity-100' : 'opacity-15 grayscale'}`}>
+                  <HStack key={t} align="center" gap={2} className={`transition-all duration-300 ${times[t.toLowerCase() as keyof typeof times] ? 'opacity-100' : 'opacity-15 grayscale'}`}>
                      <div className="w-4 h-4 rounded-full bg-brand-primary/10 flex items-center justify-center">
                         <div className="w-1.5 h-1.5 rounded-full bg-brand-primary shadow-glow-primary" />
                      </div>
                      <span>{t}</span>
-                  </Flex>
+                  </HStack>
                ))}
-            </Flex>
-         </Stack>
-      </Flex>
+            </HStack>
+         </VStack>
+      </HStack>
    );
 }

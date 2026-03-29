@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Sidebar } from '../../../components/navigation/Sidebar';
+import { portalSidebarGroups } from '../../../components/navigation/sidebar-config';
 import { Header } from '../../../components/navigation/Header';
 import { MobileSidebar } from '../../../components/navigation/MobileSidebar';
 import { SinachiAIWidget } from '../../../components/ai/SinachiAIWidget';
@@ -16,7 +17,24 @@ export default function PortalLayout({
   return (
     <Flex className="h-screen bg-background text-foreground overflow-hidden font-sans transition-colors duration-300 relative selection:bg-brand-primary/30">
 
-      <Sidebar />
+      <Sidebar>
+        <Sidebar.Header />
+        <Sidebar.Nav>
+          {portalSidebarGroups.map((group) => (
+            <Sidebar.Group key={group.title} title={group.title}>
+              {group.items.map((item) => (
+                <Sidebar.Item key={item.label} {...item} />
+              ))}
+            </Sidebar.Group>
+          ))}
+        </Sidebar.Nav>
+        <Sidebar.ContextTag label="Patient" />
+        <Sidebar.Footer 
+          name="Ashley Curtin" 
+          email="ashley@sinachi.com" 
+          avatarLabel="AC" 
+        />
+      </Sidebar>
       <MobileSidebar />
       
       <Stack className="flex-1 min-w-0 transition-all duration-700 relative h-screen" gap={0}>
@@ -29,6 +47,6 @@ export default function PortalLayout({
         </div>
       </Stack>
 
-    </Flex>
+      </Flex>
   );
 }
