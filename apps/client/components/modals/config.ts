@@ -20,6 +20,9 @@ export const modalParsers = {
 
   // e.g., ?view=settings
   view: parseAsString,
+
+  // e.g., ?category=Heart
+  category: parseAsString,
 };
 
 export const modalSerializer = createSerializer(modalParsers);
