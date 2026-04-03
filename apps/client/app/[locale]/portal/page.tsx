@@ -73,21 +73,17 @@ export default function Home() {
    const currentDiag = diagnoses[activeDiagnosis] || diagnoses['Heart Rhythm'];
 
    return (
-      <VStack gap={{ initial: 6, lg: 8 }} className="pb-20">
+      <VStack gap={{ initial: 8, lg: 10 }} className="pb-20">
          {/* Greeting Header*/}
-         <Flex align="center" justify="between" className="border-b border-border/10 pb-6">
-            <VStack gap={1}>
-               <Heading variant="h4" as="h1" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-3">
-                  Good Morning, Monica! 👋
-               </Heading>
-            </VStack>
-         </Flex>
+         <Heading variant="h4" as="h1" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-3">
+            Good Morning, Monica! 👋
+         </Heading>
 
          <Grid cols={{ initial: 1, lg: 12 }} gap={{ initial: 6, lg: 8 }}>
-            {/* 🏥 Left Perspective: Clinical Workspace (8/12) */}
+            {/* Left Perspective: Clinical Workspace */}
             <VStack className="lg:col-span-8" gap={{ initial: 6, lg: 8 }}>
 
-               {/* 💓 Health Overview (Reference 2 Style) */}
+               {/* Health Overview */}
                <VStack gap={6}>
                   <HStack direction={{ initial: 'col', sm: 'row' }} align={{ initial: 'start', sm: 'center' }} justify="between" gap={4}>
                      <Heading variant="h5" className="font-black tracking-tight text-foreground">Health Overview</Heading>
