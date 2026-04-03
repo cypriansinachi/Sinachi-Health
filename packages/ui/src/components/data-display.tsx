@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { Text, Heading } from "./typography/typography"
+import { Box, Flex } from "./layout"
 
 /**
  * 📊 Data Display Primitives Architecture
@@ -29,8 +30,9 @@ const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
     }
 
     return (
-      <div
+      <Box
         ref={ref}
+        as="div"
         className={cn(
           "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest transition-colors",
           variants[variant],
@@ -44,12 +46,17 @@ const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
 Badge.displayName = "Badge"
 
 /** 📈 MetricCard Primitive */
+
+// 1. We strictly type the valid status strings to ensure we can't misspell "Good" or "Healthy"
+export type MetricStatus = "Good" | "Healthy" | "Normal" | "Low" | "High" | "Risk" | "Warning";
+
 interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  icon: any
+  // 2. We use React.ElementType for the icon instead of 'any' to ensure it takes a valid component
+  icon: React.ElementType
   label: string
   value: string | number
   unit?: string
-  status?: string
+  status?: MetricStatus
   color?: string
   bg?: string
 }
@@ -57,8 +64,8 @@ interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
 const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
   ({ icon: Icon, label, value, unit, status, color, bg, className, ...props }, ref) => {
     
-    // Semantic coloring based on status
-    const statusVariants: any = {
+    // 3. We strictly type the semantic coloring map to valid Badge variant keys
+    const statusVariants: Record<MetricStatus, BadgeProps["variant"]> = {
       "Good": "success",
       "Healthy": "success",
       "Normal": "info",
@@ -68,10 +75,13 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
       "Warning": "warning"
     };
 
-    const variant = statusVariants[status || ""] || "outline";
+    // Ensure we handle undefined status gracefully and fall back to "outline"
+    const variant: BadgeProps["variant"] = (status && statusVariants[status]) 
+        ? statusVariants[status] 
+        : "outline";
 
     return (
-      <div 
+      <Box 
         ref={ref}
         className={cn(
           "bg-surface border border-border/60 p-6 rounded-[24px] hover:shadow-premium transition-all duration-500 group flex flex-col shadow-sm",
@@ -79,12 +89,12 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
         )}
         {...props}
       >
-        <div className="flex items-center justify-between mb-4">
+        <Flex align="center" justify="between" className="mb-4">
           <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-all group-hover:scale-110", bg || "bg-brand-primary/5", color || "text-brand-primary")}>
             <Icon size={20} weight="fill" />
           </div>
           {status && <Badge variant={variant}>{status}</Badge>}
-        </div>
+        </Flex>
         <div className="flex flex-col gap-0.5 mt-auto">
           <Text variant="tiny" className="font-bold text-text-muted uppercase tracking-widest opacity-60 mb-2">{label}</Text>
           <div className="flex items-baseline gap-1">
@@ -92,7 +102,7 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
             {unit && <span className="text-xs font-bold text-text-muted/40">{unit}</span>}
           </div>
         </div>
-      </div>
+      </Box>
     );
   }
 );

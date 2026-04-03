@@ -41,8 +41,8 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={`${inter.variable} ${plusJakartaSans.variable} h-full antialiased`} suppressHydrationWarning>
-      <body className="min-h-full flex flex-col font-sans">
+    <html lang={locale} className={`${inter.variable} ${plusJakartaSans.variable} h-full`} suppressHydrationWarning>
+      <body className="min-h-full flex flex-col">
         <NextIntlClientProvider messages={messages}>
           <NuqsAdapter>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem>

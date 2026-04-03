@@ -18,8 +18,10 @@ import {
    Grid,
    MetricCard as UICard,
    Badge,
+   Box,
    Show,
-   Hide
+   Hide,
+   Spacer
 } from '@sinachi/ui';
 import {
    Heart, Drop, Lightning, Eye, Clock,
@@ -147,107 +149,109 @@ export default function Home() {
                </VStack>
 
                {/* 🧬 History of Diagnosis (Reference 2 Style) */}
-               <VStack className="bg-surface/40 border border-border/60 rounded-[24px] p-6 lg:p-8 relative overflow-hidden group shadow-sm hover:shadow-premium transition-all" gap={8}>
-                  <HStack direction={{ initial: 'col', sm: 'row' }} align={{ initial: 'start', sm: 'center' }} justify="between" gap={6} className="relative z-20">
-                     <Heading variant="h5" className="font-black tracking-tight text-foreground">History of Diagnosis</Heading>
-                     <HStack align="center" gap={4} className="w-full sm:w-auto">
-                        <Button
-                           variant="ghost"
-                           onClick={() => setView('diagnostic')}
-                           className="text-brand-primary text-[10px] font-black uppercase tracking-[0.2em] border-b border-brand-primary/20 hover:border-brand-primary px-0 h-auto rounded-none transition-all whitespace-nowrap"
-                        >
-                           Review All Lab Reports
-                        </Button>
-                        <Show when={true} className="hidden sm:flex">
-                           <DateSelect />
-                        </Show>
-                     </HStack>
-                  </HStack>
-
-                  <Flex direction={{ initial: 'row', md: 'col' }} align="center" gap={{ initial: 10, lg: 12 }} className="relative z-10">
-                     {/* Detailed Anatomical Body Placeholder */}
-                     <Flex direction="col" align="center" justify="center" className="relative w-full max-w-[320px] aspect-[1/1.6] p-4">
-                        <div className="absolute inset-0 bg-brand-primary/5 rounded-full blur-[100px] animate-pulse" />
-
-                        {/* Anatomical Silhouette (Brand Primary Variant) */}
-                        <svg viewBox="0 0 200 350" className="w-full h-full text-brand-primary/20 drop-shadow-2xl opacity-100">
-                           {/* Head */}
-                           <path fill="currentColor" d="M100,5 C112,5 120,12 120,25 C120,38 112,45 100,45 C88,45 80,38 80,25 C80,12 88,5 100,5 Z" />
-                           {/* Neck */}
-                           <path fill="currentColor" d="M92,45 L108,45 L108,55 L92,55 Z" />
-                           {/* Body and Limbs */}
-                           <path fill="currentColor" d="M70,70 C70,60 85,55 100,55 C115,55 130,60 130,70 L145,85 L155,140 L162,185 L155,190 L148,160 C145,185 140,210 140,230 L130,340 L110,340 L105,210 L95,210 L90,340 L70,340 L60,230 C60,210 55,185 52,160 L45,190 L38,185 L45,140 L55,85 L70,70 Z" />
-                           {/* Musculature Hints */}
-                           <path fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="2 2" className="opacity-20" d="M100,55 L100,210 M70,85 L130,85 M85,145 L115,145" />
-                        </svg>
-
-                        <Hotspot
-                           x="50%" y="8%"
-                           variant="accent"
-                           label="Brain Optimization"
-                           status="Good"
-                           active={activeDiagnosis === 'Brain Optimization'}
-                           onClick={() => setActiveDiagnosis('Brain Optimization')}
-                        />
-                        <Hotspot
-                           x="50%" y="30%"
-                           variant="brand"
-                           label="Heart Rhythm"
-                           status="Normal"
-                           active={activeDiagnosis === 'Heart Rhythm'}
-                           onClick={() => setActiveDiagnosis('Heart Rhythm')}
-                        />
-                        <Hotspot
-                           x="55%" y="45%"
-                           variant="secondary"
-                           label="Digestive System"
-                           status="Normal"
-                           active={activeDiagnosis === 'Digestive System'}
-                           onClick={() => setActiveDiagnosis('Digestive System')}
-                        />
-                        <Hotspot
-                           x="42%" y="85%"
-                           variant="brand"
-                           label="Leg Stability"
-                           status="Normal"
-                           active={activeDiagnosis === 'Leg Stability'}
-                           onClick={() => setActiveDiagnosis('Leg Stability')}
-                        />
-                     </Flex>
-
-                     {/* Detail Card Overlay: Reference 2 Style */}
-                     <VStack key={activeDiagnosis} gap={8} className="flex-1 w-full max-w-md bg-surface border border-border/60 rounded-[32px] p-8 shadow-premium relative z-10 animate-in fade-in zoom-in-95 slide-in-from-right-12 duration-700 ease-out-quint">
-                        <HStack align="start" justify="between">
-                           <HStack align="center" gap={4}>
-                              <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 flex items-center justify-center text-brand-primary">
-                                 <Heart size={24} weight="fill" />
-                              </div>
-                              <VStack gap={0.5}>
-                                 <Heading variant="h6" className="font-bold text-base text-foreground tracking-tight">{currentDiag.title}</Heading>
-                                 <Text variant="tiny" className="opacity-40 font-bold uppercase tracking-widest mt-0.5">{currentDiag.doctor}</Text>
-                              </VStack>
-                           </HStack>
-                           <Button variant="ghost" size="sm" className="text-text-muted/20 hover:text-foreground transition-colors p-0 h-auto"><DotsThree size={20} weight="bold" /></Button>
+               <Box p={{ initial: 6, lg: 8 }} className="bg-surface/40 border border-border/60 rounded-[24px] relative overflow-hidden group shadow-sm hover:shadow-premium transition-all">
+                  <VStack gap={8}>
+                     <HStack direction={{ initial: 'col', sm: 'row' }} align={{ initial: 'start', sm: 'center' }} justify="between" gap={6} className="relative z-20">
+                        <Heading variant="h5" className="font-black tracking-tight text-foreground">History of Diagnosis</Heading>
+                        <HStack align="center" gap={4} className="w-full sm:w-auto">
+                           <Button
+                              variant="ghost"
+                              onClick={() => setView('diagnostic')}
+                              className="text-brand-primary text-[10px] font-black uppercase tracking-[0.2em] border-b border-brand-primary/20 hover:border-brand-primary px-0 h-auto rounded-none transition-all whitespace-nowrap"
+                           >
+                              Review All Lab Reports
+                           </Button>
+                           <Show when={true} className="hidden sm:flex">
+                              <DateSelect />
+                           </Show>
                         </HStack>
+                     </HStack>
 
-                        <Text variant="body-small" className="opacity-70 leading-relaxed text-[12px] font-medium text-foreground h-[60px] overflow-hidden">
-                           {currentDiag.desc}
-                        </Text>
+                     <Flex direction={{ initial: 'row', md: 'col' }} align="center" gap={{ initial: 10, lg: 12 }} className="relative z-10">
+                        {/* Detailed Anatomical Body Placeholder */}
+                        <Flex direction="col" align="center" justify="center" className="relative w-full max-w-[320px] aspect-[1/1.6] p-4">
+                           <Box className="absolute inset-0 bg-brand-primary/5 rounded-full blur-[100px] animate-pulse" />
 
-                        <Grid cols={2} gap={3}>
-                           {currentDiag.images.map((img: string, i: number) => (
-                              <div key={img + i} className={cn(
-                                 "aspect-square rounded-2xl overflow-hidden bg-surface-muted border border-border/20 group cursor-pointer relative animate-in fade-in zoom-in-95 duration-700",
-                                 i === 1 ? "delay-150" : "delay-75"
-                              )}>
-                                 <img src={img} alt="Diagnostic scan" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                                 <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
-                              </div>
-                           ))}
-                        </Grid>
-                     </VStack>
-                  </Flex>
-               </VStack>
+                           {/* Anatomical Silhouette (Brand Primary Variant) */}
+                           <svg viewBox="0 0 200 350" className="w-full h-full text-brand-primary/20 drop-shadow-2xl opacity-100">
+                              {/* Head */}
+                              <path fill="currentColor" d="M100,5 C112,5 120,12 120,25 C120,38 112,45 100,45 C88,45 80,38 80,25 C80,12 88,5 100,5 Z" />
+                              {/* Neck */}
+                              <path fill="currentColor" d="M92,45 L108,45 L108,55 L92,55 Z" />
+                              {/* Body and Limbs */}
+                              <path fill="currentColor" d="M70,70 C70,60 85,55 100,55 C115,55 130,60 130,70 L145,85 L155,140 L162,185 L155,190 L148,160 C145,185 140,210 140,230 L130,340 L110,340 L105,210 L95,210 L90,340 L70,340 L60,230 C60,210 55,185 52,160 L45,190 L38,185 L45,140 L55,85 L70,70 Z" />
+                              {/* Musculature Hints */}
+                              <path fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="2 2" className="opacity-20" d="M100,55 L100,210 M70,85 L130,85 M85,145 L115,145" />
+                           </svg>
+
+                           <Hotspot
+                              x="50%" y="8%"
+                              variant="accent"
+                              label="Brain Optimization"
+                              status="Good"
+                              active={activeDiagnosis === 'Brain Optimization'}
+                              onClick={() => setActiveDiagnosis('Brain Optimization')}
+                           />
+                           <Hotspot
+                              x="50%" y="30%"
+                              variant="brand"
+                              label="Heart Rhythm"
+                              status="Normal"
+                              active={activeDiagnosis === 'Heart Rhythm'}
+                              onClick={() => setActiveDiagnosis('Heart Rhythm')}
+                           />
+                           <Hotspot
+                              x="55%" y="45%"
+                              variant="secondary"
+                              label="Digestive System"
+                              status="Normal"
+                              active={activeDiagnosis === 'Digestive System'}
+                              onClick={() => setActiveDiagnosis('Digestive System')}
+                           />
+                           <Hotspot
+                              x="42%" y="85%"
+                              variant="brand"
+                              label="Leg Stability"
+                              status="Normal"
+                              active={activeDiagnosis === 'Leg Stability'}
+                              onClick={() => setActiveDiagnosis('Leg Stability')}
+                           />
+                        </Flex>
+
+                        {/* Detail Card Overlay: Reference 2 Style */}
+                        <VStack key={activeDiagnosis} gap={8} className="flex-1 w-full max-w-md bg-surface border border-border/60 rounded-[32px] p-8 shadow-premium relative z-10 animate-in fade-in zoom-in-95 slide-in-from-right-12 duration-700 ease-out-quint">
+                           <HStack align="start" justify="between">
+                              <HStack align="center" gap={4}>
+                                 <Box className="w-12 h-12 rounded-2xl bg-brand-primary/10 flex items-center justify-center text-brand-primary">
+                                    <Heart size={24} weight="fill" />
+                                 </Box>
+                                 <VStack gap={0.5}>
+                                    <Heading variant="h6" className="font-bold text-base text-foreground tracking-tight">{currentDiag.title}</Heading>
+                                    <Text variant="tiny" className="opacity-40 font-bold uppercase tracking-widest mt-0.5">{currentDiag.doctor}</Text>
+                                 </VStack>
+                              </HStack>
+                              <Button variant="ghost" size="sm" className="text-text-muted/20 hover:text-foreground transition-colors p-0 h-auto"><DotsThree size={20} weight="bold" /></Button>
+                           </HStack>
+
+                           <Text variant="body-small" className="opacity-70 leading-relaxed text-[12px] font-medium text-foreground h-[60px] overflow-hidden">
+                              {currentDiag.desc}
+                           </Text>
+
+                           <Grid cols={2} gap={3}>
+                              {currentDiag.images.map((img: string, i: number) => (
+                                 <Box key={img + i} className={cn(
+                                    "aspect-square rounded-2xl overflow-hidden bg-surface-muted border border-border/20 group cursor-pointer relative animate-in fade-in zoom-in-95 duration-700",
+                                    i === 1 ? "delay-150" : "delay-75"
+                                 )}>
+                                    <img src={img} alt="Diagnostic scan" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                    <Box className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
+                                 </Box>
+                              ))}
+                           </Grid>
+                        </VStack>
+                     </Flex>
+                  </VStack>
+               </Box>
 
                {/* 💊 Your Prescriptions (Mature Style) */}
                <VStack gap={{ initial: 4, lg: 6 }}>
@@ -284,8 +288,8 @@ export default function Home() {
                   <Flex justify="between" align="center" className="mb-6 bg-surface/40 p-2 rounded-[1.25rem] border border-border/10">
                      {[8, 9, 10, 11, 12, 13, 14].map((d) => (
                         <VStack key={d} align="center" gap={1} className={`w-10 py-3 rounded-2xl transition-all ${d === 10 ? 'bg-brand-primary text-foreground shadow-glow-primary scale-110' : 'text-text-muted/60 hover:bg-surface/60 cursor-pointer'}`}>
-                           <span className="text-[9px] font-bold opacity-60">Sun</span>
-                           <span className="text-sm font-black">{d}</span>
+                           <Text variant="tiny" className="font-bold opacity-60">Sun</Text>
+                           <Text className="text-sm font-black">{d}</Text>
                         </VStack>
                      ))}
                   </Flex>
@@ -303,16 +307,20 @@ export default function Home() {
                         doctor="Dr. Dianne Russell"
                         specialty="Cardiologist"
                         time="08:00PM"
+                        active={false}
                      />
                      <AppointmentItem
                         title="Metabolic Follow-up"
                         doctor="Dr. Michael Chen"
                         specialty="Internal Medicine"
                         time="10:00AM"
+                        active={false}
                      />
                   </VStack>
 
-                  <VStack className="mt-auto p-4 bg-brand-primary/5 rounded-2xl border border-brand-primary/10" gap={2}>
+                  <Spacer flex />
+
+                  <VStack className="p-4 bg-brand-primary/5 rounded-2xl border border-brand-primary/10" gap={2}>
                      <Text variant="tiny" className="font-black text-brand-primary uppercase tracking-[0.2em]">Pro Tip</Text>
                      <Text variant="body-small" className="text-foreground/60 leading-relaxed italic">
                         &quot;Remember to bring your latest EEG reports for the MRI preparation.&quot;
@@ -345,27 +353,28 @@ function Hotspot({ x, y, variant = "brand", label, status, active = false, onCli
    const colorClass = colors[variant] || colors.brand
 
    return (
-      <div className="absolute z-20" style={{ left: x, top: y }}>
-         <div className={`w-3 h-3 rounded-full ${colorClass} ${active ? 'animate-ping' : ''} absolute inset-0 opacity-40`} />
-         <div
+      <Box className="absolute z-20" style={{ left: x, top: y }}>
+         <Box className={cn("w-3 h-3 rounded-full absolute inset-0 opacity-40", colorClass, active && "animate-ping")} />
+         <Box
+            as="button"
             onClick={onClick}
             onKeyDown={(e) => e.key === 'Enter' && onClick()}
             role="button"
             tabIndex={0}
             aria-label={`Diagnosis hotspot for ${label}`}
-            className={`w-3 h-3 rounded-full ${colorClass} border-2 border-surface relative z-10 cursor-pointer shadow-sm hover:scale-150 transition-transform`}
+            className={cn("w-3 h-3 rounded-full border-2 border-surface relative z-10 cursor-pointer shadow-sm hover:scale-150 transition-transform", colorClass)}
          />
          {active && label && (
             <VStack gap={2} className="absolute left-10 top-1/2 -translate-y-1/2 whitespace-nowrap bg-zinc-900/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-premium animate-in fade-in zoom-in-95 slide-in-from-left-8 duration-500 z-[100] border border-white/5">
                <Text variant="tiny" className="font-black text-white uppercase tracking-[0.25em] text-[8px]">{label}</Text>
                <Flex align="center" gap={2.5}>
-                  <div className={`w-2 h-2 rounded-full ${colorClass} shadow-glow animate-pulse`} />
+                  <Box className={cn("w-2 h-2 rounded-full shadow-glow animate-pulse", colorClass)} />
                   <Badge variant={variant} className="bg-transparent border-none text-white/40 p-0 font-black uppercase tracking-widest text-[8px]">{status}</Badge>
                </Flex>
-               <div className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-zinc-900/95 rotate-45 border-l border-b border-white/5" />
+               <Box className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-zinc-900/95 rotate-45 border-l border-b border-white/5" />
             </VStack>
          )}
-      </div>
+      </Box>
    );
 }
 
@@ -384,16 +393,16 @@ function AppointmentItem({ title, doctor, specialty, time, active = false }: App
          "bg-surface border p-5 rounded-[20px] transition-all duration-500 group cursor-pointer shadow-sm relative overflow-hidden",
          active ? "border-brand-primary/40 bg-brand-primary/[0.02]" : "border-border/10 hover:border-border/30 hover:bg-surface-muted/30"
       )}>
-         {active && <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />}
+         {active && <Box className="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />}
          <HStack align="center" justify="between">
             <Heading variant="h6" className="text-[14px] font-black tracking-tight text-foreground">{title}</Heading>
             <Button size="sm" className={cn("h-7 px-4 rounded-lg text-[9px] font-black uppercase border-none", active ? "bg-brand-primary text-white" : "bg-surface-muted text-text-muted")}>Join Now</Button>
          </HStack>
          <HStack align="center" justify="between">
             <HStack align="center" gap={3}>
-               <div className="w-9 h-9 rounded-xl bg-surface border border-border flex items-center justify-center overflow-hidden">
+               <Box className="w-9 h-9 rounded-xl bg-surface border border-border flex items-center justify-center overflow-hidden">
                   <img src="https://images.unsplash.com/photo-1559839734-2b71f1e194da?w=100" alt={doctor} className="w-full h-full object-cover" />
-               </div>
+               </Box>
                <VStack gap={0}>
                   <Text variant="body-small" className="text-foreground font-bold text-[12px]">{doctor}</Text>
                   <Text variant="tiny" className="opacity-40 uppercase tracking-tighter text-foreground text-[10px]">{specialty}</Text>
@@ -401,7 +410,7 @@ function AppointmentItem({ title, doctor, specialty, time, active = false }: App
             </HStack>
             <HStack align="center" gap={1.5} className="px-2 py-1 rounded-full bg-surface border border-border/40">
                <Clock size={12} className="text-brand-primary/60" />
-               <span className="text-[10px] font-bold uppercase tracking-tight text-foreground">{time}</span>
+               <Text className="text-[10px] font-bold uppercase tracking-tight text-foreground">{time}</Text>
             </HStack>
          </HStack>
       </VStack>
@@ -422,9 +431,9 @@ interface PrescriptionCardProps {
 function PrescriptionCard({ name, instruction, times }: PrescriptionCardProps) {
    return (
       <HStack className="bg-surface border border-border/60 p-8 rounded-[20px] hover:shadow-premium transition-all duration-500 group border-l-4 border-l-brand-primary shadow-sm" gap={6} align="start">
-         <div className="w-14 h-14 rounded-2xl bg-brand-primary/5 border border-brand-primary/10 flex items-center justify-center text-brand-primary shadow-inner">
+         <Box className="w-14 h-14 rounded-2xl bg-brand-primary/5 border border-brand-primary/10 flex items-center justify-center text-brand-primary shadow-inner">
             <Pill size={28} />
-         </div>
+         </Box>
          <VStack gap={2} className="flex-1">
             <HStack align="center" justify="between">
                <Heading variant="h6" className="text-[16px] font-extrabold tracking-tight text-foreground">{name}</Heading>
@@ -434,10 +443,10 @@ function PrescriptionCard({ name, instruction, times }: PrescriptionCardProps) {
             <HStack gap={5} className="font-black uppercase tracking-widest text-[9px] text-foreground">
                {['Morning', 'Afternoon', 'Evening'].map((t) => (
                   <HStack key={t} align="center" gap={2} className={`transition-all duration-300 ${times[t.toLowerCase() as keyof typeof times] ? 'opacity-100' : 'opacity-15 grayscale'}`}>
-                     <div className="w-4 h-4 rounded-full bg-brand-primary/10 flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 rounded-full bg-brand-primary shadow-glow-primary" />
-                     </div>
-                     <span>{t}</span>
+                     <Box className="w-4 h-4 rounded-full bg-brand-primary/10 flex items-center justify-center">
+                        <Box className="w-1.5 h-1.5 rounded-full bg-brand-primary shadow-glow-primary" />
+                     </Box>
+                     <Text as="span">{t}</Text>
                   </HStack>
                ))}
             </HStack>

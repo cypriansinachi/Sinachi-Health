@@ -6,7 +6,7 @@ import { portalSidebarGroups } from '../../../components/navigation/sidebar-conf
 import { Header } from '../../../components/navigation/Header';
 import { MobileSidebar } from '../../../components/navigation/MobileSidebar';
 import { SinachiAIWidget } from '../../../components/ai/SinachiAIWidget';
-import { Flex, Stack, Container } from '@sinachi/ui';
+import { Flex, Stack, Container, Box } from '@sinachi/ui';
 
 
 export default function PortalLayout({
@@ -15,7 +15,7 @@ export default function PortalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Flex className="h-screen bg-background text-foreground overflow-hidden font-sans transition-colors duration-300 relative selection:bg-brand-primary/30">
+    <Flex className="h-screen bg-white dark:bg-background text-foreground overflow-hidden transition-colors duration-300 relative selection:bg-brand-primary/30">
 
       <Sidebar>
         <Sidebar.Header />
@@ -29,24 +29,24 @@ export default function PortalLayout({
           ))}
         </Sidebar.Nav>
         <Sidebar.ContextTag label="Patient" />
-        <Sidebar.Footer 
-          name="Ashley Curtin" 
-          email="ashley@sinachi.com" 
-          avatarLabel="AC" 
+        <Sidebar.Footer
+          name="Ashley Curtin"
+          email="ashley@sinachi.com"
+          avatarLabel="AC"
         />
       </Sidebar>
       <MobileSidebar />
-      
+
       <Stack className="flex-1 min-w-0 transition-all duration-700 relative h-screen" gap={0}>
         <Header />
-        <div className="flex-1 overflow-y-auto bg-transparent transition-colors duration-300 custom-scrollbar">
+        <Box className="flex-1 overflow-y-auto bg-surface transition-all duration-500 custom-scrollbar">
           <Container className="p-5 max-w-[1720px] animate-in fade-in zoom-in-95 duration-1000">
             {children}
             <SinachiAIWidget />
           </Container>
-        </div>
+        </Box>
       </Stack>
 
-      </Flex>
+    </Flex>
   );
 }
