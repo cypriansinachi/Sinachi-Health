@@ -64,6 +64,14 @@ const config: Config = {
         float: "float 3s ease-in-out infinite",
         "fade-in": "fade-in 0.5s ease-out forwards",
       },
+      zIndex: {
+        "95": "95",
+        "110": "110",
+      },
+      spacing: {
+        "68": "68px",
+        "208": "208px",
+      },
     },
   },
   plugins: [

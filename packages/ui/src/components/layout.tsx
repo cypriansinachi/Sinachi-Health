@@ -5,6 +5,21 @@ import { Slot } from "@radix-ui/react-slot"
 import { cn } from "../lib/utils"
 
 
+
+/**
+ * 🧱 Layout Primitives Architecture (V8: Type-Safe + Modern)
+ * -----------------------------------------------
+ * These components form the spatial backbone of the application.
+ * All dynamic classes are explicitly mapped or safelisted to ensure Tailwind compatibility.
+ * 
+ * TAILWIND_SAFELIST_HINT:
+ * grid-cols-1 grid-cols-2 grid-cols-3 grid-cols-4 grid-cols-5 grid-cols-6 grid-cols-7 grid-cols-8 grid-cols-9 grid-cols-10 grid-cols-11 grid-cols-12
+ * sm:grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 sm:grid-cols-4 sm:grid-cols-5 sm:grid-cols-6 sm:grid-cols-7 sm:grid-cols-8 sm:grid-cols-12
+ * md:grid-cols-1 md:grid-cols-2 md:grid-cols-3 md:grid-cols-4 md:grid-cols-5 md:grid-cols-6 md:grid-cols-7 md:grid-cols-8 md:grid-cols-12
+ * lg:grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-5 lg:grid-cols-6 lg:grid-cols-7 lg:grid-cols-8 lg:grid-cols-12
+ * xl:grid-cols-1 xl:grid-cols-2 xl:grid-cols-3 xl:grid-cols-4 xl:grid-cols-5 xl:grid-cols-6 xl:grid-cols-7 xl:grid-cols-8 xl:grid-cols-12
+ */
+
 // ─── Token Types ─────────────────────────────────────────────────────────────
 
 type SpacingToken = 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 14 | 16 | 20 | 24 | 28 | 32 | 36 | 40 | 44 | 48 | 52 | 56 | 60 | 64 | 72 | 80 | 96
@@ -21,9 +36,17 @@ interface LayoutProps extends React.HTMLAttributes<HTMLDivElement> {
   p?: Responsive<SpacingToken>
   px?: Responsive<SpacingToken>
   py?: Responsive<SpacingToken>
+  pt?: Responsive<SpacingToken>
+  pr?: Responsive<SpacingToken>
+  pb?: Responsive<SpacingToken>
+  pl?: Responsive<SpacingToken>
   m?: Responsive<SpacingToken>
   mx?: Responsive<SpacingToken>
   my?: Responsive<SpacingToken>
+  mt?: Responsive<SpacingToken>
+  mr?: Responsive<SpacingToken>
+  mb?: Responsive<SpacingToken>
+  ml?: Responsive<SpacingToken>
 }
 
 // ─── Explicit Class Maps (Tailwind JIT Safety) ────────────────────────────────
@@ -117,9 +140,17 @@ const spacingClasses = (p: LayoutProps) => [
   getResponsiveClasses(p.p, "p"),
   getResponsiveClasses(p.px, "px"),
   getResponsiveClasses(p.py, "py"),
+  getResponsiveClasses(p.pt, "pt"),
+  getResponsiveClasses(p.pr, "pr"),
+  getResponsiveClasses(p.pb, "pb"),
+  getResponsiveClasses(p.pl, "pl"),
   getResponsiveClasses(p.m, "m"),
   getResponsiveClasses(p.mx, "mx"),
   getResponsiveClasses(p.my, "my"),
+  getResponsiveClasses(p.mt, "mt"),
+  getResponsiveClasses(p.mr, "mr"),
+  getResponsiveClasses(p.mb, "mb"),
+  getResponsiveClasses(p.ml, "ml"),
 ]
 
 // ─── Flex Primitive ───────────────────────────────────────────────────────────
@@ -133,7 +164,7 @@ interface FlexProps extends LayoutProps {
 }
 
 export const Flex = React.forwardRef<HTMLDivElement, FlexProps>(
-  ({ asChild, as, direction, align, justify, wrap, gap, p, px, py, m, mx, my, inline, className, ...props }, ref) => {
+  ({ asChild, as, direction, align, justify, wrap, gap, p, px, py, pt, pr, pb, pl, m, mx, my, mt, mr, mb, ml, inline, className, ...props }, ref) => {
     const Component = asChild ? Slot : (as ?? "div") as React.ElementType
     return (
       <Component
@@ -145,7 +176,7 @@ export const Flex = React.forwardRef<HTMLDivElement, FlexProps>(
           getResponsiveClasses(justify, "justify", justifyMap),
           getResponsiveClasses(wrap, "flex", wrapMap),
           getResponsiveClasses(gap, "gap"),
-          ...spacingClasses({ p, px, py, m, mx, my }),
+          ...spacingClasses({ p, px, py, pt, pr, pb, pl, m, mx, my, mt, mr, mb, ml }),
           className
         )}
         {...props}
@@ -180,7 +211,7 @@ interface GridProps extends LayoutProps {
 }
 
 export const Grid = React.forwardRef<HTMLDivElement, GridProps>(
-  ({ asChild, as, cols, rows, flow, gap, gapX, gapY, p, px, py, m, mx, my, className, ...props }, ref) => {
+  ({ asChild, as, cols, rows, flow, gap, gapX, gapY, p, px, py, pt, pr, pb, pl, m, mx, my, mt, mr, mb, ml, className, ...props }, ref) => {
     const Component = asChild ? Slot : (as ?? "div") as React.ElementType
     return (
       <Component
@@ -193,7 +224,7 @@ export const Grid = React.forwardRef<HTMLDivElement, GridProps>(
           getResponsiveClasses(gap, "gap"),
           getResponsiveClasses(gapX, "gap-x"),
           getResponsiveClasses(gapY, "gap-y"),
-          ...spacingClasses({ p, px, py, m, mx, my }),
+          ...spacingClasses({ p, px, py, pt, pr, pb, pl, m, mx, my, mt, mr, mb, ml }),
           className
         )}
         {...props}
@@ -206,13 +237,13 @@ Grid.displayName = "Grid"
 // ─── Box Primitive ────────────────────────────────────────────────────────────
 
 export const Box = React.forwardRef<HTMLDivElement, LayoutProps>(
-  ({ asChild, as, p, px, py, m, mx, my, className, ...props }, ref) => {
+  ({ asChild, as, p, px, py, pt, pr, pb, pl, m, mx, my, mt, mr, mb, ml, className, ...props }, ref) => {
     const Component = asChild ? Slot : (as ?? "div") as React.ElementType
     return (
       <Component
         ref={ref}
         className={cn(
-          ...spacingClasses({ p, px, py, m, mx, my }),
+          ...spacingClasses({ p, px, py, pt, pr, pb, pl, m, mx, my, mt, mr, mb, ml }),
           className
         )}
         {...props}

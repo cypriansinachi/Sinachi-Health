@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from 'react';
-import { 
-  Sparkle, 
-  PaperPlaneRight, 
-  X, 
+import {
+  Sparkle,
+  PaperPlaneRight,
+  X,
   TrendUp,
   Pulse,
   Lightning,
@@ -18,25 +18,25 @@ import { Heading, Text, cn } from '@sinachi/ui';
 function SinachiAILogo({ className, variant = "gradient" }: { className?: string, variant?: "gradient" | "white" }) {
   return (
     <div className={cn("relative flex items-center justify-center translate-y-[-1px]", className)}>
-        {/* Glow Layer */}
-        {variant === "gradient" && (
-            <div className="absolute inset-0 bg-brand-primary/20 blur-[12px] rounded-full animate-pulse" />
-        )}
-        
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full relative z-10 drop-shadow-sm">
-            <path 
-                d="M12 3C12 7.97056 16.0294 12 21 12C16.0294 12 12 16.0294 12 21C12 16.0294 7.97056 12 3 12C7.97056 12 12 7.97056 12 3Z" 
-                fill={variant === "white" ? "white" : "url(#ai-gradient)"}
-                className="animate-in fade-in zoom-in duration-1000"
-            />
-            <defs>
-                <linearGradient id="ai-gradient" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#006D77" />
-                    <stop offset="0.5" stopColor="#83C5BE" />
-                    <stop offset="1" stopColor="#FF6B6B" />
-                </linearGradient>
-            </defs>
-        </svg>
+      {/* Glow Layer */}
+      {variant === "gradient" && (
+        <div className="absolute inset-0 bg-brand-primary/20 blur-[12px] rounded-full animate-pulse" />
+      )}
+
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full relative z-10 drop-shadow-sm">
+        <path
+          d="M12 3C12 7.97056 16.0294 12 21 12C16.0294 12 12 16.0294 12 21C12 16.0294 7.97056 12 3 12C7.97056 12 12 7.97056 12 3Z"
+          fill={variant === "white" ? "white" : "url(#ai-gradient)"}
+          className="animate-in fade-in zoom-in duration-1000"
+        />
+        <defs>
+          <linearGradient id="ai-gradient" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#006D77" />
+            <stop offset="0.5" stopColor="#83C5BE" />
+            <stop offset="1" stopColor="#FF6B6B" />
+          </linearGradient>
+        </defs>
+      </svg>
     </div>
   );
 }
@@ -48,23 +48,23 @@ export function SinachiAIWidget() {
 
   return (
     <div className="fixed bottom-8 right-8 z-[100] flex flex-col items-end gap-5 pointer-events-none">
-      
+
       {/* 🔮 Contextual Hover Card: "Medical Insight Discovery" */}
       {!isOpen && showPreview && (
         <div className="pointer-events-auto transform animate-in fade-in zoom-in-95 slide-in-from-bottom-6 duration-500 ease-out-quint origin-bottom-right">
           <div className="w-[340px] bg-zinc-900 border border-white/10 rounded-[32px] p-7 shadow-2xl relative overflow-hidden group">
             <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/10 to-transparent opacity-50 transition-opacity group-hover:opacity-100" />
-            
+
             <div className="flex items-center gap-3 mb-5 relative z-10">
               <div className="w-9 h-9 rounded-xl bg-brand-primary/20 flex items-center justify-center text-brand-primary shadow-glow-primary animate-pulse">
                 <Sparkle size={20} weight="fill" />
               </div>
               <div>
-                <Heading variant="h6" className="text-white text-sm font-black tracking-tight">Sinachi AI Advisor</Heading>
-                <Text variant="tiny" className="text-white/30 font-black uppercase tracking-[0.2em] text-[8px]">Available Analysis</Text>
+                <Heading size="6" className="text-white text-sm font-black tracking-tight">Sinachi AI Advisor</Heading>
+                <Text variant="micro" className="text-white/30">Available Analysis</Text>
               </div>
             </div>
-            
+
             <Text className="text-white/70 text-xs leading-relaxed mb-6 font-medium">
               I've summarized your latest diagnostic trends. Click to see the full correlation report.
             </Text>
@@ -90,17 +90,17 @@ export function SinachiAIWidget() {
                 <SinachiAILogo className="w-9 h-9" />
               </div>
               <div>
-                <Heading variant="h6" className="text-base font-black text-foreground tracking-tight">Sinachi AI</Heading>
+                <Heading size="6" className="text-base font-black text-foreground tracking-tight">Sinachi AI</Heading>
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                  <Text variant="tiny" className="opacity-40 font-black uppercase tracking-widest text-[9px]">Medical Ledger Active</Text>
+                  <Text variant="xs" weight="black" className="opacity-40 uppercase tracking-widest">Medical Ledger Active</Text>
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <button className="p-2.5 hover:bg-surface rounded-xl text-text-muted/40 transition-all"><MagnifyingGlass size={20} /></button>
               <button className="p-2.5 hover:bg-surface rounded-xl text-text-muted/40 transition-all"><DotsThree size={20} weight="bold" /></button>
-              <button 
+              <button
                 onClick={() => setIsOpen(false)}
                 className="p-2.5 hover:bg-surface rounded-xl text-text-muted/40 transition-all hover:text-error ml-2"
               >
@@ -112,50 +112,49 @@ export function SinachiAIWidget() {
           <div className="flex-1 p-6 flex flex-col gap-6 overflow-y-auto custom-scrollbar bg-surface/50">
             {/* Message 1: Patient (You) */}
             <div className="flex gap-4 items-start max-w-[90%] animate-in fade-in slide-in-from-left-4 duration-500">
-               <div className="w-8 h-8 rounded-lg bg-surface-muted border border-border flex items-center justify-center shrink-0">
-                  <User size={16} weight="bold" className="text-text-muted/40" />
-               </div>
-               <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2">
-                     <Text variant="body-small" className="font-bold text-foreground text-[11px]">You</Text>
-                     <Text variant="tiny" className="opacity-20">10:42 AM</Text>
-                  </div>
-                  <div className="bg-surface-muted/50 border border-border/40 p-4 rounded-2xl rounded-tl-none">
-                     <Text variant="body-small" className="text-foreground/80 leading-relaxed font-semibold text-[12px]">
-                        Can you analyze my recent brain records? I'm feeling some fatigue lately.
-                     </Text>
-                  </div>
-               </div>
+              <div className="w-8 h-8 rounded-lg bg-surface-muted border border-border flex items-center justify-center shrink-0">
+                <User size={16} weight="bold" className="text-text-muted/40" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <Text variant="sm" weight="bold" color="text-foreground">You</Text>
+                  <Text variant="xs" className="opacity-20">10:42 AM</Text>
+                </div>
+                <div className="bg-surface-muted/50 border border-border/40 p-4 rounded-2xl rounded-tl-none">
+                  <Text variant="sm" weight="semibold" color="text-foreground" className="opacity-80 leading-relaxed">
+                    Can you analyze my recent brain records? I'm feeling some fatigue lately.
+                  </Text>
+                </div>
+              </div>
             </div>
 
             {/* Message 2: Sinachi AI */}
             <div className="flex gap-4 items-start max-w-[90%] ml-auto flex-row-reverse animate-in fade-in slide-in-from-right-4 duration-700 delay-300">
-               <div className="w-9 h-9 rounded-xl bg-brand-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
-                  <SinachiAILogo className="w-6 h-6" />
-               </div>
-               <div className="flex flex-col gap-2 items-end text-right">
-                  <div className="flex items-center gap-2">
-                     <Text variant="tiny" className="opacity-20">10:43 AM</Text>
-                     <Text variant="body-small" className="font-bold text-brand-primary text-[11px]">Sinachi AI</Text>
+              <div className="w-9 h-9 rounded-xl bg-brand-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
+                <SinachiAILogo className="w-6 h-6" />
+              </div>
+              <div className="flex flex-col gap-2 items-end text-right">
+                <div className="flex items-center gap-2">
+                  <Text variant="xs" color="text-brand-primary" weight="bold">Sinachi AI</Text>
+                </div>
+                <div className="bg-brand-primary/5 border border-brand-primary/10 p-5 rounded-2xl rounded-tr-none flex flex-col gap-4">
+                  <Text variant="sm" weight="semibold" color="text-foreground" className="opacity-80 leading-relaxed">
+                    Based on your latest MRI and metabolic trends, I've highlighted potential areas for optimization. Let's look at the cortical density.
+                  </Text>
+                  <div className="aspect-video w-full max-w-[280px] rounded-xl overflow-hidden border border-brand-primary/20 shadow-inner group/img relative cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                    <div className="absolute inset-0 bg-brand-primary/10 mix-blend-overlay" />
                   </div>
-                  <div className="bg-brand-primary/5 border border-brand-primary/10 p-5 rounded-2xl rounded-tr-none flex flex-col gap-4">
-                     <Text variant="body-small" className="text-foreground/80 leading-relaxed font-semibold text-[12px]">
-                        Based on your latest MRI and metabolic trends, I've highlighted potential areas for optimization. Let's look at the cortical density.
-                     </Text>
-                     <div className="aspect-video w-full max-w-[280px] rounded-xl overflow-hidden border border-brand-primary/20 shadow-inner group/img relative cursor-pointer">
-                        <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                        <div className="absolute inset-0 bg-brand-primary/10 mix-blend-overlay" />
-                     </div>
-                  </div>
-               </div>
+                </div>
+              </div>
             </div>
           </div>
 
           <div className="p-7 pt-4 bg-surface/50 backdrop-blur-sm">
             <div className="flex items-center bg-surface border border-border-60 overflow-hidden rounded-[2rem] pl-6 pr-3 py-3 group focus-within:border-brand-primary/50 focus-within:ring-4 focus-within:ring-brand-primary/5 transition-all shadow-premium">
-              <input 
-                type="text" 
-                placeholder="Ask Sinachi AI anything..." 
+              <input
+                type="text"
+                placeholder="Ask Sinachi AI anything..."
                 className="bg-transparent border-none outline-none text-sm text-foreground placeholder:text-text-muted/30 w-full font-bold"
               />
               <button className="bg-brand-primary p-4 rounded-[1.25rem] text-white shadow-glow-primary hover:scale-[1.05] active:scale-95 transition-all">
@@ -167,7 +166,7 @@ export function SinachiAIWidget() {
       )}
 
       {/* 🔘 The Premium Trigger: "Intelligence Hub" */}
-      <button 
+      <button
         className="pointer-events-auto"
         onMouseEnter={() => !isOpen && setShowPreview(true)}
         onMouseLeave={() => setShowPreview(false)}
@@ -197,11 +196,11 @@ function QuickInsight({ icon: Icon, label, value, color }: any) {
     <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/5 group hover:bg-white/10 transition-all">
       <div className="flex items-center gap-3">
         <div className={cn("p-1.5 rounded-lg bg-white/5", color)}>
-           <Icon size={14} weight="bold" />
+          <Icon size={14} weight="bold" />
         </div>
-        <span className="text-[9px] font-black uppercase text-white/40 tracking-[0.2em]">{label}</span>
+        <Text variant="micro" className="text-white/40">{label}</Text>
       </div>
-      <span className={cn("text-[10px] font-black uppercase tracking-widest", color)}>{value}</span>
+      <Text variant="micro" className={cn("tracking-widest", color)}>{value}</Text>
     </div>
   );
 }

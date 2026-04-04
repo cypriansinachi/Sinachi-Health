@@ -2,7 +2,7 @@
 
 The `@sinachi/ui` package provides a robust, type-safe, and highly scalable component library designed for high-performance React applications. It focuses on composability, strict design token adherence, and fully responsive layouts.
 
-## 🧱 Layout Primitives (`layout.tsx`)
+## Layout Primitives (`layout.tsx`)
 These components form the spatial backbone of the application. They are designed to replace standard wrapper `div` elements, establishing a strict, token-aware margin and padding system to guarantee visual consistency. 
 
 All spacing, gap, and grid utilities map dynamically to predefined Tailwind CSS safe-lists.
@@ -69,7 +69,7 @@ import { HStack, Spacer } from "@sinachi/ui";
 
 ---
 
-## 🔤 Typography (`typography.tsx`)
+## Typography (`typography.tsx`)
 A strictly themed polymorphic typography system using the `as` prop to separate semantic HTML tags from aesthetic presentation.
 
 ### `Heading`
@@ -96,7 +96,7 @@ import { Text } from "@sinachi/ui";
 
 ---
 
-## 📊 Data Display (`data-display.tsx`)
+## Data Display (`data-display.tsx`)
 Specialized aesthetic components representing medical, user context, or metrics states.
 
 ### `Badge`
@@ -127,7 +127,7 @@ import { Heartbeat } from "@phosphor-icons/react";
 
 ---
 
-## 🛠️ Utility Primitives (`utilities.tsx`)
+## Utility Primitives (`utilities.tsx`)
 Logic-based, declarative components designed to replace messy ternary operators and logical ANDs in your JSX.
 
 ### `Show`

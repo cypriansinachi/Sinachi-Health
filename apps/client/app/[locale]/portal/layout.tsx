@@ -16,7 +16,6 @@ export default function PortalLayout({
 }) {
   return (
     <Flex className="h-screen bg-white dark:bg-background text-foreground overflow-hidden transition-colors duration-300 relative selection:bg-brand-primary/30">
-
       <Sidebar>
         <Sidebar.Header />
         <Sidebar.Nav>
@@ -37,9 +36,9 @@ export default function PortalLayout({
       </Sidebar>
       <MobileSidebar />
 
-      <Stack className="flex-1 min-w-0 transition-all duration-700 relative h-screen" gap={0}>
+      <Stack className="flex-1 min-w-0 transition-all duration-300 relative h-screen" gap={0}>
         <Header />
-        <Box className="flex-1 overflow-y-auto bg-surface transition-all duration-500 custom-scrollbar">
+        <Box className="flex-1 overflow-y-auto transition-all duration-500 custom-scrollbar">
           <Container className="p-5 max-w-[1720px] animate-in fade-in zoom-in-95 duration-1000">
             {children}
             <SinachiAIWidget />

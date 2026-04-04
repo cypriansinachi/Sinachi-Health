@@ -114,9 +114,12 @@
   }
 
   @keyframes ai-wave {
-    0%, 100% {
+
+    0%,
+    100% {
       transform: scaleY(1);
     }
+
     50% {
       transform: scaleY(var(--wave-scale, 1.5));
     }
@@ -136,7 +139,7 @@
     --foreground: #1E2937;
     --surface: #FFFFFF;
     --muted: #F1F5F9;
-    --border: #E2E8F0;
+    --border: #E1E4EA;
 
     --success: #10B981;
     --error: #EF4444;

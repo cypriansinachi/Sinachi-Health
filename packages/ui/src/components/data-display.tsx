@@ -3,7 +3,8 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { Text, Heading } from "./typography/typography"
-import { Box, Flex } from "./layout"
+import { Box, Flex, VStack, HStack, Spacer } from "./layout"
+import { Show } from "./utilities"
 
 /**
  * 📊 Data Display Primitives Architecture
@@ -17,7 +18,7 @@ interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
-  ({ className, variant = "brand", ...props }, ref) => {
+  ({ className, variant = "brand", children, ...props }, ref) => {
     const variants = {
       brand: "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
       secondary: "bg-brand-secondary/10 text-brand-secondary border-brand-secondary/20",
@@ -34,12 +35,14 @@ const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
         ref={ref}
         as="div"
         className={cn(
-          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest transition-colors",
+          "inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors",
           variants[variant],
           className
         )}
         {...props}
-      />
+      >
+        <Text variant="micro" className="text-inherit font-black uppercase tracking-widest">{children}</Text>
+      </Box>
     )
   }
 )
@@ -63,7 +66,7 @@ interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
   ({ icon: Icon, label, value, unit, status, color, bg, className, ...props }, ref) => {
-    
+
     // 3. We strictly type the semantic coloring map to valid Badge variant keys
     const statusVariants: Record<MetricStatus, BadgeProps["variant"]> = {
       "Good": "success",
@@ -76,33 +79,41 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
     };
 
     // Ensure we handle undefined status gracefully and fall back to "outline"
-    const variant: BadgeProps["variant"] = (status && statusVariants[status]) 
-        ? statusVariants[status] 
-        : "outline";
+    const variant: BadgeProps["variant"] = (status && statusVariants[status])
+      ? statusVariants[status]
+      : "outline";
 
     return (
-      <Box 
+      <VStack
+        p={4}
         ref={ref}
         className={cn(
-          "bg-surface border border-border/60 p-6 rounded-[24px] hover:shadow-premium transition-all duration-500 group flex flex-col shadow-sm",
+          "min-h-[140px] bg-surface border border-border/40 rounded-sm shadow-sm relative overflow-hidden",
           className
         )}
         {...props}
       >
-        <Flex align="center" justify="between" className="mb-4">
-          <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-all group-hover:scale-110", bg || "bg-brand-primary/5", color || "text-brand-primary")}>
-            <Icon size={20} weight="fill" />
-          </div>
-          {status && <Badge variant={variant}>{status}</Badge>}
-        </Flex>
-        <div className="flex flex-col gap-0.5 mt-auto">
-          <Text variant="tiny" className="font-bold text-text-muted uppercase tracking-widest opacity-60 mb-2">{label}</Text>
-          <div className="flex items-baseline gap-1">
-            <Heading variant="h4" className="text-2xl font-black text-foreground tracking-tight">{value}</Heading>
-            {unit && <span className="text-xs font-bold text-text-muted/40">{unit}</span>}
-          </div>
-        </div>
-      </Box>
+        <HStack align="center" justify="between">
+          <Flex align="center" justify="center" className={cn("w-9 h-9 rounded-full shadow-sm", bg || "bg-brand-primary/5", color || "text-brand-primary")}>
+            <Icon size={18} weight="bold" />
+          </Flex>
+          <Show when={!!status}>
+            <Badge variant={variant} className="opacity-80 py-1">{status}</Badge>
+          </Show>
+        </HStack>
+
+        <Spacer flex />
+
+        <VStack>
+          <Text variant="caption" className="text-text-muted/50 mb-1.5 leading-none">{label}</Text>
+          <HStack align="baseline" className="mt-0.5">
+            <Text variant="display" className="leading-none">{value}</Text>
+            <Show when={!!unit}>
+              <Text as="span" variant="sm" className="text-text-muted/40 ml-1 leading-none">{unit}</Text>
+            </Show>
+          </HStack>
+        </VStack>
+      </VStack>
     );
   }
 );

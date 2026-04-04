@@ -43,14 +43,14 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${inter.variable} ${plusJakartaSans.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider messages={messages}>
-          <NuqsAdapter>
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <NextIntlClientProvider messages={messages}>
+            <NuqsAdapter>
               {children}
               <ModalManager />
-            </ThemeProvider>
-          </NuqsAdapter>
-        </NextIntlClientProvider>
+            </NuqsAdapter>
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
