@@ -21,7 +21,7 @@ export default function HubPage() {
       <Container className="pt-32 pb-20 px-6 max-w-5xl">
         <VStack gap={12}>
           <VStack gap={4}>
-            <Heading variant="h1" className="text-4xl font-bold tracking-tight">Public Feed</Heading>
+            <Heading as="h1" className="text-4xl font-bold tracking-tight">Public Feed</Heading>
             <Text className="text-text-medium">Welcome to the Hub—the central place for health knowledge and community stories.</Text>
           </VStack>
 
@@ -44,7 +44,7 @@ export default function HubPage() {
                   <span className="text-xs font-semibold uppercase tracking-widest px-3 py-1 bg-surface ring-1 ring-border rounded-lg text-text-muted">{post.date}</span>
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: post.color }} />
                 </HStack>
-                <Heading variant="h3" className="text-2xl font-bold group-hover:text-brand-primary transition-colors leading-tight">{post.title}</Heading>
+                <Heading as="h3" className="text-2xl font-bold group-hover:text-brand-primary transition-colors leading-tight">{post.title}</Heading>
                 <HStack align="center" justify="between" className="mt-auto pt-6 border-t border-border/10">
                   <HStack align="center" gap={2}>
                     <div className="w-8 h-8 rounded-full bg-brand-primary/10 flex items-center justify-center text-[10px] font-bold text-brand-primary">{post.author[0]}</div>

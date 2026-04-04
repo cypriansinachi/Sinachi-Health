@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "../lib/utils"
-import { Text, Heading } from "./typography/typography"
+import { Text } from "./typography/typography"
 import { Box, Flex, VStack, HStack, Spacer } from "./layout"
 import { Show } from "./utilities"
 

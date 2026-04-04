@@ -18,13 +18,13 @@ import { modalParsers } from './config';
  */
 export function ModalManager() {
   const [mounted, setMounted] = useState(false);
-  
+
   // 1. Semantic URL States (Deep-linking)
   const [appointmentId, setAppointment] = useQueryState('appointment', modalParsers.appointment);
   const [patientId] = useQueryState('patient', modalParsers.patient);
   const [profileId, setProfile] = useQueryState('profile', modalParsers.profile);
   const [view, setView] = useQueryState('view', modalParsers.view);
-  
+
   // 2. Global UI Stack (Transitive actions like confirmations/errors)
   const { stack, closeModal } = useModalStore();
 
@@ -39,38 +39,38 @@ export function ModalManager() {
       {/* 🚀 Feature: Appointments */}
       {appointmentId && (
         <Dialog open={true} onOpenChange={() => setAppointment(null)}>
-           {appointmentId === 'new' ? (
-             <AppointmentModals.BookAppointmentModal />
-           ) : (
-             <AppointmentModals.ViewAppointmentModal appointmentId={appointmentId} patientId={patientId} />
-           )}
+          {appointmentId === 'new' ? (
+            <AppointmentModals.BookAppointmentModal />
+          ) : (
+            <AppointmentModals.ViewAppointmentModal appointmentId={appointmentId} patientId={patientId} />
+          )}
         </Dialog>
       )}
 
       {/* 🚀 Feature: Profiles */}
       {profileId && (
         <Dialog open={true} onOpenChange={() => setProfile(null)}>
-           <div className="p-20 border-2 rounded-[2.5rem] bg-zinc-50 dark:bg-zinc-900 shadow-premium text-center font-bold">
-             Viewing Profile: {profileId === 'me' ? 'Administrator' : profileId}
-           </div>
+          <div className="p-20 border-2 rounded-[2.5rem] bg-zinc-50 dark:bg-zinc-900 shadow-premium text-center font-bold">
+            Viewing Profile: {profileId === 'me' ? 'Administrator' : profileId}
+          </div>
         </Dialog>
       )}
 
       {/* 🚀 Feature: Diagnostic/Multi-Purpose Views */}
       {view && (
         <Dialog open={true} onOpenChange={() => setView(null)}>
-           <div className="p-10 border border-border rounded-[20px] bg-surface shadow-premium">
-              <Heading variant="h5" className="font-bold mb-4">Diagnostic Review</Heading>
-              <Text className="text-foreground/60 italic">Lab records for 'View: {view}' are being retrieved from the Sinachi EHR Cloud...</Text>
-           </div>
+          <div className="p-10 border border-border rounded-[20px] bg-surface shadow-premium">
+            <Heading as="h5" className="font-bold mb-4">Diagnostic Review</Heading>
+            <Text className="text-foreground/60 italic">Lab records for 'View: {view}' are being retrieved from the Sinachi EHR Cloud...</Text>
+          </div>
         </Dialog>
       )}
 
       {/* 🚀 Transitive Stack (One-off UI interactions) */}
       {stack.map((instance) => (
-        <Dialog 
+        <Dialog
           key={instance.id}
-          open={true} 
+          open={true}
           onOpenChange={() => closeModal(instance.id)}
         >
           <StackResolver instance={instance} />

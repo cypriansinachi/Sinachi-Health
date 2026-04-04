@@ -25,8 +25,6 @@ import {
 } from '@sinachi/ui';
 import {
    Heart, Drop, Lightning, Eye, Clock,
-   Pill,
-   DotsThree,
    Brain,
    Stethoscope,
    Bone,
