@@ -21,7 +21,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizes = {
-      xs: 'px-0 py-1 text-[10px] h-auto rounded-none',
+      xs: 'px-0 py-1 text-micro h-auto rounded-none',
       sm: 'px-3 py-1.5 text-sm rounded-lg',
       md: 'px-5 py-2.5 text-base rounded-xl',
       lg: 'px-8 py-4 text-lg rounded-2xl',

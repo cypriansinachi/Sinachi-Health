@@ -1,28 +1,29 @@
-import { 
-  SquaresFour, 
-  MagnifyingGlass, 
-  Pulse, 
-  Gear, 
-  User, 
-  Question, 
-  ArrowsLeftRight, 
-  Users, 
-  TrendUp, 
-  Wallet, 
-  Star,
-  Bank,
-  Shapes,
-  Flask
+/* eslint-disable @typescript-eslint/no-explicit-any -- Phosphor icon props are narrower than our config type */
+import type { ComponentType } from 'react';
+import {
+  SquaresFour,
+  Pulse,
+  Gear,
+  User,
+  Question,
+  Users,
+  Calendar,
+  Hospital,
+  Pill,
+  Flask,
 } from '@phosphor-icons/react';
+import type { Persona } from '@/types/portal';
+
+export type SidebarIcon = ComponentType<any>;
 
 export interface SidebarSubItem {
   label: string;
   href: string;
-  icon?: any;
+  icon?: SidebarIcon;
 }
 
 export interface SidebarItemConfig {
-  icon: any;
+  icon: SidebarIcon;
   label: string;
   href: string;
   hasSubmenu?: boolean;
@@ -34,41 +35,59 @@ export interface SidebarGroupConfig {
   items: SidebarItemConfig[];
 }
 
-export const portalSidebarGroups: SidebarGroupConfig[] = [
+/** Primary nav per workspace; hrefs must match real App Router segments. */
+export const NAV_BY_PERSONA: Record<Persona, SidebarGroupConfig[]> = {
+  patient: [
+    {
+      title: 'Overview',
+      items: [{ icon: SquaresFour, label: 'Health Dashboard', href: '/portal/patient' }],
+    },
+  ],
+  doctor: [
+    {
+      title: 'Clinical',
+      items: [{ icon: SquaresFour, label: 'Workspace', href: '/portal/doctor' }],
+    },
+    {
+      title: 'Practice',
+      items: [
+        { icon: Users, label: 'Patients', href: '/portal/doctor' },
+        { icon: Calendar, label: 'Schedule', href: '/portal/doctor' },
+      ],
+    },
+  ],
+  hospital: [
+    {
+      title: 'Facility',
+      items: [{ icon: Hospital, label: 'Admin Dashboard', href: '/portal/hospital' }],
+    },
+  ],
+  pharmacy: [
+    {
+      title: 'Operations',
+      items: [{ icon: Pill, label: 'Pharmacy Center', href: '/portal/pharmacy' }],
+    },
+  ],
+  diagnostic: [
+    {
+      title: 'Lab',
+      items: [{ icon: Flask, label: 'Results Command', href: '/portal/diagnostic' }],
+    },
+    {
+      title: 'Intelligence',
+      items: [{ icon: Pulse, label: 'Pipeline', href: '/portal/diagnostic' }],
+    },
+  ],
+};
+
+/** Shared routes: shown alone on neutral portal pages; appended on persona pages. */
+export const commonPortalGroups: SidebarGroupConfig[] = [
   {
-    title: 'Management',
-    items: [
-      { icon: SquaresFour, label: 'Dashboard', href: '/portal' },
-      { icon: Wallet, label: 'My Wallet', href: '/portal/wallet' },
-      { icon: MagnifyingGlass, label: 'Explore AI', href: '/portal/explore' },
-      { icon: Star, label: 'Watchlist', href: '/portal/watchlist' },
-    ]
-  },
-  {
-    title: 'Intelligence',
-    items: [
-      { 
-        icon: Pulse, 
-        label: 'Diagnostic Hub', 
-        href: '/portal/tokens', 
-        hasSubmenu: true,
-        subItems: [
-          { label: 'BNB Health', href: '/portal/tokens/bnb', icon: Bank },
-          { label: 'ETH Network', href: '/portal/tokens/eth', icon: Shapes },
-          { label: 'USDC Assets', href: '/portal/tokens/usdc', icon: Flask },
-        ]
-      },
-      { icon: ArrowsLeftRight, label: 'Transfers', href: '/portal/transfers' },
-      { icon: Users, label: 'Patient Network', href: '/portal/holders' },
-      { icon: TrendUp, label: 'Health Trends', href: '/portal/charts' },
-    ]
-  },
-  {
-    title: 'System Profile',
+    title: 'System',
     items: [
       { icon: Question, label: 'Support Center', href: '/portal/help' },
       { icon: Gear, label: 'General Settings', href: '/portal/settings' },
       { icon: User, label: 'My Profile', href: '/portal/profile' },
-    ]
-  }
+    ],
+  },
 ];

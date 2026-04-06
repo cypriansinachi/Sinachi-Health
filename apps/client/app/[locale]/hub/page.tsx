@@ -47,7 +47,7 @@ export default function HubPage() {
                 <Heading as="h3" className="text-2xl font-bold group-hover:text-brand-primary transition-colors leading-tight">{post.title}</Heading>
                 <HStack align="center" justify="between" className="mt-auto pt-6 border-t border-border/10">
                   <HStack align="center" gap={2}>
-                    <div className="w-8 h-8 rounded-full bg-brand-primary/10 flex items-center justify-center text-[10px] font-bold text-brand-primary">{post.author[0]}</div>
+                    <div className="w-8 h-8 rounded-full bg-brand-primary/10 flex items-center justify-center text-micro font-bold text-brand-primary">{post.author[0]}</div>
                     <span className="text-sm font-semibold opacity-80">{post.author}</span>
                   </HStack>
                   <Button variant="ghost" size="sm" className="text-xs font-bold uppercase group-hover:translate-x-1 transition-transform">Read More →</Button>

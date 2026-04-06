@@ -80,7 +80,7 @@ export function ViewAppointmentModal({
       <div className="bg-gradient-to-br from-teal-500/10 to-purple-500/10 p-8 border-b border-white/10">
         <div className="flex justify-between items-start">
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-600 dark:text-teal-400">
+            <span className="text-micro font-black uppercase tracking-[0.2em] text-teal-600 dark:text-teal-400">
               Appointment ID: {appointmentId} {patientId ? `• Patient: ${patientId}` : ''}
             </span>
             <DialogTitle className="text-3xl font-black tracking-tighter">Medical Consultation</DialogTitle>
@@ -99,26 +99,26 @@ export function ViewAppointmentModal({
         {/* Patient & Doctor Context */}
         <div className="grid grid-cols-2 gap-6">
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Specialist</label>
+            <label className="text-micro font-bold text-zinc-400 uppercase tracking-widest">Specialist</label>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center">
                 <Stethoscope className="w-5 h-5 text-teal-600" />
               </div>
               <div>
                 <p className="text-sm font-bold">Dr. Sarah Connor</p>
-                <p className="text-[10px] opacity-60 font-medium font-heading uppercase">Neurologist</p>
+                <p className="text-micro opacity-60 font-medium font-heading uppercase">Neurologist</p>
               </div>
             </div>
           </div>
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Facility</label>
+            <label className="text-micro font-bold text-zinc-400 uppercase tracking-widest">Facility</label>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center">
                 <MapPin className="w-5 h-5 text-purple-600" />
               </div>
               <div>
                 <p className="text-sm font-bold">Sinachi Hub #4</p>
-                <p className="text-[10px] opacity-60 font-medium font-heading uppercase">Lagos Medical District</p>
+                <p className="text-micro opacity-60 font-medium font-heading uppercase">Lagos Medical District</p>
               </div>
             </div>
           </div>

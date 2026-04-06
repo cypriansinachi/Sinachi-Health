@@ -16,7 +16,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-9 w-full items-center justify-between rounded-[8px] border border-border bg-surface px-3 py-1.5 text-[13px] font-semibold tracking-tight transition-all cursor-pointer hover:bg-muted/50 focus:outline-none focus:ring-1 focus:ring-brand-primary/20 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      "flex h-9 w-full items-center justify-between rounded-[8px] border border-border bg-surface px-3 py-1.5 text-xs font-semibold tracking-tight transition-all cursor-pointer hover:bg-muted/50 focus:outline-none focus:ring-1 focus:ring-brand-primary/20 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
       className
     )}
     {...props}
@@ -65,7 +65,7 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn("px-4 py-2.5 text-[10px] font-black uppercase tracking-[0.2em] text-text-muted/40", className)}
+    className={cn("px-4 py-2.5 text-micro font-black uppercase tracking-[0.2em] text-text-muted/40", className)}
     {...props}
   />
 ))
@@ -78,7 +78,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-[8px] py-2 pl-3 pr-9 text-[13px] font-semibold tracking-tight outline-none cursor-pointer focus:bg-brand-primary/5 focus:text-brand-primary data-[selected]:bg-brand-primary/5 data-[selected]:text-brand-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors",
+      "relative flex w-full cursor-default select-none items-center rounded-[8px] py-2 pl-3 pr-9 text-xs font-semibold tracking-tight outline-none cursor-pointer focus:bg-brand-primary/5 focus:text-brand-primary data-[selected]:bg-brand-primary/5 data-[selected]:text-brand-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors",
       className
     )}
     {...props}

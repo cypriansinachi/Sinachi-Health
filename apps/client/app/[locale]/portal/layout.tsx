@@ -2,11 +2,12 @@
 
 import React from 'react';
 import { Sidebar } from '../../../components/navigation/Sidebar';
-import { portalSidebarGroups } from '../../../components/navigation/sidebar-config';
+import { usePortalNavigation } from '../../../components/navigation/usePortalNavigation';
 import { Header } from '../../../components/navigation/Header';
 import { MobileSidebar } from '../../../components/navigation/MobileSidebar';
 import { SinachiAIWidget } from '../../../components/ai/SinachiAIWidget';
 import { Flex, Stack, Container, Box } from '@sinachi/ui';
+import { getProfileByPersona } from '../../../lib/allowed-personas';
 
 
 export default function PortalLayout({
@@ -14,12 +15,15 @@ export default function PortalLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { contextLabel, navGroups, activePersona } = usePortalNavigation();
+  const activeProfile = activePersona ? getProfileByPersona(activePersona) : null;
+
   return (
     <Flex className="h-screen bg-white dark:bg-background text-foreground overflow-hidden transition-colors duration-300 relative selection:bg-brand-primary/30">
       <Sidebar>
         <Sidebar.Header />
         <Sidebar.Nav>
-          {portalSidebarGroups.map((group) => (
+          {navGroups.map((group) => (
             <Sidebar.Group key={group.title} title={group.title}>
               {group.items.map((item) => (
                 <Sidebar.Item key={item.label} {...item} />
@@ -27,12 +31,8 @@ export default function PortalLayout({
             </Sidebar.Group>
           ))}
         </Sidebar.Nav>
-        <Sidebar.ContextTag label="Patient" />
-        <Sidebar.Footer
-          name="Ashley Curtin"
-          email="ashley@sinachi.com"
-          avatarLabel="AC"
-        />
+        <Sidebar.ContextTag label={contextLabel} />
+        <Sidebar.Footer activeProfile={activeProfile} />
       </Sidebar>
       <MobileSidebar />
 

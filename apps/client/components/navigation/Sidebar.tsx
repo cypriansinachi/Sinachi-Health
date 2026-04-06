@@ -6,11 +6,12 @@ import { usePathname, useParams } from 'next/navigation';
 import {
   SidebarSimple,
   CaretDown,
+  CaretUp,
   SignOut
 } from '@phosphor-icons/react';
 import {
+  Button,
   Logo,
-  Flex,
   Heading,
   Text,
   VStack,
@@ -21,17 +22,12 @@ import {
   cn
 } from '@sinachi/ui';
 import { useSidebarStore } from '../../store/sidebarStore';
-
-/**
- * 🧭 Senior Architecture: Compound Sidebar System (V4: Zustand-Integrated)
- * -----------------------------------------------------------
- * This version uses Zustand for global collapsed state (desktop)
- * and props/state for mobile instances.
- */
+import { ProfileSwitcher, ProfileAvatar } from './WorkspaceSwitcher';
+import type { Profile } from '@/types/portal';
 
 interface SidebarProps {
   children: React.ReactNode;
-  forcedMobile?: boolean; // If true, always behaves as "not desktop collapsed" 
+  forcedMobile?: boolean;
 }
 
 const SidebarContext = React.createContext<{ forcedMobile: boolean }>({ forcedMobile: false });
@@ -56,7 +52,6 @@ export function Sidebar({ children, forcedMobile = false }: SidebarProps) {
   );
 }
 
-/** 🏔️ Sidebar Header */
 Sidebar.Header = function SidebarHeader({ showToggle = true }: { showToggle?: boolean }) {
   const { isCollapsed, toggle } = useSidebarStore();
   const { forcedMobile } = React.useContext(SidebarContext);
@@ -79,19 +74,20 @@ Sidebar.Header = function SidebarHeader({ showToggle = true }: { showToggle?: bo
       </HStack>
 
       <Show when={showToggle && !forcedMobile}>
-        <button
+        <Button
+          variant="ghost"
+          size="none"
           onClick={toggle}
           className="text-text-muted/40 hover:text-brand-primary transition-all p-1.5 rounded-lg hover:bg-brand-primary/5"
           title={activeCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
         >
           <SidebarSimple size={18} weight="bold" className={cn("transition-transform duration-300", activeCollapsed && "rotate-180")} />
-        </button>
+        </Button>
       </Show>
     </HStack>
   );
 };
 
-/** 🥞 Sidebar Navigation Container */
 Sidebar.Nav = function SidebarNav({ children }: { children: React.ReactNode }) {
   const { isCollapsed } = useSidebarStore();
   const { forcedMobile } = React.useContext(SidebarContext);
@@ -109,7 +105,6 @@ Sidebar.Nav = function SidebarNav({ children }: { children: React.ReactNode }) {
   );
 };
 
-/** 📂 Sidebar Group */
 Sidebar.Group = function SidebarGroup({ title, children }: { title: string; children: React.ReactNode }) {
   const { isCollapsed } = useSidebarStore();
   const { forcedMobile } = React.useContext(SidebarContext);
@@ -129,7 +124,6 @@ Sidebar.Group = function SidebarGroup({ title, children }: { title: string; chil
   );
 };
 
-/** 📍 Sidebar Item */
 interface SidebarItemProps {
   icon: any;
   label: string;
@@ -155,7 +149,7 @@ Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subIt
   }, [isActive, hasSub]);
 
   return (
-    <li className="list-none flex flex-col gap-1">
+    <Box as="li" className="list-none flex flex-col gap-1">
       <Link
         href={hasSub ? '#' : `/${locale}${href}`}
         onClick={(e) => {
@@ -165,7 +159,7 @@ Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subIt
           }
         }}
         className={cn(
-          "relative flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all duration-300 text-[13px] font-bold tracking-tight group border",
+          "relative flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all duration-300 text-sm font-bold tracking-tight group border",
           isActive && !hasSub
             ? 'bg-brand-primary text-white border-brand-primary/20 shadow-premium'
             : 'text-text-muted/80 hover:bg-brand-primary/5 hover:text-brand-primary border-transparent hover:border-border',
@@ -180,7 +174,9 @@ Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subIt
         )} />
 
         <Hide when={activeCollapsed}>
-          <span className="line-clamp-1">{label}</span>
+          <Text as="span" variant="sm" className="line-clamp-1 font-bold tracking-tight text-inherit">
+            {label}
+          </Text>
         </Hide>
 
         <Show when={!activeCollapsed && !!(hasSubmenu || hasSub)}>
@@ -190,16 +186,14 @@ Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subIt
           />
         </Show>
 
-        {/* 🏷️ Collapsed Tooltip */}
         <Show when={activeCollapsed}>
-          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white text-[11px] font-bold rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 whitespace-nowrap z-110 shadow-xl border border-white/5">
-            {label}
+          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white text-micro font-bold rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 whitespace-nowrap z-110 shadow-xl border border-white/5">
+            <Text as="span" variant="xs" className="text-white font-bold">{label}</Text>
             <Box className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2 h-2 bg-zinc-900 border-l border-b border-white/5 rotate-45" />
           </Box>
         </Show>
       </Link>
 
-      {/* 🌿 Nested Sub-navigation (Tree UI) */}
       <Show when={!activeCollapsed && !!hasSub && isOpen}>
         <VStack gap={0} pl={9} className="relative animate-in fade-in slide-in-from-top-2 duration-300">
           <Box className="absolute left-[21px] top-0 bottom-[14px] w-px bg-border/40" />
@@ -210,53 +204,120 @@ Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subIt
                 key={sub.label}
                 href={`/${locale}${sub.href}`}
                 className={cn(
-                  "relative flex items-center gap-3 py-2 pl-2 rounded-xl transition-all duration-200 text-[12px] font-semibold tracking-tight",
+                  "relative flex items-center gap-3 py-2 pl-2 rounded-xl transition-all duration-200 text-xs font-semibold tracking-tight",
                   isSubActive ? "text-brand-primary" : "text-text-muted/60 hover:text-foreground"
                 )}
               >
                 <Box className="absolute left-[-18px] top-1/2 -translate-y-1/2 w-3.5 h-px bg-border/40" />
                 {sub.icon && <sub.icon size={14} className={isSubActive ? 'text-brand-primary' : 'text-text-muted/20'} />}
-                <span>{sub.label}</span>
+                <Text as="span" variant="xs" className="font-semibold tracking-tight text-inherit">
+                  {sub.label}
+                </Text>
               </Link>
             )
           })}
         </VStack>
       </Show>
-    </li>
+    </Box>
   );
 };
 
-/** 👤 Sidebar Profile / Footer */
-Sidebar.Footer = function SidebarFooter({ name, email, avatarLabel }: { name: string; email: string; avatarLabel: string }) {
+Sidebar.Footer = function SidebarFooter({
+  activeProfile,
+}: {
+  activeProfile: Profile | null;
+}) {
   const { isCollapsed } = useSidebarStore();
   const { forcedMobile } = React.useContext(SidebarContext);
   const activeCollapsed = isCollapsed && !forcedMobile;
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const menuRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    if (menuOpen) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [menuOpen]);
+
+  const displayProfile = activeProfile ?? {
+    id: 'fallback',
+    persona: 'patient' as const,
+    displayName: 'Ashley Curtin',
+    typeLabel: 'Patient',
+    avatarUrl: null,
+    initials: 'AC',
+  };
 
   return (
     <VStack
       px={activeCollapsed ? 0 : 2}
       pt={2}
-      gap={4}
-      className={cn("border-t border-border", activeCollapsed ? 'items-center' : '')}
+      gap={2}
+      className={cn("border-t border-border relative", activeCollapsed ? 'items-center' : '')}
+      ref={menuRef}
     >
-      <Box className={cn(
-        "flex items-center gap-3 p-2 py-3 rounded-2xl bg-surface/40 hover:bg-surface transition-all cursor-pointer group border border-border hover:border-brand-primary/20 w-full",
-        activeCollapsed ? 'justify-center px-0 relative' : ''
-      )}>
-        <Flex align="center" justify="center" className="w-9 h-9 rounded-full bg-linear-to-br from-brand-primary to-brand-secondary text-white font-black text-xs shrink-0 shadow-lg border border-white/10 text-[10px]">
-          {avatarLabel}
-        </Flex>
-        <Hide when={activeCollapsed}>
-          <VStack gap={0} className="flex-1 overflow-hidden animate-in fade-in slide-in-from-left-2 transition-all">
-            <Text variant="sm" className="font-bold text-foreground tracking-tight line-clamp-1">{name}</Text>
-            <Text variant="xs" className="mt-1 opacity-40 truncate">{email}</Text>
+      {/* Profile switcher dropdown (opens above footer) */}
+      {menuOpen && (
+        <Box
+          className={cn(
+            "absolute bottom-full mb-2 bg-background border border-border rounded-2xl shadow-premium z-120 animate-in fade-in zoom-in-95 slide-in-from-bottom-4 duration-200 overflow-hidden",
+            activeCollapsed ? 'left-[calc(100%+8px)] bottom-0 mb-0 w-[240px]' : 'left-2 right-2'
+          )}
+        >
+          <VStack gap={0}>
+            <ProfileSwitcher onSelect={() => setMenuOpen(false)} />
+
+            <VStack gap={0} px={2} py={1.5} className="border-t border-border/20">
+              <Button
+                variant="ghost"
+                size="none"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-error/70 hover:bg-error/5 hover:text-error transition-all w-full justify-start"
+                onClick={() => setMenuOpen(false)}
+              >
+                <SignOut size={14} weight="bold" />
+                <Text as="span" variant="xs" className="font-bold text-inherit">Sign out</Text>
+              </Button>
+            </VStack>
           </VStack>
-          <SignOut size={16} className="text-text-muted/40 group-hover:text-error transition-colors" />
+        </Box>
+      )}
+
+      {/* Active profile trigger */}
+      <Box
+        as="button"
+        onClick={() => setMenuOpen(!menuOpen)}
+        className={cn(
+          "flex items-center gap-3 p-2 py-3 rounded-2xl bg-surface/40 hover:bg-surface transition-all cursor-pointer group border border-border hover:border-brand-primary/20 w-full",
+          activeCollapsed ? 'justify-center px-0 relative' : '',
+          menuOpen && 'bg-surface border-brand-primary/20'
+        )}
+      >
+        <ProfileAvatar profile={displayProfile} size="sm" />
+        <Hide when={activeCollapsed}>
+          <VStack gap={0} className="flex-1 overflow-hidden text-left">
+            <Text variant="sm" className="font-bold text-foreground tracking-tight line-clamp-1">
+              {displayProfile.displayName}
+            </Text>
+            <Text variant="xs" className="text-text-muted/40 truncate leading-tight">
+              {displayProfile.typeLabel}
+            </Text>
+          </VStack>
+          <CaretUp
+            size={14}
+            className={cn(
+              "text-text-muted/30 transition-transform duration-200 shrink-0",
+              !menuOpen && "rotate-180"
+            )}
+          />
         </Hide>
 
         <Show when={activeCollapsed}>
-          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white text-[11px] font-bold rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 whitespace-nowrap z-110 shadow-xl border border-white/5">
-            {name}
+          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white text-micro font-bold rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 whitespace-nowrap z-110 shadow-xl border border-white/5">
+            <Text as="span" variant="xs" className="text-white font-bold">{displayProfile.displayName}</Text>
             <Box className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2 h-2 bg-zinc-900 border-l border-b border-white/5 rotate-45" />
           </Box>
         </Show>
@@ -265,7 +326,6 @@ Sidebar.Footer = function SidebarFooter({ name, email, avatarLabel }: { name: st
   );
 };
 
-/** 🏷️ Sidebar Context Tag */
 Sidebar.ContextTag = function SidebarContextTag({ label }: { label: string }) {
   const { isCollapsed } = useSidebarStore();
   const { forcedMobile } = React.useContext(SidebarContext);
@@ -283,13 +343,13 @@ Sidebar.ContextTag = function SidebarContextTag({ label }: { label: string }) {
       >
         <Box className="w-1.5 h-1.5 rounded-full bg-brand-primary/60 shrink-0" />
         <Hide when={activeCollapsed}>
-          <span className="text-[10px] font-black uppercase tracking-[0.25em] text-text-muted/60 whitespace-nowrap">
+          <Text as="span" variant="micro" className="text-9xs leading-none font-bold uppercase tracking-[0.18em] text-text-muted/60 whitespace-nowrap">
             {label}
-          </span>
+          </Text>
         </Hide>
         <Show when={activeCollapsed}>
-          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-md opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 whitespace-nowrap z-110 shadow-2xl border border-white/5">
-            {label}
+          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white rounded-md opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 whitespace-nowrap z-110 shadow-2xl border border-white/5">
+            <Text as="span" variant="micro" className="text-9xs leading-none text-white font-bold uppercase tracking-[0.16em]">{label}</Text>
             <Box className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2 h-2 bg-zinc-900 border-l border-b border-white/5 rotate-45" />
           </Box>
         </Show>

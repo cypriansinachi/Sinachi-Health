@@ -5,20 +5,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X } from '@phosphor-icons/react';
 import { Box, Flex } from '@sinachi/ui';
 import { Sidebar } from './Sidebar';
-import { portalSidebarGroups } from './sidebar-config';
+import { usePortalNavigation } from './usePortalNavigation';
 import { useSidebarStore } from '../../store/sidebarStore';
+import { getProfileByPersona } from '../../lib/allowed-personas';
 
-/**
- * 🧭 Mobile Sidebar Drawer
- * -------------------------
- * A proper slide-in drawer using framer-motion AnimatePresence.
- * Uses @sinachi/ui layout primitives throughout.
- * Wraps content in <Sidebar forcedMobile> which handles context provisioning.
- */
 export function MobileSidebar() {
   const { isMobileOpen, setMobileOpen } = useSidebarStore();
+  const { contextLabel, navGroups, activePersona } = usePortalNavigation();
+  const activeProfile = activePersona ? getProfileByPersona(activePersona) : null;
 
-  // Prevent body scroll while open
   React.useEffect(() => {
     if (isMobileOpen) {
       document.body.style.overflow = 'hidden';
@@ -32,7 +27,6 @@ export function MobileSidebar() {
     <AnimatePresence>
       {isMobileOpen && (
         <>
-          {/* ── Backdrop ── */}
           <motion.div
             key="mobile-backdrop"
             initial={{ opacity: 0 }}
@@ -43,7 +37,6 @@ export function MobileSidebar() {
             className="fixed inset-0 z-100 bg-black/50 backdrop-blur-sm lg:hidden"
           />
 
-          {/* ── Drawer Panel ── */}
           <motion.div
             key="mobile-drawer"
             initial={{ x: '-100%' }}
@@ -53,8 +46,6 @@ export function MobileSidebar() {
             className="fixed left-0 top-0 bottom-0 z-101 w-[280px] h-full lg:hidden"
           >
             <Box className="relative h-full bg-background border-r border-border shadow-2xl flex flex-col overflow-hidden">
-
-              {/* Close button */}
               <Flex
                 align="center"
                 justify="center"
@@ -66,15 +57,10 @@ export function MobileSidebar() {
                 <X size={18} weight="bold" />
               </Flex>
 
-              {/*
-                Reuse Sidebar compound in forcedMobile mode.
-                forcedMobile=true → activeCollapsed is always false → fully expanded.
-                The <aside> from Sidebar root is overridden to fill the motion container.
-              */}
               <Sidebar forcedMobile>
                 <Sidebar.Header showToggle={false} />
                 <Sidebar.Nav>
-                  {portalSidebarGroups.map((group) => (
+                  {navGroups.map((group) => (
                     <Sidebar.Group key={group.title} title={group.title}>
                       {group.items.map((item) => (
                         <Sidebar.Item key={item.label} {...item} />
@@ -82,12 +68,8 @@ export function MobileSidebar() {
                     </Sidebar.Group>
                   ))}
                 </Sidebar.Nav>
-                <Sidebar.ContextTag label="Patient" />
-                <Sidebar.Footer
-                  name="Ashley Curtin"
-                  email="ashley@sinachi.com"
-                  avatarLabel="AC"
-                />
+                <Sidebar.ContextTag label={contextLabel} />
+                <Sidebar.Footer activeProfile={activeProfile} />
               </Sidebar>
             </Box>
           </motion.div>

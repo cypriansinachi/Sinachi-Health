@@ -60,10 +60,19 @@
   --drop-shadow-glow-primary: drop-shadow(0 0 8px rgba(0, 109, 119, 0.5));
   --drop-shadow-glow-ai: drop-shadow(0 0 12px rgba(0, 245, 255, 0.6));
 
-  /* Typography */
+  /* Typography — Font Families */
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Typography — Custom additions (Tailwind defaults like xs/sm/base/lg are untouched) */
+  --text-9xs: 0.5625rem;   /* 9px  — notification badges */
+  --text-micro: 0.6875rem; /* 11px — uppercase labels, tracking badges, status pills */
+  --text-2xs: 0.75rem;     /* 12px — small button labels, schedule pills */
+  /* Aliases for config usage */
+  --font-size-9xs: var(--text-9xs);
+  --font-size-micro: var(--text-micro);
+  --font-size-2xs: var(--text-2xs);
 
   @keyframes gradient-shift {
     0% {

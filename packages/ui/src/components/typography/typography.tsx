@@ -70,7 +70,7 @@ const textVariants: Record<TextVariant, string> = {
   'xs': "text-xs text-text-medium",
   'label': "text-lg font-bold text-foreground",
   'caption': "text-xs font-medium text-text-muted",
-  'micro': "text-[10px]",
+  'micro': "text-micro",
   'muted': "text-sm text-text-muted",
   'accent': "text-base text-brand-primary font-medium",
   'code': "text-sm font-mono bg-muted px-1.5 py-0.5 rounded border border-border/50",
@@ -82,7 +82,7 @@ export const Text = React.forwardRef<HTMLElement, TextProps>(
       <Tag
         ref={ref as any}
         className={cn(
-          "font-sans leading-relaxed transition-colors duration-200",
+          "font-sans transition-colors duration-200",
           textVariants[variant as TextVariant],
           weight && `font-${weight}`,
           color && color,

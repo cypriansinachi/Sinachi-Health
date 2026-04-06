@@ -41,7 +41,7 @@ const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
         )}
         {...props}
       >
-        <Text variant="micro" className="text-inherit font-black uppercase tracking-widest">{children}</Text>
+        <Text variant="micro" className="font-black tracking-widest">{children}</Text>
       </Box>
     )
   }

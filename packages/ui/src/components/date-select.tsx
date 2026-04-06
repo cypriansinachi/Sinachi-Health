@@ -19,7 +19,7 @@ export const DateSelect = React.forwardRef<HTMLButtonElement, DateSelectProps>(
         size="sm"
         ref={ref}
         className={cn(
-          "h-9 rounded-xl px-4 text-[11px] font-bold uppercase tracking-wider bg-surface/80 border-border/40 backdrop-blur-md flex items-center gap-2 hover:bg-surface transition-all",
+          "h-9 rounded-xl px-4 text-micro font-bold uppercase tracking-wider bg-surface/80 border-border/40 backdrop-blur-md flex items-center gap-2 hover:bg-surface transition-all",
           className
         )}
         {...props}
