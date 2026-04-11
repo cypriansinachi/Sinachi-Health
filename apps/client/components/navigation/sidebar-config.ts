@@ -4,13 +4,14 @@ import {
   SquaresFour,
   Pulse,
   Gear,
-  User,
   Question,
   Users,
   Calendar,
   Hospital,
   Pill,
   Flask,
+  MagnifyingGlass,
+  Sparkle,
 } from '@phosphor-icons/react';
 import type { Persona } from '@/types/portal';
 
@@ -28,6 +29,10 @@ export interface SidebarItemConfig {
   href: string;
   hasSubmenu?: boolean;
   subItems?: SidebarSubItem[];
+  /** `exact` = only highlight on full path match (e.g. dashboard root). Default = prefix match for nested routes. */
+  match?: 'exact' | 'prefix';
+  /** Small pill next to label (e.g. Pro / Premium). */
+  badge?: string;
 }
 
 export interface SidebarGroupConfig {
@@ -40,19 +45,57 @@ export const NAV_BY_PERSONA: Record<Persona, SidebarGroupConfig[]> = {
   patient: [
     {
       title: 'Overview',
-      items: [{ icon: SquaresFour, label: 'Health Dashboard', href: '/portal/patient' }],
+      items: [
+        { icon: SquaresFour, label: 'Dashboard (Overview)', href: '/portal/patient', match: 'exact' },
+        {
+          icon: Sparkle,
+          label: 'Sinachi AI',
+          href: '/portal/patient/ai',
+          badge: 'Pro',
+        },
+      ],
+    },
+    {
+      title: 'Care',
+      items: [
+        {
+          icon: MagnifyingGlass,
+          label: 'Find Provider',
+          href: '/portal/patient',
+          hasSubmenu: true,
+          match: 'exact',
+          subItems: [
+            { label: 'Find Doctor', href: '/portal/patient#find-doctor' },
+            { label: 'Find Hospital', href: '/portal/patient#find-hospital' },
+            { label: 'Find Pharmacy', href: '/portal/patient#find-pharmacy' },
+            { label: 'Find Diagnostic Center', href: '/portal/patient#find-diagnostic' },
+          ],
+        },
+        { icon: Calendar, label: 'Appointments', href: '/portal/patient/appointments' },
+        { icon: Hospital, label: 'Medical Records', href: '/portal/patient#medical-records' },
+        { icon: Pulse, label: 'NCDs', href: '/portal/patient#ncds' },
+        { icon: Users, label: 'Wazima Tribe', href: '/portal/patient#tribe' },
+      ],
     },
   ],
   doctor: [
     {
       title: 'Clinical',
-      items: [{ icon: SquaresFour, label: 'Workspace', href: '/portal/doctor' }],
+      items: [
+        { icon: SquaresFour, label: 'Workspace', href: '/portal/doctor', match: 'exact' },
+        {
+          icon: Sparkle,
+          label: 'Sinachi AI',
+          href: '/portal/doctor/ai',
+          badge: 'Pro',
+        },
+      ],
     },
     {
       title: 'Practice',
       items: [
         { icon: Users, label: 'Patients', href: '/portal/doctor' },
-        { icon: Calendar, label: 'Schedule', href: '/portal/doctor' },
+        { icon: Calendar, label: 'Schedule', href: '/portal/doctor/appointments' },
       ],
     },
   ],
@@ -87,7 +130,6 @@ export const commonPortalGroups: SidebarGroupConfig[] = [
     items: [
       { icon: Question, label: 'Support Center', href: '/portal/help' },
       { icon: Gear, label: 'General Settings', href: '/portal/settings' },
-      { icon: User, label: 'My Profile', href: '/portal/profile' },
     ],
   },
 ];

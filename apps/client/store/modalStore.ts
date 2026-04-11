@@ -3,12 +3,16 @@ import { create } from 'zustand';
 /**
  * Client-side Modal types (e.g. for the patient portal)
  */
-export type ModalType = 
-  | 'BOOK_APPOINTMENT' 
-  | 'VIEW_MEDICAL_RECORDS' 
+export type ModalType =
+  | 'BOOK_APPOINTMENT'
+  | 'VIEW_MEDICAL_RECORDS'
   | 'EDIT_PROFILE'
-  | 'CONFIRM_ACTION' 
-  | 'ERROR_MESSAGE';
+  | 'CONFIRM_ACTION'
+  | 'ERROR_MESSAGE'
+  | 'APPOINTMENT_CANCEL_CONFIRM'
+  | 'APPOINTMENT_SCHEDULE'
+  | 'APPOINTMENT_PICK_DATE'
+  | 'APPOINTMENT_PICK_TIME';
 
 export interface ModalInstance {
   id: string;

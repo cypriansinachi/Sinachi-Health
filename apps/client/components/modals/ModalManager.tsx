@@ -7,7 +7,9 @@ import { Dialog, Heading, Text } from '@sinachi/ui';
 
 // Feature Modules (Standardized Domain Pattern)
 import * as AppointmentModals from './AppointmentModals';
+import * as AppointmentPortalModals from './appointment';
 import { modalParsers } from './config';
+import type { ModalInstance } from '../../store/modalStore';
 
 /**
  * 🏛️ Professional Modal Orchestrator
@@ -83,8 +85,8 @@ export function ModalManager() {
 /**
  * Maps transitive store actions to UI components.
  */
-function StackResolver({ instance }: { instance: any }) {
-  const { type, props } = instance;
+function StackResolver({ instance }: { instance: ModalInstance }) {
+  const { type, props, id } = instance;
 
   switch (type) {
     case 'CONFIRM_ACTION':
@@ -92,6 +94,37 @@ function StackResolver({ instance }: { instance: any }) {
 
     case 'ERROR_MESSAGE':
       return <div className="p-10 border-red-500/50 border rounded-3xl bg-red-50/50 dark:bg-red-950/20 text-red-600 font-bold">{props.message || 'Unknown Error'}</div>;
+
+    case 'APPOINTMENT_CANCEL_CONFIRM':
+      return (
+        <AppointmentPortalModals.CancelAppointmentModal
+          instanceId={id}
+          appointmentId={props.appointmentId as string | undefined}
+          providerName={props.providerName as string | undefined}
+        />
+      );
+
+    case 'APPOINTMENT_SCHEDULE':
+      return (
+        <AppointmentPortalModals.AppointmentScheduleModal
+          instanceId={id}
+          appointmentId={props.appointmentId as string | undefined}
+          providerName={props.providerName as string | undefined}
+        />
+      );
+
+    case 'APPOINTMENT_PICK_DATE':
+      return (
+        <AppointmentPortalModals.AppointmentPickDateModal instanceId={id} />
+      );
+
+    case 'APPOINTMENT_PICK_TIME':
+      return (
+        <AppointmentPortalModals.AppointmentPickTimeModal
+          instanceId={id}
+          providerName={props.providerName as string | undefined}
+        />
+      );
 
     default:
       console.warn(`[StackResolver] Unknown modal type: ${type}`);

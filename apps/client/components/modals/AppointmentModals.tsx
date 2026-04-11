@@ -1,14 +1,34 @@
 "use client";
 
-import { Button, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@sinachi/ui";
-import { useQueryState } from 'nuqs';
 import {
+  Box,
+  Button,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  HStack,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Text,
+  VStack,
+} from "@sinachi/ui";
+import { useQueryState } from "nuqs";
+import {
+  ArrowSquareOut,
   Calendar,
+  CalendarBlank,
+  ChatCircle,
   Clock,
   CreditCard,
+  FileText,
   MapPin,
-  ArrowSquareOut,
-  Stethoscope
+  NotePencil,
+  Stethoscope,
+  User,
+  VideoCamera,
 } from "@phosphor-icons/react";
 
 /**
@@ -62,99 +82,299 @@ export function BookAppointmentModal() {
   );
 }
 
+const consultationShell =
+  "flex h-[min(100dvh,900px)] max-h-[calc(100dvh-1.5rem)] w-[min(100vw-1.5rem,1200px)] flex-col gap-0 overflow-hidden border-border bg-surface p-0 shadow-premium sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-2xl";
+
 /**
- * 2. View Appointment Details (Premium UI)
+ * 2. Consultation details — large tabbed modal (screen-style)
  */
-export function ViewAppointmentModal({ 
-  appointmentId, 
-  patientId 
-}: { 
+export function ViewAppointmentModal({
+  appointmentId,
+  patientId,
+}: {
   appointmentId: string;
   patientId?: string | null;
 }) {
-  const [_, setModal] = useQueryState('appointment');
+  const [_, setModal] = useQueryState("appointment");
 
   return (
-    <DialogContent className="max-w-xl overflow-hidden p-0 rounded-3xl border-none bg-white/50 backdrop-blur-3xl dark:bg-zinc-900/50">
-      {/* Top Header Section with Color Accent */}
-      <div className="bg-gradient-to-br from-teal-500/10 to-purple-500/10 p-8 border-b border-white/10">
-        <div className="flex justify-between items-start">
-          <div className="flex flex-col gap-1">
-            <span className="text-micro font-black uppercase tracking-[0.2em] text-teal-600 dark:text-teal-400">
-              Appointment ID: {appointmentId} {patientId ? `• Patient: ${patientId}` : ''}
-            </span>
-            <DialogTitle className="text-3xl font-black tracking-tighter">Medical Consultation</DialogTitle>
-            <div className="flex items-center gap-2 mt-2">
-              <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              <span className="text-xs font-bold opacity-60">Status: Confirmed</span>
-            </div>
-          </div>
-          <div className="p-4 bg-white dark:bg-zinc-800 rounded-2xl shadow-premium border border-white/20">
-            <Calendar className="w-6 h-6 text-teal-600" />
-          </div>
-        </div>
+    <DialogContent
+      className={`left-1/2 top-1/2 z-50 max-w-none translate-x-[-50%] translate-y-[-50%] gap-0 ${consultationShell}`}
+    >
+      <div className="shrink-0 border-b border-border/50 bg-linear-to-br from-brand-primary/12 via-surface to-brand-secondary/15 px-4 pb-4 pt-5 pr-14 sm:px-6 sm:pb-5 sm:pt-6">
+        <HStack align="start" justify="between" gap={4} className="w-full">
+          <VStack gap={1.5} align="start" className="min-w-0 flex-1">
+            <Text
+              as="span"
+              variant="xs"
+              className="font-bold uppercase tracking-widest text-brand-primary"
+            >
+              Consultation · {appointmentId}
+              {patientId ? ` · Patient ${patientId}` : ""}
+            </Text>
+            <DialogTitle className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Medical consultation
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              Consultation details, schedule, clinical notes, and documents for
+              this appointment.
+            </DialogDescription>
+            <HStack gap={2} align="center" className="mt-1">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-success" />
+              <Text as="span" variant="xs" className="font-semibold text-text-muted">
+                Confirmed · In-person & video eligible
+              </Text>
+            </HStack>
+          </VStack>
+          <Box className="hidden shrink-0 rounded-2xl border border-border/50 bg-surface/90 p-3 shadow-sm sm:block">
+            <CalendarBlank
+              size={28}
+              weight="duotone"
+              className="text-brand-primary"
+            />
+          </Box>
+        </HStack>
       </div>
 
-      <div className="p-8 flex flex-col gap-8">
-        {/* Patient & Doctor Context */}
-        <div className="grid grid-cols-2 gap-6">
-          <div className="space-y-3">
-            <label className="text-micro font-bold text-zinc-400 uppercase tracking-widest">Specialist</label>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center">
-                <Stethoscope className="w-5 h-5 text-teal-600" />
-              </div>
-              <div>
-                <p className="text-sm font-bold">Dr. Sarah Connor</p>
-                <p className="text-micro opacity-60 font-medium font-heading uppercase">Neurologist</p>
-              </div>
-            </div>
-          </div>
-          <div className="space-y-3">
-            <label className="text-micro font-bold text-zinc-400 uppercase tracking-widest">Facility</label>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-sm font-bold">Sinachi Hub #4</p>
-                <p className="text-micro opacity-60 font-medium font-heading uppercase">Lagos Medical District</p>
-              </div>
-            </div>
-          </div>
+      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col">
+        <div className="shrink-0 border-b border-border/40 px-3 pt-3 sm:px-5">
+          <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border/40 bg-muted/30 p-1.5">
+            <TabsTrigger
+              value="overview"
+              className="rounded-lg px-3 py-2 text-xs font-semibold data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
+            >
+              <User size={16} weight="bold" className="mr-1.5 opacity-70" />
+              Overview
+            </TabsTrigger>
+            <TabsTrigger
+              value="schedule"
+              className="rounded-lg px-3 py-2 text-xs font-semibold data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
+            >
+              <Clock size={16} weight="bold" className="mr-1.5 opacity-70" />
+              Schedule
+            </TabsTrigger>
+            <TabsTrigger
+              value="notes"
+              className="rounded-lg px-3 py-2 text-xs font-semibold data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
+            >
+              <NotePencil
+                size={16}
+                weight="bold"
+                className="mr-1.5 opacity-70"
+              />
+              Notes
+            </TabsTrigger>
+            <TabsTrigger
+              value="documents"
+              className="rounded-lg px-3 py-2 text-xs font-semibold data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
+            >
+              <FileText
+                size={16}
+                weight="bold"
+                className="mr-1.5 opacity-70"
+              />
+              Documents
+            </TabsTrigger>
+          </TabsList>
         </div>
 
-        {/* Schedule Details Card */}
-        <div className="bg-zinc-50/50 dark:bg-zinc-800/30 rounded-[2rem] p-6 border border-zinc-100 dark:border-zinc-800">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Clock className="w-5 h-5 text-zinc-400" />
-              <div>
-                <p className="text-sm font-bold">Monday, March 30th</p>
-                <p className="text-xs text-zinc-500">Starts at 10:30 AM (WAT)</p>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5 sm:py-5">
+          <TabsContent value="overview" className="m-0 outline-none">
+            <VStack gap={5} align="stretch" className="max-w-3xl">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Box className="rounded-2xl border border-border/50 bg-muted/20 p-4">
+                  <Text
+                    as="span"
+                    variant="xs"
+                    className="font-bold uppercase tracking-wide text-text-muted"
+                  >
+                    Specialist
+                  </Text>
+                  <HStack gap={3} align="center" className="mt-3">
+                    <Box className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-brand-primary">
+                      <Stethoscope size={22} weight="duotone" />
+                    </Box>
+                    <VStack gap={0.5} align="start" className="min-w-0">
+                      <Text variant="sm" className="font-bold text-foreground">
+                        Dr. Sarah Connor
+                      </Text>
+                      <Text variant="xs" className="text-text-muted">
+                        Neurology
+                      </Text>
+                    </VStack>
+                  </HStack>
+                </Box>
+                <Box className="rounded-2xl border border-border/50 bg-muted/20 p-4">
+                  <Text
+                    as="span"
+                    variant="xs"
+                    className="font-bold uppercase tracking-wide text-text-muted"
+                  >
+                    Facility
+                  </Text>
+                  <HStack gap={3} align="center" className="mt-3">
+                    <Box className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-secondary/25 text-brand-primary">
+                      <MapPin size={22} weight="duotone" />
+                    </Box>
+                    <VStack gap={0.5} align="start" className="min-w-0">
+                      <Text variant="sm" className="font-bold text-foreground">
+                        Sinachi Hub #4
+                      </Text>
+                      <Text variant="xs" className="text-text-muted">
+                        Lagos Medical District
+                      </Text>
+                    </VStack>
+                  </HStack>
+                </Box>
               </div>
-            </div>
-            <Button size="sm" variant="outline" className="rounded-xl font-bold gap-2">
-              Add to Calendar
-              <ArrowSquareOut size={12} />
-            </Button>
-          </div>
-        </div>
+              <Box className="rounded-2xl border border-border/50 bg-surface p-4">
+                <Text variant="sm" className="font-semibold text-foreground">
+                  Reason for visit
+                </Text>
+                <Text variant="sm" className="mt-2 leading-relaxed text-text-medium">
+                  Follow-up on recent labs, medication review, and assessment of
+                  ongoing symptoms. Please bring prior imaging if available.
+                </Text>
+              </Box>
+            </VStack>
+          </TabsContent>
 
-        {/* Action Footer */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-4">
-          <button
-            className="flex-1 px-6 py-4 rounded-2xl bg-teal-600 text-white font-black text-sm shadow-premium hover:bg-teal-700 transition-all"
-          >
-            Join Video Call
-          </button>
-          <button
+          <TabsContent value="schedule" className="m-0 outline-none">
+            <VStack gap={4} align="stretch" className="max-w-2xl">
+              <Box className="rounded-2xl border border-border/50 bg-muted/20 p-5">
+                <HStack gap={4} align="center" justify="between" className="flex-wrap">
+                  <HStack gap={3} align="center" className="min-w-0">
+                    <Clock
+                      size={22}
+                      weight="duotone"
+                      className="shrink-0 text-brand-primary"
+                    />
+                    <VStack gap={0.5} align="start">
+                      <Text variant="sm" className="font-bold text-foreground">
+                        Monday, March 30th
+                      </Text>
+                      <Text variant="xs" className="text-text-muted">
+                        10:30 AM · WAT · 30 min slot
+                      </Text>
+                    </VStack>
+                  </HStack>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="shrink-0 gap-2 rounded-xl font-semibold"
+                  >
+                    Add to calendar
+                    <ArrowSquareOut size={14} weight="bold" />
+                  </Button>
+                </HStack>
+              </Box>
+              <Text variant="xs" className="text-text-muted">
+                Reschedule or cancel from the actions below. Changes may require
+                provider confirmation.
+              </Text>
+            </VStack>
+          </TabsContent>
+
+          <TabsContent value="notes" className="m-0 outline-none">
+            <VStack gap={3} align="stretch" className="max-w-3xl">
+              <Box className="rounded-2xl border border-dashed border-border/60 bg-muted/15 p-5">
+                <HStack gap={2} align="center" className="text-text-muted">
+                  <NotePencil size={18} weight="bold" />
+                  <Text variant="sm" className="font-semibold">
+                    Clinical notes
+                  </Text>
+                </HStack>
+                <Text variant="sm" className="mt-3 leading-relaxed text-text-medium">
+                  No clinical notes have been posted for this visit yet. After
+                  your consultation, summaries and instructions will appear here
+                  when released by your care team.
+                </Text>
+              </Box>
+            </VStack>
+          </TabsContent>
+
+          <TabsContent value="documents" className="m-0 outline-none">
+            <VStack gap={3} align="stretch" className="max-w-3xl">
+              <HStack
+                gap={3}
+                align="center"
+                justify="between"
+                className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3"
+              >
+                <HStack gap={2} align="center" className="min-w-0">
+                  <FileText
+                    size={20}
+                    weight="duotone"
+                    className="shrink-0 text-brand-primary"
+                  />
+                  <Text variant="sm" className="truncate font-semibold text-foreground">
+                    Lab results — March 2025.pdf
+                  </Text>
+                </HStack>
+                <Button size="sm" variant="ghost" className="shrink-0 font-semibold">
+                  View
+                </Button>
+              </HStack>
+              <HStack
+                gap={3}
+                align="center"
+                justify="between"
+                className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3"
+              >
+                <HStack gap={2} align="center" className="min-w-0">
+                  <FileText
+                    size={20}
+                    weight="duotone"
+                    className="shrink-0 text-brand-primary"
+                  />
+                  <Text variant="sm" className="truncate font-semibold text-foreground">
+                    Referral letter.pdf
+                  </Text>
+                </HStack>
+                <Button size="sm" variant="ghost" className="shrink-0 font-semibold">
+                  View
+                </Button>
+              </HStack>
+            </VStack>
+          </TabsContent>
+        </div>
+      </Tabs>
+
+      <div className="shrink-0 border-t border-border/50 bg-surface/95 px-3 py-3 backdrop-blur-sm sm:px-5 sm:py-4">
+        <HStack gap={2} className="w-full flex-col sm:flex-row sm:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full gap-2 rounded-xl font-semibold sm:w-auto"
             onClick={() => setModal(null)}
-            className="flex-1 px-6 py-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-bold text-sm hover:scale-[0.98] transition-all"
+          >
+            Close
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full gap-2 rounded-xl font-semibold sm:w-auto"
+            onClick={() => setModal(null)}
           >
             Reschedule
-          </button>
-        </div>
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            className="w-full gap-2 rounded-xl font-semibold sm:w-auto"
+          >
+            <VideoCamera size={18} weight="bold" />
+            Join video call
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full gap-2 rounded-xl font-semibold sm:w-auto sm:ml-0"
+          >
+            <ChatCircle size={18} weight="bold" />
+            Message clinic
+          </Button>
+        </HStack>
       </div>
     </DialogContent>
   );

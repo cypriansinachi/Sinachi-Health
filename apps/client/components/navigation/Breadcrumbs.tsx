@@ -11,6 +11,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   settings: 'Settings',
   profile: 'Profile',
   help: 'Help Center',
+  ai: 'Sinachi AI',
   appointments: 'Appointments',
   prescriptions: 'Prescriptions',
   records: 'Records',

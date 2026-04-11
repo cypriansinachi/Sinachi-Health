@@ -130,9 +130,32 @@ interface SidebarItemProps {
   href: string;
   hasSubmenu?: boolean;
   subItems?: { label: string; href: string; icon?: any }[];
+  match?: 'exact' | 'prefix';
+  badge?: string;
 }
 
-Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subItems }: SidebarItemProps) {
+function navMatches(
+  pathname: string,
+  locale: string,
+  itemHref: string,
+  match?: 'exact' | 'prefix',
+) {
+  const clean = itemHref.split('#')[0];
+  const base = `/${locale}${clean}`;
+  const mode = match ?? 'prefix';
+  if (mode === 'exact') return pathname === base;
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
+
+Sidebar.Item = function SidebarItem({
+  icon: Icon,
+  label,
+  href,
+  hasSubmenu,
+  subItems,
+  match,
+  badge,
+}: SidebarItemProps) {
   const { isCollapsed } = useSidebarStore();
   const { forcedMobile } = React.useContext(SidebarContext);
   const activeCollapsed = isCollapsed && !forcedMobile;
@@ -141,12 +164,23 @@ Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subIt
   const { locale } = useParams();
   const [isOpen, setIsOpen] = React.useState(false);
 
-  const isActive = pathname === `/${locale}${href}` || (subItems?.some(si => pathname === `/${locale}${si.href}`));
   const hasSub = subItems && subItems.length > 0;
 
+  const childActive =
+    !!hasSub &&
+    subItems.some((si) => {
+      const clean = si.href.split('#')[0];
+      return (
+        pathname === `/${locale}${clean}` ||
+        pathname.startsWith(`/${locale}${clean}/`)
+      );
+    });
+
+  const isActive = hasSub ? childActive : navMatches(pathname, locale as string, href, match);
+
   React.useEffect(() => {
-    if (isActive && hasSub) setIsOpen(true);
-  }, [isActive, hasSub]);
+    if (childActive && hasSub) setIsOpen(true);
+  }, [childActive, hasSub]);
 
   return (
     <Box as="li" className="list-none flex flex-col gap-1">
@@ -174,15 +208,34 @@ Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subIt
         )} />
 
         <Hide when={activeCollapsed}>
-          <Text as="span" variant="sm" className="line-clamp-1 font-bold tracking-tight text-inherit">
-            {label}
-          </Text>
+          <HStack gap={1.5} align="center" className="min-w-0 flex-1">
+            <Text as="span" variant="sm" className="line-clamp-1 font-bold tracking-tight text-inherit">
+              {label}
+            </Text>
+            {badge ? (
+              <Box
+                as="span"
+                className="shrink-0 rounded-full bg-brand-accent/12 px-1.5 py-0.5 border border-brand-accent/25"
+              >
+                <Text
+                  as="span"
+                  variant="micro"
+                  className="font-black uppercase tracking-wide text-brand-accent leading-none"
+                >
+                  {badge}
+                </Text>
+              </Box>
+            ) : null}
+          </HStack>
         </Hide>
 
         <Show when={!activeCollapsed && !!(hasSubmenu || hasSub)}>
           <CaretDown
             size={14}
-            className={cn("ml-auto transition-transform duration-300", isOpen ? "rotate-180 opacity-60" : "opacity-20")}
+            className={cn(
+              "ml-auto transition-transform duration-300 text-text-muted/80",
+              isOpen ? "rotate-180 text-foreground/90" : "group-hover:text-foreground/80"
+            )}
           />
         </Show>
 
@@ -195,28 +248,34 @@ Sidebar.Item = function SidebarItem({ icon: Icon, label, href, hasSubmenu, subIt
       </Link>
 
       <Show when={!activeCollapsed && !!hasSub && isOpen}>
-        <VStack gap={0} pl={9} className="relative animate-in fade-in slide-in-from-top-2 duration-300">
-          <Box className="absolute left-[21px] top-0 bottom-[14px] w-px bg-border/40" />
-          {subItems?.map((sub) => {
+        <Box className="relative ml-[30px] mt-1 animate-in fade-in slide-in-from-top-2 duration-300">
+          {subItems?.map((sub, idx) => {
             const isSubActive = pathname === `/${locale}${sub.href}`;
+            const isLast = idx === (subItems?.length ?? 0) - 1;
             return (
-              <Link
-                key={sub.label}
-                href={`/${locale}${sub.href}`}
-                className={cn(
-                  "relative flex items-center gap-3 py-2 pl-2 rounded-xl transition-all duration-200 text-xs font-semibold tracking-tight",
-                  isSubActive ? "text-brand-primary" : "text-text-muted/60 hover:text-foreground"
-                )}
-              >
-                <Box className="absolute left-[-18px] top-1/2 -translate-y-1/2 w-3.5 h-px bg-border/40" />
-                {sub.icon && <sub.icon size={14} className={isSubActive ? 'text-brand-primary' : 'text-text-muted/20'} />}
-                <Text as="span" variant="xs" className="font-semibold tracking-tight text-inherit">
+              <Box key={sub.label} className="relative flex">
+                {/* Vertical rail — extends full height except on last item where it stops at the branch center */}
+                <Box className={cn(
+                  "absolute left-0 w-px bg-text-muted/20",
+                  isLast ? "top-0 h-[50%]" : "top-0 bottom-0"
+                )} />
+                {/* Curved L-branch from rail to text */}
+                <Box className="absolute left-0 top-[50%] w-4 h-[50%] -translate-y-full border-l border-b border-text-muted/20 rounded-bl-xl" />
+                <Link
+                  href={`/${locale}${sub.href}`}
+                  className={cn(
+                    "ml-6 py-2 transition-colors duration-200 text-sm",
+                    isSubActive
+                      ? "text-foreground font-semibold"
+                      : "text-text-muted/60 hover:text-foreground font-normal"
+                  )}
+                >
                   {sub.label}
-                </Text>
-              </Link>
-            )
+                </Link>
+              </Box>
+            );
           })}
-        </VStack>
+        </Box>
       </Show>
     </Box>
   );
@@ -309,8 +368,8 @@ Sidebar.Footer = function SidebarFooter({
           <CaretUp
             size={14}
             className={cn(
-              "text-text-muted/30 transition-transform duration-200 shrink-0",
-              !menuOpen && "rotate-180"
+              "transition-transform duration-200 shrink-0 text-text-muted/80 group-hover:text-foreground/80",
+              menuOpen ? "text-foreground/90" : "rotate-180"
             )}
           />
         </Hide>

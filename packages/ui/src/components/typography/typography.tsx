@@ -77,7 +77,7 @@ const textVariants: Record<TextVariant, string> = {
 };
 
 export const Text = React.forwardRef<HTMLElement, TextProps>(
-  ({ as: Tag = 'p', variant = 'body', weight, color, className = '', children, ...props }, ref) => {
+  ({ as: Tag = 'p', variant = 'md', weight, color, className = '', children, ...props }, ref) => {
     return (
       <Tag
         ref={ref as any}
