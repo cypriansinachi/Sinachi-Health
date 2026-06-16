@@ -14,7 +14,7 @@ from app.core.config import BASE_DIR, Settings, get_settings
 
 
 class JsonDataStore:
-    """Small JSON-file repository used as the local dummy database."""
+    """Small JSON-file repository used by the Sinachi AI service."""
 
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
@@ -49,13 +49,12 @@ class JsonDataStore:
         patient_id = patient["id"]
         return {
             "patient": patient,
-            "appointments": sorted(
+            "appointments": _sort_appointments_for_timeline(
                 [
                     record
                     for record in db["appointments"]
                     if record["patientId"] == patient_id
                 ],
-                key=lambda record: record.get("date", ""),
             ),
             "diagnoses": [
                 record for record in db["diagnoses"] if record["patientId"] == patient_id
@@ -74,6 +73,24 @@ class JsonDataStore:
                 ),
                 None,
             ),
+            "providers": db.get("providers", []),
+            "medicalRecords": [
+                record
+                for record in db.get("medicalRecords", [])
+                if record["patientId"] == patient_id
+            ],
+            "ncdPrograms": [
+                record
+                for record in db.get("ncdPrograms", [])
+                if not record.get("patientIds") or patient_id in record.get("patientIds", [])
+            ],
+            "supportGroups": db.get("supportGroups", []),
+            "marketplaceProducts": db.get("marketplaceProducts", []),
+            "marketplaceOrders": [
+                record
+                for record in db.get("marketplaceOrders", [])
+                if record.get("userId") == user_id
+            ],
         }
 
     def list_conversations(self, user_id: str) -> list[dict[str, Any]]:
@@ -258,5 +275,67 @@ class JsonDataStore:
         data.setdefault("insights", [])
         data.setdefault("medications", [])
         data.setdefault("nutritionProfiles", [])
+        data.setdefault("providers", [])
+        data.setdefault("medicalRecords", [])
+        data.setdefault("ncdPrograms", [])
+        data.setdefault("supportGroups", [])
+        data.setdefault("marketplaceProducts", [])
+        data.setdefault("marketplaceOrders", [])
         data.setdefault("conversations", [])
         data.setdefault("livekitSessions", [])
+        _sanitize_saved_conversations(data)
+
+
+def _sort_appointments_for_timeline(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    now = datetime.now(timezone.utc)
+
+    def sort_key(record: dict[str, Any]) -> tuple[int, float]:
+        scheduled_at = _parse_appointment_datetime(record.get("date"))
+        if scheduled_at is None:
+            return (2, 0)
+        if scheduled_at >= now:
+            return (0, scheduled_at.timestamp())
+        return (1, -scheduled_at.timestamp())
+
+    return sorted(records, key=sort_key)
+
+
+def _parse_appointment_datetime(value: Any) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _sanitize_saved_conversations(data: dict[str, Any]) -> None:
+    for conversation in data.get("conversations", []):
+        for message in conversation.get("messages", []):
+            if message.get("role") != "assistant":
+                continue
+            content = message.get("content")
+            if isinstance(content, str):
+                message["content"] = _sanitize_saved_ai_content(content)
+
+
+def _sanitize_saved_ai_content(content: str) -> str:
+    replacements = {
+        (
+            "I am running in local context mode because a live LLM response is not "
+            "available. Here is what I can safely summarize from your Sinachi record:"
+        ): "Here is what I can safely summarize from your Sinachi care record:",
+        "local context mode": "care guidance mode",
+        "local record": "care record",
+        "local records": "care records",
+        "dummy database": "care record",
+        "JSON database": "care record",
+        "JSON file": "care record",
+    }
+    sanitized = content
+    for source, target in replacements.items():
+        sanitized = sanitized.replace(source, target)
+    return sanitized

@@ -30,7 +30,7 @@ const DEFAULT_MESSAGES: AiMessage[] = [
     id: 'welcome',
     role: 'assistant',
     content:
-      'Hi, I am Sinachi AI. I can summarize appointments, diagnostic notes, and health insights from the local dummy database.',
+      'Hi, I am Sinachi AI. I can help with appointments, records, providers, medication safety, nutrition, NCD programs, and Care Market products.',
     createdAt: new Date().toISOString(),
   },
 ];

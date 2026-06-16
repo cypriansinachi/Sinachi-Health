@@ -10,17 +10,18 @@ import { useEffect, useState } from "react";
  * ----------------------------
  */
 export function ThemeToggle() {
-  const { setTheme: setNextTheme, theme: nextTheme } = useTheme();
+  const { setTheme: setNextTheme, resolvedTheme } = useTheme();
   const { setTheme: setStoreTheme } = useThemeStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const frame = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   if (!mounted) return <div className="w-14 h-8 bg-zinc-200 dark:bg-zinc-800/50 rounded-full animate-pulse opacity-40" />;
 
-  const isDark = nextTheme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   const toggleTheme = () => {
     const nextValue = isDark ? "light" : "dark";
@@ -31,6 +32,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
+      aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       className={`relative w-14 h-8 rounded-full transition-all duration-300 flex items-center p-1 group overflow-hidden ${
         isDark ? 'bg-zinc-800/80 border-zinc-700/50' : 'bg-zinc-100 border-zinc-200'
       } border shadow-sm ring-brand-primary/0 focus:ring-4 focus:ring-brand-primary/10`}

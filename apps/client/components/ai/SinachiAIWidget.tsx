@@ -21,6 +21,7 @@ import {
 import type { IconProps } from '@phosphor-icons/react';
 import { Heading, Text, cn } from '@sinachi/ui';
 import { useSinachiAI } from './useSinachiAI';
+import { AiProductCards } from './AiProductCards';
 import type { AiMessage } from '@/lib/ai/types';
 
 function SinachiAILogo({
@@ -89,8 +90,8 @@ export function SinachiAIWidget() {
 
   const insights = ai.context?.insights ?? [
     { id: 'risk', label: 'Risk assessment', value: 'Sign in', tone: 'info' as const },
-    { id: 'records', label: 'Records loaded', value: 'Local', tone: 'success' as const },
-    { id: 'storage', label: 'Database', value: 'JSON', tone: 'warning' as const },
+    { id: 'records', label: 'Care record', value: 'Ready', tone: 'success' as const },
+    { id: 'support', label: 'Care guidance', value: 'Available', tone: 'warning' as const },
   ];
   const liveKitAvailable = ai.capabilities?.livekit.available ?? false;
 
@@ -117,7 +118,7 @@ export function SinachiAIWidget() {
               <div>
                 <Heading size="6" className="text-white text-sm font-black tracking-tight">Sinachi AI Advisor</Heading>
                 <Text variant="micro" className="text-white/30">
-                  {ai.isAuthenticated ? 'Records connected' : 'Demo auth ready'}
+                  {ai.isAuthenticated ? 'Care record connected' : 'Account sign-in ready'}
                 </Text>
               </div>
             </div>
@@ -125,7 +126,7 @@ export function SinachiAIWidget() {
             <Text className="text-white/70 text-xs leading-relaxed mb-6 font-medium">
               {ai.isAuthenticated
                 ? 'Ask about appointments, diagnoses, fatigue, and care preparation.'
-                : 'Sign in with the demo account to load patient context from the JSON database.'}
+                : 'Sign in to connect your Sinachi care record.'}
             </Text>
 
             <div className="flex flex-col gap-2.5 mb-7 relative z-10">
@@ -196,6 +197,7 @@ export function SinachiAIWidget() {
                     type="button"
                     onClick={() => startLiveSession('voice')}
                     disabled={ai.isLoading || !liveKitAvailable}
+                    title={liveKitAvailable ? 'Start voice session' : 'Voice service is not connected yet'}
                     className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-black transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
                   >
                     <Microphone size={15} weight="bold" />
@@ -205,12 +207,18 @@ export function SinachiAIWidget() {
                     type="button"
                     onClick={() => startLiveSession('video')}
                     disabled={ai.isLoading || !liveKitAvailable}
+                    title={liveKitAvailable ? 'Start video session' : 'Video service is not connected yet'}
                     className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-black transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
                   >
                     <VideoCamera size={15} weight="bold" />
                     Video
                   </button>
                 </div>
+                {!liveKitAvailable && (
+                  <Text variant="micro" className="mt-2 block text-text-muted/45">
+                    Voice and video appear when the LiveKit service is connected.
+                  </Text>
+                )}
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <Text variant="xs" weight="bold" className="text-text-muted/50 uppercase tracking-widest">
                     Chat history
@@ -269,12 +277,16 @@ export function SinachiAIWidget() {
 
               <div className="flex-1 p-6 flex flex-col gap-6 overflow-y-auto custom-scrollbar bg-surface/50">
                 {ai.messages.map((message) => (
-                  <MessageBubble key={message.id} message={message} />
+                  <MessageBubble
+                    key={message.id}
+                    message={message}
+                    customer={{ name: ai.user?.name, email: ai.user?.email }}
+                  />
                 ))}
                 {ai.isLoading && !ai.isStreaming && (
                   <div className="flex gap-3 items-center text-text-muted/50">
                     <CircleNotch className="animate-spin" size={18} weight="bold" />
-                    <Text variant="sm" weight="semibold">Thinking through your local records...</Text>
+                    <Text variant="sm" weight="semibold">Reviewing your care record...</Text>
                   </div>
                 )}
                 <div ref={messagesEndRef} />
@@ -300,9 +312,9 @@ export function SinachiAIWidget() {
           ) : (
             <form onSubmit={submitLogin} className="flex-1 p-7 flex flex-col justify-center gap-4 bg-surface/50">
               <div className="mb-2">
-                <Heading size="5" className="font-black tracking-tight">Connect demo account</Heading>
+                <Heading size="5" className="font-black tracking-tight">Connect account</Heading>
                 <Text variant="sm" className="text-text-muted/70 mt-2">
-                  Sign in to load the local patient context.
+                  Sign in to load your patient context.
                 </Text>
               </div>
               <label className="flex flex-col gap-2">
@@ -349,7 +361,13 @@ export function SinachiAIWidget() {
   );
 }
 
-function MessageBubble({ message }: { message: AiMessage }) {
+function MessageBubble({
+  message,
+  customer,
+}: {
+  message: AiMessage;
+  customer?: { name?: string; email?: string };
+}) {
   const isUser = message.role === 'user';
   const isPending = message.metadata?.mode === 'streaming' && !message.content;
   return (
@@ -364,6 +382,9 @@ function MessageBubble({ message }: { message: AiMessage }) {
         <div className={cn('p-4 rounded-2xl border text-sm font-semibold leading-relaxed', isUser ? 'bg-surface-muted/50 border-border/40 rounded-tl-none' : 'bg-brand-primary/5 border-brand-primary/10 rounded-tr-none')}>
           {isPending ? <TypingDots /> : message.content}
         </div>
+        {!isUser && (
+          <AiProductCards products={message.metadata?.productSuggestions} compact align="right" customer={customer} />
+        )}
       </div>
     </div>
   );

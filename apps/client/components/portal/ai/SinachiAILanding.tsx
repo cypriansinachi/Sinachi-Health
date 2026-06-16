@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react';
 import { Badge, Box, Heading, Text, cn } from '@sinachi/ui';
 import { useSinachiAI } from '@/components/ai/useSinachiAI';
+import { AiProductCards } from '@/components/ai/AiProductCards';
 
 export function SinachiAILanding() {
   const ai = useSinachiAI();
@@ -60,11 +61,11 @@ export function SinachiAILanding() {
                 Sinachi AI
               </Heading>
               <Badge variant="accent" className="py-0.5 px-2">
-                {llmConfigured ? 'LLM' : 'Local'}
+                {llmConfigured ? 'AI' : 'Guided'}
               </Badge>
             </div>
             <Text variant="sm" className="text-text-muted/70">
-              {ai.isAuthenticated ? ai.user?.name : 'Demo account required'}
+              {ai.isAuthenticated ? ai.user?.name : 'Account required'}
             </Text>
           </div>
         </div>
@@ -83,6 +84,7 @@ export function SinachiAILanding() {
                 type="button"
                 onClick={() => startLiveSession('voice')}
                 disabled={ai.isLoading || !liveKitAvailable}
+                title={liveKitAvailable ? 'Start voice session' : 'Voice service is not connected yet'}
                 className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-3 text-sm font-black transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
               >
                 <Microphone size={17} weight="bold" />
@@ -92,12 +94,18 @@ export function SinachiAILanding() {
                 type="button"
                 onClick={() => startLiveSession('video')}
                 disabled={ai.isLoading || !liveKitAvailable}
+                title={liveKitAvailable ? 'Start video session' : 'Video service is not connected yet'}
                 className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-3 text-sm font-black transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
               >
                 <VideoCamera size={17} weight="bold" />
                 Video
               </button>
             </div>
+            {!liveKitAvailable && (
+              <Text variant="xs" className="text-text-muted/55">
+                Voice and video will appear here once the LiveKit service is connected.
+              </Text>
+            )}
             {ai.liveKitSession && (
               <div className="rounded-xl border border-brand-primary/20 bg-brand-primary/5 px-4 py-3">
                 <Text variant="xs" weight="bold" className="text-brand-primary">
@@ -220,14 +228,25 @@ export function SinachiAILanding() {
         </div>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 custom-scrollbar">
-          {ai.messages.map((message) => (
-            <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
-              <div className={message.role === 'user' ? 'max-w-[75%] rounded-2xl bg-brand-primary px-4 py-3 text-sm font-semibold leading-relaxed text-white' : 'max-w-[75%] rounded-2xl border border-border/50 bg-surface-muted/40 px-4 py-3 text-sm font-semibold leading-relaxed text-foreground'}>
-                {message.content}
+          {ai.messages.map((message) => {
+            const isUser = message.role === 'user';
+            return (
+              <div key={message.id} className={isUser ? 'flex justify-end' : 'flex justify-start'}>
+                <div className={cn('max-w-[82%]', isUser ? 'items-end' : 'items-start')}>
+                  <div className={isUser ? 'rounded-2xl bg-brand-primary px-4 py-3 text-sm font-semibold leading-relaxed text-white' : 'rounded-2xl border border-border/50 bg-surface-muted/40 px-4 py-3 text-sm font-semibold leading-relaxed text-foreground'}>
+                    {message.content}
+                  </div>
+                  {!isUser && (
+                    <AiProductCards
+                      products={message.metadata?.productSuggestions}
+                      customer={{ name: ai.user?.name, email: ai.user?.email }}
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-          {ai.isLoading && <Text variant="sm" className="text-text-muted/60">Sinachi AI is reviewing the local record...</Text>}
+            );
+          })}
+          {ai.isLoading && <Text variant="sm" className="text-text-muted/60">Sinachi AI is reviewing your care record...</Text>}
           <div ref={messagesEndRef} />
         </div>
 

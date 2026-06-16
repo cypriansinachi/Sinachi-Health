@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import os
 import re
 from dataclasses import dataclass
 from datetime import timedelta
@@ -19,10 +21,15 @@ except Exception:  # pragma: no cover - exercised only when optional package is 
 
 ROOM_NAME_RE = re.compile(r"[^a-zA-Z0-9_-]+")
 MAX_ROOM_NAME_LENGTH = 128
+logger = logging.getLogger(__name__)
 
 
 class LiveKitNotConfiguredError(RuntimeError):
     """Raised when LiveKit credentials or SDK support are unavailable."""
+
+
+class LiveKitDispatchError(RuntimeError):
+    """Raised when LiveKit accepts tokens but cannot dispatch the agent."""
 
 
 @dataclass(frozen=True)
@@ -128,16 +135,17 @@ class LiveKitTokenService:
             .with_ttl(timedelta(seconds=self.settings.livekit_token_ttl_seconds))
         )
         builder = _with_attributes(builder, attributes)
-        builder = _with_agent_dispatch(
+        builder, token_dispatch_configured = _with_agent_dispatch(
             builder,
             room_name=resolved_room,
             agent_name=self.settings.livekit_agent_name,
         )
-        _dispatch_agent(
-            self.settings,
-            room_name=resolved_room,
-            agent_name=self.settings.livekit_agent_name,
-        )
+        if _should_use_api_dispatch(token_dispatch_configured):
+            _dispatch_agent(
+                self.settings,
+                room_name=resolved_room,
+                agent_name=self.settings.livekit_agent_name,
+            )
         return LiveKitSessionToken(
             token=builder.to_jwt(),
             url=str(self.settings.livekit_url).strip(),
@@ -158,21 +166,36 @@ def _with_attributes(builder: Any, attributes: dict[str, str]) -> Any:
     return builder
 
 
-def _with_agent_dispatch(builder: Any, *, room_name: str, agent_name: str) -> Any:
+def _with_agent_dispatch(builder: Any, *, room_name: str, agent_name: str) -> tuple[Any, bool]:
     if not hasattr(builder, "with_room_config"):
-        return builder
+        return builder, False
     try:
         from livekit.protocol.agent_dispatch import RoomAgentDispatch
         from livekit.protocol.room import RoomConfiguration
 
-        return builder.with_room_config(
-            RoomConfiguration(
-                name=room_name,
-                agents=[RoomAgentDispatch(agent_name=agent_name)],
-            )
+        return (
+            builder.with_room_config(
+                RoomConfiguration(
+                    name=room_name,
+                    agents=[RoomAgentDispatch(agent_name=agent_name)],
+                )
+            ),
+            True,
         )
-    except Exception:
-        return builder
+    except Exception as exc:
+        logger.warning("LiveKit token agent dispatch config unavailable: %s", exc)
+        return builder, False
+
+
+def _should_use_api_dispatch(token_dispatch_configured: bool) -> bool:
+    if not token_dispatch_configured:
+        return True
+    return _truthy_env("AI_AGENT_LIVEKIT_API_DISPATCH") or _truthy_env("LIVEKIT_API_DISPATCH")
+
+
+def _truthy_env(name: str) -> bool:
+    value = str(os.getenv(name, "")).strip().lower()
+    return value in {"1", "true", "yes", "on"}
 
 
 def _dispatch_agent(settings: Settings, *, room_name: str, agent_name: str) -> None:
@@ -192,7 +215,10 @@ def _dispatch_agent(settings: Settings, *, room_name: str, agent_name: str) -> N
             str(settings.livekit_api_secret).strip(),
         )
         try:
-            existing_dispatches = await client.agent_dispatch.list_dispatch(room_name)
+            try:
+                existing_dispatches = await client.agent_dispatch.list_dispatch(room_name)
+            except Exception:
+                existing_dispatches = []
             if any(
                 item.agent_name == agent_name
                 and not getattr(item.state, "deleted_at", None)
@@ -207,5 +233,22 @@ def _dispatch_agent(settings: Settings, *, room_name: str, agent_name: str) -> N
 
     try:
         asyncio.run(dispatch_request())
-    except Exception:
-        return
+    except Exception as exc:
+        reason = _dispatch_error_reason(exc)
+        raise LiveKitDispatchError(
+            f"LiveKit agent dispatch failed: {reason}. Confirm the LiveKit worker is running, "
+            "uses the same LIVEKIT_AGENT_NAME, and can reach LiveKit Cloud."
+        ) from exc
+
+
+def _dispatch_error_reason(exc: Exception) -> str:
+    status = getattr(exc, "status", None) or getattr(exc, "code", None)
+    message = (
+        getattr(exc, "message", None)
+        or getattr(exc, "reason", None)
+        or str(exc)
+        or exc.__class__.__name__
+    )
+    if status:
+        return f"{status} {message}"
+    return str(message)

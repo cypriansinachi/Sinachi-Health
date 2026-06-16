@@ -12,6 +12,7 @@ import {
   Flask,
   MagnifyingGlass,
   Sparkle,
+  ShoppingCart,
 } from '@phosphor-icons/react';
 import type { Persona } from '@/types/portal';
 
@@ -61,20 +62,20 @@ export const NAV_BY_PERSONA: Record<Persona, SidebarGroupConfig[]> = {
         {
           icon: MagnifyingGlass,
           label: 'Find Provider',
-          href: '/portal/patient',
+          href: '/portal/patient/providers',
           hasSubmenu: true,
-          match: 'exact',
           subItems: [
-            { label: 'Find Doctor', href: '/portal/patient#find-doctor' },
-            { label: 'Find Hospital', href: '/portal/patient#find-hospital' },
-            { label: 'Find Pharmacy', href: '/portal/patient#find-pharmacy' },
-            { label: 'Find Diagnostic Center', href: '/portal/patient#find-diagnostic' },
+            { label: 'Find Doctor', href: '/portal/patient/providers' },
+            { label: 'Find Hospital', href: '/portal/patient/providers' },
+            { label: 'Find Pharmacy', href: '/portal/patient/providers' },
+            { label: 'Find Diagnostic Center', href: '/portal/patient/providers' },
           ],
         },
         { icon: Calendar, label: 'Appointments', href: '/portal/patient/appointments' },
-        { icon: Hospital, label: 'Medical Records', href: '/portal/patient#medical-records' },
-        { icon: Pulse, label: 'NCDs', href: '/portal/patient#ncds' },
-        { icon: Users, label: 'Sinachi Tribe', href: '/portal/patient#tribe' },
+        { icon: Hospital, label: 'Medical Records', href: '/portal/patient/records' },
+        { icon: Pulse, label: 'NCDs', href: '/portal/patient/ncds' },
+        { icon: Users, label: 'Sinachi Tribe', href: '/portal/patient/tribe' },
+        { icon: ShoppingCart, label: 'Care Market', href: '/portal/patient/marketplace', badge: 'New' },
       ],
     },
   ],

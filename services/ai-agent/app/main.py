@@ -13,6 +13,7 @@ from app.core.auth import create_token, require_claims
 from app.core.config import get_settings
 from app.domains.clinical_agent import ClinicalAgent, title_from_message
 from app.integrations.livekit.token_service import (
+    LiveKitDispatchError,
     LiveKitNotConfiguredError,
     LiveKitTokenService,
 )
@@ -249,7 +250,7 @@ def agent_message_stream(
             "llmConfigured": agent.llm.is_configured(),
             "streamed": True,
         }
-        assistant_message = agent.assistant_message(content, diagnostics)
+        assistant_message = agent.assistant_message(content, diagnostics, prepared.tool_results)
         conversation = store.append_turn(
             user_id=user["id"],
             conversation_id=request.conversationId,
@@ -292,6 +293,11 @@ def create_livekit_token(
             metadata={"patient_name": user["name"]},
         )
     except LiveKitNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except LiveKitDispatchError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),

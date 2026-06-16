@@ -11,6 +11,19 @@ export interface AiLoginResponse {
   user: AiUser;
 }
 
+export interface AiMarketProduct {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  currency: string;
+  image: string;
+  description: string;
+  seller: string;
+  requiresPrescription: boolean;
+  tags: string[];
+}
+
 export interface AiMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -22,6 +35,7 @@ export interface AiMessage {
     model?: string;
     tools?: string[];
     llmConfigured?: boolean;
+    productSuggestions?: AiMarketProduct[];
   };
 }
 
@@ -83,6 +97,43 @@ export interface AiPatientContext {
     preferences: string[];
     avoid: string[];
   } | null;
+  providers?: Array<{
+    id: string;
+    name: string;
+    type: string;
+    specialty: string;
+    city: string;
+    rating: number;
+    distanceKm: number;
+    tags: string[];
+  }>;
+  medicalRecords?: Array<{
+    id: string;
+    patientId: string;
+    title: string;
+    category: string;
+    date: string;
+    status: string;
+    summary: string;
+  }>;
+  ncdPrograms?: Array<{
+    id: string;
+    name: string;
+    condition: string;
+    status: string;
+    coach: string;
+    focus: string[];
+  }>;
+  supportGroups?: Array<{
+    id: string;
+    name: string;
+    topic: string;
+    host: string;
+    schedule: string;
+    members: number;
+    tags: string[];
+  }>;
+  marketplaceProducts?: AiMarketProduct[];
 }
 
 export interface AiMessageResponse {

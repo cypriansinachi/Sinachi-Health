@@ -121,6 +121,10 @@ class Settings:
     token_ttl_seconds: int = field(
         default_factory=lambda: _int_env("AI_AGENT_TOKEN_TTL_SECONDS", 28800)
     )
+    timezone: str = field(
+        default_factory=lambda: _first_env("AI_AGENT_TIMEZONE", "TZ", default="Africa/Lagos")
+        or "Africa/Lagos"
+    )
 
     llm_provider: str = field(
         default_factory=lambda: _first_env("AI_AGENT_LLM_PROVIDER", "LLM_PROVIDER", default="local")
