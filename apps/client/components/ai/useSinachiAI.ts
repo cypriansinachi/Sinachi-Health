@@ -10,6 +10,7 @@ import {
   fetchAiConversations,
   fetchAiUser,
   getStoredAiToken,
+  loginToAiWithPortalSession,
   loginToAi,
   streamAiMessage,
   storeAiToken,
@@ -29,7 +30,7 @@ const DEFAULT_MESSAGES: AiMessage[] = [
     id: 'welcome',
     role: 'assistant',
     content:
-      'Hi, I am Sinachi AI. Sign in with the demo account and I can summarize appointments, diagnostic notes, and health insights from the local dummy database.',
+      'Hi, I am Sinachi AI. I can summarize appointments, diagnostic notes, and health insights from the local dummy database.',
     createdAt: new Date().toISOString(),
   },
 ];
@@ -48,6 +49,7 @@ export function useSinachiAI() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [isStreaming, setIsStreaming] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const portalSessionLoginAttempted = React.useRef(false);
 
   const hydrate = React.useCallback(async (nextToken: string) => {
     setIsLoading(true);
@@ -82,6 +84,19 @@ export function useSinachiAI() {
     const storedToken = getStoredAiToken();
     if (storedToken) {
       void hydrate(storedToken);
+      return;
+    }
+
+    if (!portalSessionLoginAttempted.current) {
+      portalSessionLoginAttempted.current = true;
+      setIsLoading(true);
+      void loginToAiWithPortalSession()
+        .then(async (response) => {
+          storeAiToken(response.token);
+          await hydrate(response.token);
+        })
+        .catch(() => undefined)
+        .finally(() => setIsLoading(false));
     }
   }, [hydrate]);
 

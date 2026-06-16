@@ -2,15 +2,20 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const DEFAULT_AI_AGENT_URL = 'http://localhost:8010/api';
 
+export function getAiAgentBaseUrl() {
+  return (
+    process.env.AI_AGENT_URL ??
+    process.env.NEXT_PUBLIC_AI_AGENT_URL ??
+    DEFAULT_AI_AGENT_URL
+  );
+}
+
 export async function proxyAiRequest(
   request: NextRequest,
   path: string,
   init?: RequestInit,
 ) {
-  const baseUrl =
-    process.env.AI_AGENT_URL ??
-    process.env.NEXT_PUBLIC_AI_AGENT_URL ??
-    DEFAULT_AI_AGENT_URL;
+  const baseUrl = getAiAgentBaseUrl();
   const headers = new Headers(init?.headers);
   headers.set('content-type', 'application/json');
 
@@ -44,10 +49,7 @@ export async function proxyAiStream(
   path: string,
   init?: RequestInit,
 ) {
-  const baseUrl =
-    process.env.AI_AGENT_URL ??
-    process.env.NEXT_PUBLIC_AI_AGENT_URL ??
-    DEFAULT_AI_AGENT_URL;
+  const baseUrl = getAiAgentBaseUrl();
   const headers = new Headers(init?.headers);
   headers.set('content-type', 'application/json');
   headers.set('accept', 'application/x-ndjson');

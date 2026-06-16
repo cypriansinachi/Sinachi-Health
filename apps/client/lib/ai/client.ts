@@ -31,6 +31,12 @@ export async function loginToAi(email: string, password: string): Promise<AiLogi
   });
 }
 
+export async function loginToAiWithPortalSession(): Promise<AiLoginResponse> {
+  return request('/api/ai/auth/session', {
+    method: 'POST',
+  });
+}
+
 export async function fetchAiUser(token: string): Promise<AiUser> {
   return request('/api/ai/auth/me', { token });
 }
