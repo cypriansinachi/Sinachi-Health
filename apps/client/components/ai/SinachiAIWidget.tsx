@@ -92,6 +92,7 @@ export function SinachiAIWidget() {
     { id: 'records', label: 'Records loaded', value: 'Local', tone: 'success' as const },
     { id: 'storage', label: 'Database', value: 'JSON', tone: 'warning' as const },
   ];
+  const liveKitAvailable = ai.capabilities?.livekit.available ?? false;
 
   return (
     <div className="fixed inset-0 z-[100] pointer-events-none">
@@ -194,7 +195,7 @@ export function SinachiAIWidget() {
                   <button
                     type="button"
                     onClick={() => startLiveSession('voice')}
-                    disabled={ai.isLoading}
+                    disabled={ai.isLoading || !liveKitAvailable}
                     className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-black transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
                   >
                     <Microphone size={15} weight="bold" />
@@ -203,7 +204,7 @@ export function SinachiAIWidget() {
                   <button
                     type="button"
                     onClick={() => startLiveSession('video')}
-                    disabled={ai.isLoading}
+                    disabled={ai.isLoading || !liveKitAvailable}
                     className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-black transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
                   >
                     <VideoCamera size={15} weight="bold" />
