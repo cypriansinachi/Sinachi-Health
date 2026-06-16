@@ -77,15 +77,15 @@ python scripts/sinachi_livekit_agent.py dev
 
 ## Deploy
 
-Deploy the web app and AI agent as two services:
+Deploy the web app and AI agent as two Vercel projects from the same Git repo.
 
-1. Deploy `services/ai-agent` as a Python web service.
-   - Python version: `3.11+`
-   - Install command: `pip install -r requirements.txt`
-   - Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+1. Deploy `services/ai-agent` as the FastAPI project.
+   - Root Directory: `services/ai-agent`
+   - Framework Preset: FastAPI / Python
+   - Dependencies: `requirements.txt`
+   - App entrypoint: `app.main:app`
    - Required env:
      - `AI_AGENT_AUTH_SECRET`
-     - `AI_AGENT_DATA_PATH` if the platform needs an explicit writable path
      - `AI_AGENT_CORS_ORIGINS=https://your-client-domain.com`
    - Optional env:
      - `AI_AGENT_LLM_PROVIDER=openai`
@@ -94,9 +94,10 @@ Deploy the web app and AI agent as two services:
      - LiveKit variables from the local section above
 
 2. Deploy `apps/client` as the Next.js app.
-   - Root/package manager: repo root with `pnpm`
-   - Build command: `pnpm --filter @sinachi/client build`
-   - Start command for a Node host: `pnpm --filter @sinachi/client start`
+   - Root Directory: `apps/client`
+   - Framework Preset: Next.js
+   - Install command: `cd ../.. && pnpm install --frozen-lockfile`
+   - Build command: `cd ../.. && pnpm --filter @sinachi/client build`
    - Required env:
      - `AI_AGENT_URL=https://your-ai-agent-domain.com/api`
      - `NEXT_PUBLIC_AI_AGENT_URL=https://your-ai-agent-domain.com/api`
@@ -104,8 +105,8 @@ Deploy the web app and AI agent as two services:
 3. Keep the AI agent private when possible.
    The browser talks to the Next app's `/api/ai/*` routes, and those server routes proxy to `AI_AGENT_URL`. Only expose the agent publicly if your host cannot do private service networking.
 
-4. Replace JSON storage before real production use.
-   The local dummy database persists chat history by writing to `dummy-database.json`. On most serverless platforms the filesystem is ephemeral, so production chat history should move to Postgres, Redis, or the platform persistence layer.
+4. Keep using the dummy database for personal practice.
+   The bundled `data/dummy-database.json` is enough for demos and practice. On Vercel, the app seeds that file into `/tmp/sinachi-ai-agent/dummy-database.json` and writes there. Those writes are not durable, so chat history may reset between deployments or function instances.
 
 ## Notes
 

@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException, status
 
-from app.core.config import Settings, get_settings
+from app.core.config import BASE_DIR, Settings, get_settings
 
 
 class JsonDataStore:
@@ -19,6 +19,7 @@ class JsonDataStore:
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
         self.path: Path = self.settings.data_path
+        self.seed_path: Path = BASE_DIR / "data" / "dummy-database.json"
         self._lock = Lock()
         self._cache: dict[str, Any] | None = None
 
@@ -229,6 +230,7 @@ class JsonDataStore:
     def read(self) -> dict[str, Any]:
         with self._lock:
             if self._cache is None:
+                self._ensure_data_file()
                 self._cache = json.loads(self.path.read_text(encoding="utf-8"))
                 self._ensure_defaults(self._cache)
             return deepcopy(self._cache)
@@ -238,6 +240,14 @@ class JsonDataStore:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.path.write_text(json.dumps(data, indent=2), encoding="utf-8")
             self._cache = deepcopy(data)
+
+    def _ensure_data_file(self) -> None:
+        if self.path.exists():
+            return
+        if not self.seed_path.exists():
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(self.seed_path.read_text(encoding="utf-8"), encoding="utf-8")
 
     @staticmethod
     def _ensure_defaults(data: dict[str, Any]) -> None:

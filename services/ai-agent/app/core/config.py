@@ -39,6 +39,15 @@ def _first_env(*names: str, default: str | None = None) -> str | None:
     return default
 
 
+def _default_data_path() -> Path:
+    configured = os.getenv("AI_AGENT_DATA_PATH")
+    if configured and configured.strip():
+        return Path(configured)
+    if os.getenv("VERCEL"):
+        return Path("/tmp/sinachi-ai-agent/dummy-database.json")
+    return BASE_DIR / "data" / "dummy-database.json"
+
+
 def _strip_inline_comment(value: str) -> str:
     in_single_quote = False
     in_double_quote = False
@@ -107,9 +116,7 @@ class Settings:
         default_factory=lambda: _csv(os.getenv("AI_AGENT_CORS_ORIGINS"), DEFAULT_CORS_ORIGINS.split(","))
     )
     data_path: Path = field(
-        default_factory=lambda: Path(
-            os.getenv("AI_AGENT_DATA_PATH", str(BASE_DIR / "data" / "dummy-database.json"))
-        )
+        default_factory=_default_data_path
     )
     token_ttl_seconds: int = field(
         default_factory=lambda: _int_env("AI_AGENT_TOKEN_TTL_SECONDS", 28800)
@@ -120,8 +127,8 @@ class Settings:
         or "local"
     )
     llm_model: str = field(
-        default_factory=lambda: _first_env("AI_AGENT_LLM_MODEL", "LLM_MODEL", default="gpt-4o-mini")
-        or "gpt-4o-mini"
+        default_factory=lambda: _first_env("AI_AGENT_LLM_MODEL", "LLM_MODEL", default="gemini-2.5-pro")
+        or "gemini-2.5-pro"
     )
     llm_temperature: float = field(
         default_factory=lambda: _float_env("AI_AGENT_LLM_TEMPERATURE", _float_env("LLM_TEMPERATURE", 0.2))
@@ -133,7 +140,7 @@ class Settings:
         default_factory=lambda: _float_env("AI_AGENT_LLM_TIMEOUT_SECONDS", 20.0)
     )
     openai_api_key: str | None = field(
-        default_factory=lambda: _first_env("AI_AGENT_OPENAI_API_KEY", "OPENAI_API_KEY"),
+        default_factory=lambda: _first_env("AI_AGENT_OPENAI_API_KEY", "GEMINI_API_KEY"),
         repr=False,
     )
     openai_base_url: str = field(
