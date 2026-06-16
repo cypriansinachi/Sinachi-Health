@@ -35,7 +35,7 @@ export default function HubPage() {
           <Grid cols={{ initial: 1, md: 2 }} gap={8}>
             {[
               { title: "Building a resilient health tribe: Why community matters", author: "Dr. Sinachi", date: "2 hours ago", color: "var(--brand-primary)" },
-              { title: "The medical wallet: Security first for pharmaceutical shopping", author: "Wazima Team", date: "5 hours ago", color: "var(--success)" },
+              { title: "The medical wallet: Security first for pharmaceutical shopping", author: "Sinachi Team", date: "5 hours ago", color: "var(--success)" },
               { title: "Understanding NCDs: Prevention is always better than cure", author: "Prof. Carter", date: "1 day ago", color: "var(--brand-accent)" },
               { title: "Digital healthcare transformation in Western Africa", author: "Journal Med", date: "2 days ago", color: "var(--brand-secondary)" }
             ].map((post, k) => (

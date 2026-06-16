@@ -74,7 +74,7 @@ export const NAV_BY_PERSONA: Record<Persona, SidebarGroupConfig[]> = {
         { icon: Calendar, label: 'Appointments', href: '/portal/patient/appointments' },
         { icon: Hospital, label: 'Medical Records', href: '/portal/patient#medical-records' },
         { icon: Pulse, label: 'NCDs', href: '/portal/patient#ncds' },
-        { icon: Users, label: 'Wazima Tribe', href: '/portal/patient#tribe' },
+        { icon: Users, label: 'Sinachi Tribe', href: '/portal/patient#tribe' },
       ],
     },
   ],

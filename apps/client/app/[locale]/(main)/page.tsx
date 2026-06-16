@@ -1,10 +1,12 @@
 "use client";
 
 import { Button, Logo } from '@sinachi/ui';
+import { useRouter } from '@/i18n/routing';
 import { useQueryState } from 'nuqs';
 
 export default function MarketingPage() {
   const [, setAppointment] = useQueryState('appointment');
+  const router = useRouter();
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground animate-fade-in transition-colors duration-300">
@@ -18,8 +20,23 @@ export default function MarketingPage() {
           <span className="hover:text-brand-primary cursor-pointer transition-all">Resources</span>
         </div>
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm" className="hidden sm:inline-flex border-none text-text-medium hover:bg-surface/10">Log in</Button>
-          <Button size="sm" className="shadow-premium px-6">Join Sinachi</Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="hidden sm:inline-flex border-none text-text-medium hover:bg-surface/10 cursor-pointer"
+            onClick={() => router.push('/portal')}
+          >
+            Log in
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            className="shadow-premium px-6 cursor-pointer"
+            onClick={() => router.push('/portal/patient')}
+          >
+            Join Sinachi
+          </Button>
         </div>
       </nav>
 

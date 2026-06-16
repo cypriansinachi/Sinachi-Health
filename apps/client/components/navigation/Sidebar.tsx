@@ -9,6 +9,7 @@ import {
   CaretUp,
   SignOut
 } from '@phosphor-icons/react';
+import type { IconProps } from '@phosphor-icons/react';
 import {
   Button,
   Logo,
@@ -125,11 +126,11 @@ Sidebar.Group = function SidebarGroup({ title, children }: { title: string; chil
 };
 
 interface SidebarItemProps {
-  icon: any;
+  icon: React.ComponentType<IconProps>;
   label: string;
   href: string;
   hasSubmenu?: boolean;
-  subItems?: { label: string; href: string; icon?: any }[];
+  subItems?: { label: string; href: string; icon?: React.ComponentType<IconProps> }[];
   match?: 'exact' | 'prefix';
   badge?: string;
 }
@@ -139,12 +140,33 @@ function navMatches(
   locale: string,
   itemHref: string,
   match?: 'exact' | 'prefix',
+  currentHash = '',
 ) {
-  const clean = itemHref.split('#')[0];
+  const [clean, hash] = itemHref.split('#');
   const base = `/${locale}${clean}`;
+  const expectedHash = hash ? `#${hash}` : '';
+  if (expectedHash) return pathname === base && currentHash === expectedHash;
+
   const mode = match ?? 'prefix';
-  if (mode === 'exact') return pathname === base;
+  if (mode === 'exact') return pathname === base && !currentHash;
   return pathname === base || pathname.startsWith(`${base}/`);
+}
+
+function useCurrentHash() {
+  const [hash, setHash] = React.useState('');
+
+  React.useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    updateHash();
+    window.addEventListener('hashchange', updateHash);
+    window.addEventListener('popstate', updateHash);
+    return () => {
+      window.removeEventListener('hashchange', updateHash);
+      window.removeEventListener('popstate', updateHash);
+    };
+  }, []);
+
+  return hash;
 }
 
 Sidebar.Item = function SidebarItem({
@@ -162,6 +184,8 @@ Sidebar.Item = function SidebarItem({
 
   const pathname = usePathname();
   const { locale } = useParams();
+  const localeValue = Array.isArray(locale) ? locale[0] : locale;
+  const currentHash = useCurrentHash();
   const [isOpen, setIsOpen] = React.useState(false);
 
   const hasSub = subItems && subItems.length > 0;
@@ -169,14 +193,12 @@ Sidebar.Item = function SidebarItem({
   const childActive =
     !!hasSub &&
     subItems.some((si) => {
-      const clean = si.href.split('#')[0];
-      return (
-        pathname === `/${locale}${clean}` ||
-        pathname.startsWith(`/${locale}${clean}/`)
-      );
+      return navMatches(pathname, localeValue as string, si.href, 'exact', currentHash);
     });
 
-  const isActive = hasSub ? childActive : navMatches(pathname, locale as string, href, match);
+  const isActive = hasSub
+    ? childActive
+    : navMatches(pathname, localeValue as string, href, match, currentHash);
 
   React.useEffect(() => {
     if (childActive && hasSub) setIsOpen(true);
@@ -185,7 +207,7 @@ Sidebar.Item = function SidebarItem({
   return (
     <Box as="li" className="list-none flex flex-col gap-1">
       <Link
-        href={hasSub ? '#' : `/${locale}${href}`}
+        href={hasSub ? '#' : `/${localeValue}${href}`}
         onClick={(e) => {
           if (hasSub) {
             e.preventDefault();
@@ -250,7 +272,13 @@ Sidebar.Item = function SidebarItem({
       <Show when={!activeCollapsed && !!hasSub && isOpen}>
         <Box className="relative ml-[30px] mt-1 animate-in fade-in slide-in-from-top-2 duration-300">
           {subItems?.map((sub, idx) => {
-            const isSubActive = pathname === `/${locale}${sub.href}`;
+            const isSubActive = navMatches(
+              pathname,
+              localeValue as string,
+              sub.href,
+              'exact',
+              currentHash,
+            );
             const isLast = idx === (subItems?.length ?? 0) - 1;
             return (
               <Box key={sub.label} className="relative flex">
@@ -262,7 +290,7 @@ Sidebar.Item = function SidebarItem({
                 {/* Curved L-branch from rail to text */}
                 <Box className="absolute left-0 top-[50%] w-4 h-[50%] -translate-y-full border-l border-b border-text-muted/20 rounded-bl-xl" />
                 <Link
-                  href={`/${locale}${sub.href}`}
+                  href={`/${localeValue}${sub.href}`}
                   className={cn(
                     "ml-6 py-2 transition-colors duration-200 text-sm",
                     isSubActive
