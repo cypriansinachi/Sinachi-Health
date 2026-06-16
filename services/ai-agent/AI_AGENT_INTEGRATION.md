@@ -82,8 +82,8 @@ Deploy the web app and AI agent as two Vercel projects from the same Git repo.
 1. Deploy `services/ai-agent` as the FastAPI project.
    - Root Directory: `services/ai-agent`
    - Framework Preset: FastAPI / Python if selectable; otherwise leave the detected preset alone
-   - Install Command: leave empty/default so Vercel installs Python dependencies from `requirements.txt` / `pyproject.toml`
-   - Build Command: leave empty unless a future build step is added
+   - Install Command: use the repo `vercel.json` value, which skips the monorepo install
+   - Build Command: use the repo `vercel.json` value, which skips Turbo
    - App entrypoint: `api/index.py`, which re-exports `app.main:app`
    - Required env:
      - `AI_AGENT_AUTH_SECRET`
