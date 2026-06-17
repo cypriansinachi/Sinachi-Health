@@ -15,6 +15,7 @@ import sys
 import time
 import uuid
 import asyncio
+import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -108,6 +109,14 @@ def _env_bool(name: str, default: bool) -> bool:
     if not raw:
         return default
     return raw in {"1", "true", "yes", "on"}
+
+
+def _supported_kwargs(factory: Callable[..., Any], **kwargs: Any) -> dict[str, Any]:
+    try:
+        parameters = inspect.signature(factory).parameters
+    except (TypeError, ValueError):
+        return kwargs
+    return {key: value for key, value in kwargs.items() if key in parameters}
 
 
 def _resolve_backend_base() -> str:
@@ -400,27 +409,16 @@ class SinachiVoiceVideoAgent(Agent):
                 "symptoms, conditions, nutrition, medications, and visit preparation. "
                 "Never diagnose, prescribe, or change medication instructions."
             ),
-            turn_handling={
-                "interruption": {
-                    "enabled": True,
-                    "mode": "vad",
-                    "min_duration": _env_float("LIVEKIT_MIN_INTERRUPTION_DURATION", 0.45),
-                    "min_words": _env_int("LIVEKIT_MIN_INTERRUPTION_WORDS", 1),
-                    "resume_false_interruption": False,
-                    "false_interruption_timeout": None,
-                },
-                "endpointing": {
-                    "min_delay": _env_float("LIVEKIT_MIN_ENDPOINTING_DELAY", 0.5),
-                    "max_delay": _env_float("LIVEKIT_MAX_ENDPOINTING_DELAY", 1.8),
-                },
-            },
         )
 
     async def on_enter(self) -> None:
-        self.session.say(
+        logger.info("Sinachi voice agent entered room; sending greeting")
+        handle = self.session.say(
             "Hi, I am Sinachi AI. How can I help with your care today?",
             allow_interruptions=True,
         )
+        await handle.wait_for_playout()
+        logger.info("Sinachi greeting playout finished")
 
 
 server = AgentServer()
@@ -443,6 +441,7 @@ async def entrypoint(ctx: JobContext) -> None:
         raise
 
     inference_http_session = _build_inference_http_session()
+    logger.info("starting Sinachi AgentSession room=%s backend=%s", ctx.room.name, _resolve_backend_base())
     session = AgentSession(
         stt=_build_stt(inference_http_session),
         llm=SinachiBackendLLM(
@@ -464,15 +463,21 @@ async def entrypoint(ctx: JobContext) -> None:
 def _room_options() -> room_io.RoomOptions:
     return room_io.RoomOptions(
         audio_input=room_io.AudioInputOptions(
-            sample_rate=_env_int("LIVEKIT_AUDIO_SAMPLE_RATE", 48000),
-            num_channels=_env_int("LIVEKIT_AUDIO_CHANNELS", 1),
-            frame_size_ms=_env_int("LIVEKIT_AUDIO_FRAME_SIZE_MS", 20),
-            auto_gain_control=_env_bool("LIVEKIT_AUDIO_AUTO_GAIN_CONTROL", True),
-            pre_connect_audio=_env_bool("LIVEKIT_PRE_CONNECT_AUDIO", True),
+            **_supported_kwargs(
+                room_io.AudioInputOptions,
+                sample_rate=_env_int("LIVEKIT_AUDIO_SAMPLE_RATE", 48000),
+                num_channels=_env_int("LIVEKIT_AUDIO_CHANNELS", 1),
+                frame_size_ms=_env_int("LIVEKIT_AUDIO_FRAME_SIZE_MS", 20),
+                auto_gain_control=_env_bool("LIVEKIT_AUDIO_AUTO_GAIN_CONTROL", True),
+                pre_connect_audio=_env_bool("LIVEKIT_PRE_CONNECT_AUDIO", True),
+            )
         ),
         audio_output=room_io.AudioOutputOptions(
-            sample_rate=_env_int("LIVEKIT_AUDIO_SAMPLE_RATE", 48000),
-            num_channels=_env_int("LIVEKIT_AUDIO_CHANNELS", 1),
+            **_supported_kwargs(
+                room_io.AudioOutputOptions,
+                sample_rate=_env_int("LIVEKIT_AUDIO_SAMPLE_RATE", 48000),
+                num_channels=_env_int("LIVEKIT_AUDIO_CHANNELS", 1),
+            )
         ),
         video_input=_env_bool("LIVEKIT_ENABLE_VIDEO_INPUT", True),
     )
@@ -481,15 +486,18 @@ def _room_options() -> room_io.RoomOptions:
 def _build_stt(http_session: aiohttp.ClientSession | None = None) -> Any:
     return inference.STT(
         os.getenv("LIVEKIT_STT_MODEL", "deepgram/nova-3"),
-        language=os.getenv("LIVEKIT_STT_LANGUAGE", "en"),
-        http_session=http_session,
+        **_supported_kwargs(
+            inference.STT,
+            language=os.getenv("LIVEKIT_STT_LANGUAGE", "en"),
+            http_session=http_session,
+        ),
     )
 
 
 def _build_tts(http_session: aiohttp.ClientSession | None = None) -> Any:
     model = os.getenv("LIVEKIT_TTS_MODEL", "cartesia/sonic-3")
     voice = os.getenv("LIVEKIT_TTS_VOICE")
-    kwargs = {"http_session": http_session}
+    kwargs = _supported_kwargs(inference.TTS, http_session=http_session)
     return inference.TTS(model, voice=voice, **kwargs) if voice else inference.TTS(model, **kwargs)
 
 

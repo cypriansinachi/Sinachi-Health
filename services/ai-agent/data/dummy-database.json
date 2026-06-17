@@ -796,6 +796,96 @@
       "agentName": "sinachi-medical-agent",
       "createdAt": "2026-06-16T22:35:44.394928+00:00",
       "updatedAt": "2026-06-16T22:35:44.394928+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-5e86036d9f",
+      "sessionId": "lk_7394f58ef53b",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-16T23:15:05.761681+00:00",
+      "updatedAt": "2026-06-16T23:15:05.761681+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-7e18e81cd9",
+      "sessionId": "lk_bfa2439f6240",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-16T23:16:24.316687+00:00",
+      "updatedAt": "2026-06-16T23:16:24.316687+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-6610cc82b8",
+      "sessionId": "lk_3d46f00a4516",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-16T23:16:58.417533+00:00",
+      "updatedAt": "2026-06-16T23:16:58.417533+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-f8bb6aa8f2",
+      "sessionId": "lk_e87a36518941",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-16T23:20:54.573535+00:00",
+      "updatedAt": "2026-06-16T23:20:54.573535+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-37a24d66c7",
+      "sessionId": "lk_e1b73755c166",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-16T23:24:54.289968+00:00",
+      "updatedAt": "2026-06-16T23:24:54.289968+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-2bbe5a2966",
+      "sessionId": "lk_3f9e3d20b227",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-16T23:29:54.628463+00:00",
+      "updatedAt": "2026-06-16T23:29:54.628463+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-8a703e3e01",
+      "sessionId": "lk_a53c824ab307",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-16T23:31:48.293731+00:00",
+      "updatedAt": "2026-06-16T23:31:48.293731+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-ce9c066e81",
+      "sessionId": "lk_f20c5954aecc",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-17T05:58:51.818117+00:00",
+      "updatedAt": "2026-06-17T05:58:51.818117+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-a471a07d1d",
+      "sessionId": "lk_d929958ba2d9",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-17T06:06:37.088953+00:00",
+      "updatedAt": "2026-06-17T06:06:37.088953+00:00"
     }
   ],
   "conversations": [
@@ -1369,7 +1459,7 @@
       "userId": "dev-user-001",
       "title": "hi",
       "createdAt": "2026-06-16T21:23:20.492349+00:00",
-      "updatedAt": "2026-06-16T22:36:15.542066+00:00",
+      "updatedAt": "2026-06-17T05:58:46.921677+00:00",
       "messages": [
         {
           "id": "msg_050573aff4",
@@ -1528,6 +1618,38 @@
               "care_navigation"
             ],
             "llmConfigured": true
+          }
+        },
+        {
+          "id": "msg_436f36a3b9",
+          "role": "user",
+          "content": "hi",
+          "createdAt": "2026-06-17T05:58:34.700819+00:00"
+        },
+        {
+          "id": "msg_66d4a8e681",
+          "role": "assistant",
+          "content": "Hello Ashley. How can I help you today?\n\nWe can prepare for your appointment with Dr. Okafor tomorrow, review your nutrition goals, or check on your progress in the Metabolic Balance program. Just let me know what's on your mind.",
+          "createdAt": "2026-06-17T05:58:46.919867+00:00",
+          "metadata": {
+            "mode": "llm",
+            "provider": "gemini",
+            "model": "gemini-2.5-pro",
+            "tools": [
+              "patient_summary",
+              "appointments",
+              "clinical_summary",
+              "nutrition_guidance",
+              "medication_safety",
+              "provider_directory",
+              "medical_records",
+              "ncd_care_programs",
+              "community_support",
+              "marketplace_recommendations",
+              "care_navigation"
+            ],
+            "llmConfigured": true,
+            "streamed": true
           }
         }
       ]
