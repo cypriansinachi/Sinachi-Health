@@ -68,6 +68,18 @@ PROVIDER_TERMS = {"doctor", "hospital", "provider", "pharmacy", "diagnostic", "l
 RECORD_TERMS = {"record", "records", "lab", "result", "diagnostic", "imaging", "mri", "report"}
 NCD_TERMS = {"ncd", "diabetes", "hypertension", "blood pressure", "chronic", "glucose", "heart"}
 COMMUNITY_TERMS = {"tribe", "community", "support group", "class", "event", "coach"}
+NOTIFICATION_TERMS = {
+    "alert",
+    "alerts",
+    "anything new",
+    "notification",
+    "notifications",
+    "reminder",
+    "reminders",
+    "unread",
+    "updates",
+    "what's new",
+}
 
 DATE_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})(?:[ T](\d{1,2})(?::(\d{2}))?)?\b")
 TIME_RE = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b", re.I)
@@ -106,6 +118,7 @@ class ClinicalAgent:
         "community_health_support",
         "care_marketplace_product_guidance",
         "flutterwave_checkout_handoff",
+        "portal_notification_summary",
         "visit_preparation",
         "livekit_voice_video_sessions",
     ]
@@ -242,6 +255,7 @@ class ClinicalAgent:
             self._ncd_programs_tool(message, context),
             self._community_tool(message, context),
             self._marketplace_tool(message, context),
+            self._notifications_tool(message, context),
             self._care_navigation_tool(context),
         ]
         if any(term in message.lower() for term in URGENT_TERMS):
@@ -521,6 +535,41 @@ class ClinicalAgent:
             },
         }
 
+    def _notifications_tool(self, message: str, context: dict[str, Any]) -> dict[str, Any]:
+        notifications = context.get("notifications", [])
+        normalized = message.lower()
+        matched = any(term in normalized for term in NOTIFICATION_TERMS)
+        unread = [notification for notification in notifications if not notification.get("read")]
+        selected = unread if unread else notifications[:3]
+        if matched and unread:
+            summary = (
+                f"You have {len(unread)} unread portal notification(s). "
+                f"Latest: {unread[0].get('title', 'Notification')}."
+            )
+        elif matched and notifications:
+            summary = (
+                "There are no unread portal notifications. "
+                f"Latest update: {notifications[0].get('title', 'Notification')}."
+            )
+        elif matched:
+            summary = "There are no portal notifications stored right now."
+        else:
+            summary = (
+                f"Portal notifications available: {len(notifications)} total, "
+                f"{len(unread)} unread."
+            )
+        return {
+            "name": "portal_notifications",
+            "summary": summary,
+            "data": {
+                "intentMatched": matched,
+                "unreadCount": len(unread),
+                "total": len(notifications),
+                "notifications": [_public_notification(item) for item in selected[:5]],
+                "latestNotifications": [_public_notification(item) for item in notifications[:3]],
+            },
+        }
+
     def _maybe_create_appointment_request(
         self,
         message: str,
@@ -568,6 +617,29 @@ class ClinicalAgent:
         context: dict[str, Any],
     ) -> str:
         patient = context["patient"]
+        notification_tool = next(
+            (
+                tool
+                for tool in tool_results
+                if tool.get("name") == "portal_notifications"
+                and tool.get("data", {}).get("intentMatched")
+            ),
+            None,
+        )
+        if notification_tool:
+            data = notification_tool.get("data", {})
+            notifications = data.get("notifications") or []
+            if notifications:
+                lines = [
+                    f"{patient['name']}, you have {data.get('unreadCount', 0)} unread "
+                    f"notification(s) out of {data.get('total', len(notifications))} total:"
+                ]
+                for item in notifications[:5]:
+                    status = "Unread" if not item.get("read") else "Read"
+                    lines.append(f"- {item.get('title')} ({status}): {item.get('body')}")
+                return "\n".join(lines)
+            return f"{patient['name']}, you do not have any portal notifications stored right now."
+
         lines = [f"{patient['name']}, here is what I found in your Sinachi care record:"]
         for tool in tool_results:
             if tool["name"] == "patient_summary":
@@ -582,6 +654,20 @@ class ClinicalAgent:
                         f"{product_names}. You can start checkout from the product cards in this chat."
                     )
                     continue
+            if tool["name"] == "portal_notifications":
+                data = tool.get("data", {})
+                if not data.get("intentMatched"):
+                    continue
+                notifications = data.get("notifications") or []
+                if notifications:
+                    lines.append(
+                        "- Notifications: "
+                        + "; ".join(
+                            f"{item.get('title')}: {item.get('body')}"
+                            for item in notifications[:3]
+                        )
+                    )
+                    continue
             lines.append(f"- {tool['summary']}")
         lines.append(
             "I can explain records and prepare questions, but I cannot diagnose you or "
@@ -590,6 +676,16 @@ class ClinicalAgent:
         return "\n".join(lines)
 
     def _suggestions(self, message: str, tool_results: list[dict[str, Any]]) -> list[str]:
+        if any(
+            tool.get("name") == "portal_notifications"
+            and tool.get("data", {}).get("intentMatched")
+            for tool in tool_results
+        ):
+            return [
+                "Show only unread notifications",
+                "Help me act on my latest notification",
+                "Summarize my upcoming care updates",
+            ]
         return [
             "Summarize my care record",
             "Help me prepare questions for my next visit",
@@ -614,7 +710,8 @@ class ClinicalAgent:
             "Use the supplied tool/context payload as the source of truth. You can help "
             "with appointments, meetings, medical-record explanations, symptoms, medical "
             "conditions, food and nutrition, medication safety questions, provider search, "
-            "NCD care programs, support groups, health products, and visit prep. "
+            "NCD care programs, support groups, health products, portal notifications, "
+            "and visit prep. "
             "Be warm, concise, practical, and medically cautious. Do not diagnose, do not "
             "prescribe, and do not recommend medication dosage changes. When discussing "
             "products, use only the supplied Sinachi Care Market catalog; for prescription "
@@ -649,6 +746,10 @@ def _public_patient_context(context: dict[str, Any]) -> dict[str, Any]:
         "ncdProgramCount": len(context.get("ncdPrograms", [])),
         "supportGroupCount": len(context.get("supportGroups", [])),
         "marketplaceProductCount": len(context.get("marketplaceProducts", [])),
+        "notificationCount": len(context.get("notifications", [])),
+        "unreadNotificationCount": len(
+            [notification for notification in context.get("notifications", []) if not notification.get("read")]
+        ),
     }
 
 
@@ -764,6 +865,17 @@ def _public_product(product: dict[str, Any]) -> dict[str, Any]:
         "seller": product.get("seller"),
         "requiresPrescription": bool(product.get("requiresPrescription")),
         "tags": product.get("tags", [])[:4],
+    }
+
+
+def _public_notification(notification: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": notification.get("id"),
+        "title": notification.get("title"),
+        "body": notification.get("body"),
+        "createdAt": notification.get("createdAt"),
+        "tone": notification.get("tone", "system"),
+        "read": bool(notification.get("read")),
     }
 
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   MagnifyingGlass,
   Bell,
@@ -14,6 +14,7 @@ import { Button, Text, Flex, HStack, Box, Spacer } from '@sinachi/ui';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { useSidebarStore } from '../../store/sidebarStore';
+import { portalNotifications, type PortalNotificationTone } from '@/lib/mocks/notifications';
 
 function IconButton({
   title,
@@ -42,6 +43,29 @@ function IconButton({
 export function Header() {
   const { toggleMobile } = useSidebarStore();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationsRef = useRef<HTMLDivElement | null>(null);
+  const unreadCount = portalNotifications.filter((notification) => !notification.read).length;
+
+  useEffect(() => {
+    if (!notificationsOpen) return;
+
+    function handleClickOutside(event: MouseEvent) {
+      if (notificationsRef.current?.contains(event.target as Node)) return;
+      setNotificationsOpen(false);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setNotificationsOpen(false);
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [notificationsOpen]);
 
   return (
     <Box as="header" className="h-[52px] min-h-[52px] border-b border-border/60 bg-background/80 backdrop-blur-md flex items-center px-3 sm:px-5 sticky top-0 z-85 transition-all duration-300">
@@ -102,19 +126,75 @@ export function Header() {
           <ThemeToggle />
         </Box>
 
-        <Box className="relative">
-          <IconButton title="Notifications">
+        <Box className="relative" ref={notificationsRef}>
+          <IconButton
+            title="Notifications"
+            onClick={() => setNotificationsOpen((value) => !value)}
+          >
             <Bell size={17} />
           </IconButton>
-          <Flex
-            align="center"
-            justify="center"
-            className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 bg-brand-accent text-white text-9xs font-bold rounded-full border-[1.5px] border-background pointer-events-none"
-          >
-            <Text as="span" variant="micro" className="text-white font-bold leading-none">
-              3
-            </Text>
-          </Flex>
+          {unreadCount > 0 && (
+            <Flex
+              align="center"
+              justify="center"
+              className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 bg-brand-accent text-white text-9xs font-bold rounded-full border-[1.5px] border-background pointer-events-none"
+            >
+              <Text as="span" variant="micro" className="text-white font-bold leading-none">
+                {unreadCount}
+              </Text>
+            </Flex>
+          )}
+
+          {notificationsOpen && (
+            <Box className="absolute right-0 top-[calc(100%+10px)] z-120 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border bg-background shadow-premium animate-in fade-in zoom-in-95 slide-in-from-top-1 duration-200">
+              <Box className="border-b border-border/60 px-4 py-3">
+                <HStack justify="between" align="center">
+                  <Box>
+                    <Text variant="xs" weight="bold" className="uppercase tracking-widest text-text-muted/50">
+                      Notifications
+                    </Text>
+                    <Text variant="micro" className="mt-1 text-text-muted/50">
+                      {unreadCount} unread update{unreadCount === 1 ? '' : 's'}
+                    </Text>
+                  </Box>
+                  <Box className="rounded-full bg-brand-primary/10 px-2 py-1">
+                    <Text variant="micro" weight="black" className="text-brand-primary">
+                      {portalNotifications.length}
+                    </Text>
+                  </Box>
+                </HStack>
+              </Box>
+
+              <Box className="max-h-[360px] overflow-y-auto p-2 custom-scrollbar">
+                {portalNotifications.map((notification) => (
+                  <Box
+                    key={notification.id}
+                    className="rounded-xl px-3 py-3 transition-colors hover:bg-surface/70"
+                  >
+                    <HStack align="start" gap={3}>
+                      <Box className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${notificationToneClass(notification.tone)}`} />
+                      <Box className="min-w-0 flex-1">
+                        <HStack align="center" justify="between" gap={3}>
+                          <Text variant="sm" weight="black" className="truncate text-foreground">
+                            {notification.title}
+                          </Text>
+                          {!notification.read && (
+                            <Box className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-accent" />
+                          )}
+                        </HStack>
+                        <Text variant="xs" className="mt-1 leading-relaxed text-text-muted/65">
+                          {notification.body}
+                        </Text>
+                        <Text variant="micro" weight="bold" className="mt-2 text-text-muted/40">
+                          {formatNotificationTime(notification.createdAt)}
+                        </Text>
+                      </Box>
+                    </HStack>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+          )}
         </Box>
 
         <IconButton title="Messages" className="hidden sm:flex">
@@ -149,4 +229,23 @@ export function Header() {
       )}
     </Box>
   );
+}
+
+function notificationToneClass(tone: PortalNotificationTone) {
+  if (tone === 'appointment') return 'bg-brand-primary';
+  if (tone === 'care') return 'bg-success';
+  if (tone === 'marketplace') return 'bg-brand-accent';
+  if (tone === 'message') return 'bg-info';
+  return 'bg-text-muted/35';
+}
+
+function formatNotificationTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Recently';
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date);
 }

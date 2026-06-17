@@ -91,6 +91,13 @@ class JsonDataStore:
                 for record in db.get("marketplaceOrders", [])
                 if record.get("userId") == user_id
             ],
+            "notifications": _sort_notifications(
+                [
+                    record
+                    for record in db.get("notifications", [])
+                    if record.get("userId") == user_id
+                ],
+            ),
         }
 
     def list_conversations(self, user_id: str) -> list[dict[str, Any]]:
@@ -281,6 +288,7 @@ class JsonDataStore:
         data.setdefault("supportGroups", [])
         data.setdefault("marketplaceProducts", [])
         data.setdefault("marketplaceOrders", [])
+        data.setdefault("notifications", [])
         data.setdefault("conversations", [])
         data.setdefault("livekitSessions", [])
         _sanitize_saved_conversations(data)
@@ -310,6 +318,16 @@ def _parse_appointment_datetime(value: Any) -> datetime | None:
     if parsed.tzinfo is None:
         return parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
+
+
+def _sort_notifications(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def sort_key(record: dict[str, Any]) -> float:
+        created_at = _parse_appointment_datetime(record.get("createdAt"))
+        if created_at is None:
+            return 0
+        return created_at.timestamp()
+
+    return sorted(records, key=sort_key, reverse=True)
 
 
 def _sanitize_saved_conversations(data: dict[str, Any]) -> None:

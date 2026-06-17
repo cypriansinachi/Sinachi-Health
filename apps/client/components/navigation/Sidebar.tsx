@@ -178,7 +178,7 @@ Sidebar.Item = function SidebarItem({
   match,
   badge,
 }: SidebarItemProps) {
-  const { isCollapsed } = useSidebarStore();
+  const { isCollapsed, setMobileOpen } = useSidebarStore();
   const { forcedMobile } = React.useContext(SidebarContext);
   const activeCollapsed = isCollapsed && !forcedMobile;
 
@@ -212,6 +212,10 @@ Sidebar.Item = function SidebarItem({
           if (hasSub) {
             e.preventDefault();
             setIsOpen(!isOpen);
+            return;
+          }
+          if (forcedMobile) {
+            setMobileOpen(false);
           }
         }}
         className={cn(
@@ -291,6 +295,9 @@ Sidebar.Item = function SidebarItem({
                 <Box className="absolute left-0 top-[50%] w-4 h-[50%] -translate-y-full border-l border-b border-text-muted/20 rounded-bl-xl" />
                 <Link
                   href={`/${localeValue}${sub.href}`}
+                  onClick={() => {
+                    if (forcedMobile) setMobileOpen(false);
+                  }}
                   className={cn(
                     "ml-6 py-2 transition-colors duration-200 text-sm",
                     isSubActive

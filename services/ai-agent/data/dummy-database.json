@@ -496,6 +496,53 @@
     }
   ],
   "marketplaceOrders": [],
+  "notifications": [
+    {
+      "id": "notif-appointment-reminder",
+      "userId": "dev-user-001",
+      "title": "Appointment reminder",
+      "body": "Your cardiology follow-up with Dr. Damian Lewis starts today at 6:00 PM.",
+      "createdAt": "2026-06-17T08:15:00+01:00",
+      "tone": "appointment",
+      "read": false
+    },
+    {
+      "id": "notif-lab-reviewed",
+      "userId": "dev-user-001",
+      "title": "Lab result reviewed",
+      "body": "Sinachi AI found a new care insight from your latest glucose trend.",
+      "createdAt": "2026-06-17T06:40:00+01:00",
+      "tone": "care",
+      "read": false
+    },
+    {
+      "id": "notif-care-market",
+      "userId": "dev-user-001",
+      "title": "Care Market update",
+      "body": "Your pharmacist has confirmed availability for the recommended wellness bundle.",
+      "createdAt": "2026-06-16T17:20:00+01:00",
+      "tone": "marketplace",
+      "read": false
+    },
+    {
+      "id": "notif-provider-message",
+      "userId": "dev-user-001",
+      "title": "Provider message",
+      "body": "Dr. Michael Chen added preparation notes for your metabolic follow-up.",
+      "createdAt": "2026-06-16T14:05:00+01:00",
+      "tone": "message",
+      "read": true
+    },
+    {
+      "id": "notif-security",
+      "userId": "dev-user-001",
+      "title": "Account sign-in",
+      "body": "A new session was started from your patient portal workspace.",
+      "createdAt": "2026-06-15T19:30:00+01:00",
+      "tone": "system",
+      "read": true
+    }
+  ],
   "livekitSessions": [
     {
       "roomName": "sinachi-voice-dev-user-001-f6ec63b9b1",
@@ -886,6 +933,26 @@
       "agentName": "sinachi-medical-agent",
       "createdAt": "2026-06-17T06:06:37.088953+00:00",
       "updatedAt": "2026-06-17T06:06:37.088953+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-0eb3cde030",
+      "sessionId": "lk_16490330e111",
+      "conversationId": "conv_1eef9baf37",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-17T06:30:07.466160+00:00",
+      "updatedAt": "2026-06-17T06:30:07.466160+00:00"
+    },
+    {
+      "roomName": "sinachi-voice-dev-user-001-fdb61e035d",
+      "sessionId": "lk_25bf38b70ccb",
+      "conversationId": "conv_913e771e86",
+      "userId": "dev-user-001",
+      "mode": "voice",
+      "agentName": "sinachi-medical-agent",
+      "createdAt": "2026-06-17T06:40:07.381485+00:00",
+      "updatedAt": "2026-06-17T06:40:07.381485+00:00"
     }
   ],
   "conversations": [
@@ -1646,6 +1713,48 @@
               "ncd_care_programs",
               "community_support",
               "marketplace_recommendations",
+              "care_navigation"
+            ],
+            "llmConfigured": true,
+            "streamed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "conv_913e771e86",
+      "userId": "dev-user-001",
+      "title": "what's new",
+      "createdAt": "2026-06-17T06:38:43.213817+00:00",
+      "updatedAt": "2026-06-17T06:38:43.213817+00:00",
+      "messages": [
+        {
+          "id": "msg_e43c61f6a4",
+          "role": "user",
+          "content": "what's new",
+          "createdAt": "2026-06-17T06:38:35.093982+00:00"
+        },
+        {
+          "id": "msg_8fbf5b0d00",
+          "role": "assistant",
+          "content": "Good morning, Ashley. You have 3 new notifications:\n\n1.  A reminder for your cardiology follow-up with Dr. Damian Lewis, scheduled for **today at 6:00 PM**.\n2.  A new care insight is available based on your recent glucose trend.\n3.  Your pharmacist has confirmed the availability of a recommended wellness bundle.\n\nWould you like to go over any of these in more detail?",
+          "createdAt": "2026-06-17T06:38:43.213288+00:00",
+          "metadata": {
+            "mode": "llm",
+            "provider": "gemini",
+            "model": "gemini-2.5-pro",
+            "tools": [
+              "patient_summary",
+              "appointments",
+              "clinical_summary",
+              "nutrition_guidance",
+              "medication_safety",
+              "provider_directory",
+              "medical_records",
+              "ncd_care_programs",
+              "community_support",
+              "marketplace_recommendations",
+              "portal_notifications",
               "care_navigation"
             ],
             "llmConfigured": true,

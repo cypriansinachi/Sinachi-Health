@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { Sidebar } from '../../../components/navigation/Sidebar';
 import { usePortalNavigation } from '../../../components/navigation/usePortalNavigation';
 import { Header } from '../../../components/navigation/Header';
@@ -15,8 +16,10 @@ export default function PortalLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const { contextLabel, navGroups, activePersona } = usePortalNavigation();
   const activeProfile = activePersona ? getProfileByPersona(activePersona) : null;
+  const isSinachiAiPage = /\/portal\/(?:patient|doctor)\/ai\/?$/.test(pathname);
 
   return (
     <Flex className="h-screen bg-white dark:bg-background text-foreground overflow-hidden transition-colors duration-300 relative selection:bg-brand-primary/30">
@@ -41,7 +44,7 @@ export default function PortalLayout({
         <Box className="flex-1 overflow-y-auto transition-all duration-500 custom-scrollbar">
           <Container className="p-5 max-w-[1720px] animate-in fade-in zoom-in-95 duration-1000">
             {children}
-            <SinachiAIWidget />
+            {!isSinachiAiPage && <SinachiAIWidget />}
           </Container>
         </Box>
       </Stack>

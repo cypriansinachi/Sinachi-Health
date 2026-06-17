@@ -134,6 +134,15 @@ export interface AiPatientContext {
     tags: string[];
   }>;
   marketplaceProducts?: AiMarketProduct[];
+  notifications?: Array<{
+    id: string;
+    userId: string;
+    title: string;
+    body: string;
+    createdAt: string;
+    tone: 'appointment' | 'care' | 'marketplace' | 'message' | 'system';
+    read: boolean;
+  }>;
 }
 
 export interface AiMessageResponse {
