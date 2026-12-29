@@ -1,181 +1,166 @@
 'use client';
 
-import { Pill, Sun, CloudSun, Moon, DotsThree, Check, ArrowRight } from '@phosphor-icons/react';
-import { Button, Text, VStack, HStack, Flex, Grid, Box, cn } from '@sinachi/ui';
+import { useState } from 'react';
+import { Check, CheckCircle, Pill, Warning } from '@phosphor-icons/react';
+import { Box, Button, Flex, HStack, Text, VStack, cn } from '@sinachi/ui';
+import type { Prescription } from '@/lib/portal/types';
+import { ListGroup, ListRow, SectionCard } from '../shared/PortalKit';
+import { plural } from './dashboard/format';
+import { gateway, GatewayError } from '@/lib/gateway/client';
 
-const sectionsClass = 'bg-surface/40 border border-border/60 rounded-2xl relative overflow-hidden';
-
-interface MedicationSchedule {
-  morning: boolean;
-  afternoon: boolean;
-  evening: boolean;
-}
-
-interface Medication {
+export interface DoseItem {
   id: string;
-  name: string;
-  dosage: string;
-  instruction: string;
-  schedule: MedicationSchedule;
-  daysLeft: number;
-  totalDays: number;
-  color: string;
+  time: string;
+  amount: string;
+  note?: string;
+  medication: Prescription;
 }
 
-const MEDICATIONS: Medication[] = [
-  {
-    id: 'rx-1',
-    name: 'Paracetamol',
-    dosage: '500mg',
-    instruction: '1 tablet every day for 2 weeks',
-    schedule: { morning: true, afternoon: true, evening: true },
-    daysLeft: 10,
-    totalDays: 14,
-    color: 'brand-primary',
-  },
-  {
-    id: 'rx-2',
-    name: 'Liquifying',
-    dosage: '450ml',
-    instruction: '1 teaspoon every day for 2 weeks',
-    schedule: { morning: true, afternoon: false, evening: true },
-    daysLeft: 12,
-    totalDays: 14,
-    color: 'brand-secondary',
-  },
-  {
-    id: 'rx-3',
-    name: 'Amoxicillin',
-    dosage: '250mg',
-    instruction: '1 capsule twice daily for 7 days',
-    schedule: { morning: true, afternoon: false, evening: true },
-    daysLeft: 5,
-    totalDays: 7,
-    color: 'brand-accent',
-  },
-];
+/** Flatten prescriptions into today's doses, ordered by time. */
+export function todaysDoses(prescriptions: Prescription[]): DoseItem[] {
+  return prescriptions
+    .flatMap((rx) => (rx.doses ?? []).map((dose) => ({ ...dose, medication: rx })))
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
 
-const SCHEDULE_ITEMS: { key: keyof MedicationSchedule; label: string; icon: typeof Sun }[] = [
-  { key: 'morning', label: 'Morning', icon: Sun },
-  { key: 'afternoon', label: 'Afternoon', icon: CloudSun },
-  { key: 'evening', label: 'Evening', icon: Moon },
-];
+export const REFILL_THRESHOLD_DAYS = 7;
 
-export function PrescriptionsSection() {
+interface PrescriptionsSectionProps {
+  doses: DoseItem[];
+  /** Dose id → time taken (HH:MM). Missing means not yet taken. */
+  taken: Record<string, string | undefined>;
+  onToggle: (doseId: string) => void;
+  prescriptions: Prescription[];
+}
+
+/** Today's medication checklist with a "mark taken" toggle and refill-soon warnings. */
+export function PrescriptionsSection({ doses, taken, onToggle, prescriptions }: PrescriptionsSectionProps) {
+  const [refillRequested, setRefillRequested] = useState<Record<string, boolean>>({});
+  const [refillError, setRefillError] = useState<string | null>(null);
+  const requestRefill = (id: string) => {
+    setRefillError(null);
+    setRefillRequested((prev) => ({ ...prev, [id]: true }));
+    gateway(`/prescriptions/${encodeURIComponent(id)}/refill`, { method: 'POST' }).catch((err: unknown) => {
+      // Without a session (development fixtures) the request stays local.
+      if (err instanceof GatewayError && [0, 401, 503].includes(err.status)) return;
+      setRefillRequested((prev) => ({ ...prev, [id]: false }));
+      setRefillError(err instanceof Error ? err.message : 'The refill request couldn’t be sent.');
+    });
+  };
+  const remaining = doses.filter((d) => !taken[d.id]).length;
+  const lowSupply = prescriptions.filter((rx) => rx.supplyDays !== undefined && rx.supplyDays <= REFILL_THRESHOLD_DAYS);
+
   return (
-    <Box p={{ initial: 4, lg: 6 }} className={sectionsClass}>
-      <VStack gap={6}>
-        <HStack
-          direction={{ initial: 'col', sm: 'row' }}
-          align={{ initial: 'start', sm: 'center' }}
-          justify="between"
-          gap={4}
-        >
-          <VStack gap={1.5}>
-            <Text variant="label" className="leading-none">
-              Your Prescriptions
-            </Text>
-            <Text variant="caption" className="text-text-muted/60 leading-none">
-              Active medications and dosage schedule
-            </Text>
-          </VStack>
-          <Button variant="link" size="xs" className="gap-1.5">
-            View Full List
-            <ArrowRight size={12} />
-          </Button>
-        </HStack>
+    <SectionCard
+      title="Today's medications"
+      description={remaining === 0 ? 'All doses taken — nice work' : `${plural(remaining, 'dose')} left today`}
+      flush
+      className="h-full"
+    >
+      <ListGroup>
+        {doses.map((dose) => {
+          const takenAt = taken[dose.id];
+          const isTaken = Boolean(takenAt);
+          return (
+            <ListRow
+              key={dose.id}
+              leading={
+                <Flex
+                  align="center"
+                  justify="center"
+                  className="size-9 shrink-0 rounded-lg border border-border/70 text-text-muted"
+                >
+                  <Pill size={18} aria-hidden />
+                </Flex>
+              }
+              title={<span className={cn(isTaken && 'text-text-muted line-through decoration-text-muted/40')}>{dose.medication.name}</span>}
+              subtitle={
+                <>
+                  <span className={cn('font-medium tabular-nums', isTaken ? 'text-success' : 'text-text-medium')}>
+                    {isTaken ? `Taken ${takenAt}` : dose.time}
+                  </span>
+                  {' · '}
+                  {[dose.amount, dose.note].filter(Boolean).join(' · ')}
+                </>
+              }
+              trailing={
+                <Flex
+                  asChild
+                  align="center"
+                  justify="center"
+                  className={cn(
+                    'size-8 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 focus-visible:ring-offset-2',
+                    isTaken
+                      ? 'border-success/40 bg-success/10 text-success hover:bg-success/15'
+                      : 'border-border text-text-muted/40 hover:border-brand-primary hover:text-brand-primary',
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={isTaken}
+                    title={isTaken ? 'Undo — mark as not taken' : 'Mark as taken'}
+                    aria-label={isTaken ? `${dose.medication.name} taken at ${takenAt}. Undo` : `Mark ${dose.medication.name} as taken`}
+                    onClick={() => onToggle(dose.id)}
+                  >
+                    <Check size={16} aria-hidden />
+                  </button>
+                </Flex>
+              }
+            />
+          );
+        })}
+      </ListGroup>
 
-        <Grid cols={{ initial: 1, md: 3 }} gap={{ initial: 4, lg: 5 }}>
-          {MEDICATIONS.map((med) => {
-            const progress = ((med.totalDays - med.daysLeft) / med.totalDays) * 100;
+      {lowSupply.length > 0 && (
+        <VStack gap={3} px={{ initial: 5, lg: 6 }} py={4} className="border-t border-border/70">
+          {lowSupply.map((rx) => {
+            const requested = refillRequested[rx.id];
             return (
-              <VStack
-                key={med.id}
-                gap={0}
-                className="bg-surface border border-border/40 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-border/60 transition-all duration-300 group"
+              <HStack
+                key={rx.id}
+                gap={3}
+                p={3}
+                align="start"
+                className={cn('rounded-lg', requested ? 'bg-success/10' : 'bg-warning/10')}
+                role="status"
               >
-                {/* Header with color accent */}
-                <Box className={`h-1 w-full bg-${med.color}`} />
-
-                <VStack gap={4} p={5}>
-                  {/* Title row */}
-                  <HStack align="start" justify="between">
-                    <HStack align="center" gap={3}>
-                      <Flex
-                        align="center"
-                        justify="center"
-                        className={`w-10 h-10 rounded-lg bg-${med.color}/10 text-${med.color} shrink-0`}
-                      >
-                        <Pill size={20} weight="duotone" />
-                      </Flex>
-                      <VStack gap={0.5}>
-                        <Text variant="sm" className="font-bold text-foreground tracking-tight">
-                          {med.name}
-                        </Text>
-                        <Text variant="xs" className="text-text-muted/50 font-bold">
-                          {med.dosage}
-                        </Text>
-                      </VStack>
-                    </HStack>
-                    <button type="button" className="p-1 rounded-lg hover:bg-surface-muted transition-colors opacity-0 group-hover:opacity-100">
-                      <DotsThree size={18} weight="bold" className="text-text-muted/40" />
-                    </button>
-                  </HStack>
-
-                  {/* Instruction */}
-                  <Text variant="xs" className="text-text-muted/50 leading-relaxed italic">
-                    &quot;{med.instruction}&quot;
-                  </Text>
-
-                  {/* Schedule pills */}
-                  <HStack gap={2} className="flex-wrap">
-                    {SCHEDULE_ITEMS.map(({ key, label, icon: Icon }) => {
-                      const isActive = med.schedule[key];
-                      return (
-                        <HStack
-                          key={key}
-                          align="center"
-                          gap={1.5}
-                          px={2.5}
-                          py={1.5}
-                          className={cn(
-                            'rounded-lg border transition-all text-2xs font-bold',
-                            isActive
-                              ? 'bg-brand-primary/5 border-brand-primary/15 text-brand-primary'
-                              : 'bg-surface-muted/30 border-border/20 text-text-muted/25'
-                          )}
-                        >
-                          <Icon size={12} weight={isActive ? 'fill' : 'regular'} />
-                          {label}
-                          {isActive && <Check size={10} weight="bold" />}
-                        </HStack>
-                      );
-                    })}
-                  </HStack>
-
-                  {/* Progress bar */}
-                  <VStack gap={2}>
-                    <HStack align="center" justify="between">
-                      <Text variant="xs" className="text-text-muted/40 font-bold">
-                        Progress
-                      </Text>
-                      <Text variant="xs" className="text-text-muted/50 font-bold">
-                        {med.daysLeft} days left
-                      </Text>
-                    </HStack>
-                    <Box className="w-full h-1.5 rounded-full bg-surface-muted overflow-hidden">
-                      <Box
-                        className={`h-full rounded-full bg-${med.color} transition-all duration-500`}
-                        style={{ width: `${progress}%` }}
-                      />
-                    </Box>
+                <Box className={cn('mt-0.5 shrink-0', requested ? 'text-success' : 'text-warning')}>
+                  {requested ? <CheckCircle size={16} weight="fill" aria-hidden /> : <Warning size={16} weight="fill" aria-hidden />}
+                </Box>
+                <VStack gap={2} className="min-w-0 flex-1">
+                  <VStack gap={0.5}>
+                    <Text variant="sm" className="font-medium text-foreground">
+                      {requested ? 'Refill requested' : `${rx.name} runs out in ${plural(rx.supplyDays ?? 0, 'day')}`}
+                    </Text>
+                    <Text variant="caption" className="font-normal">
+                      {requested
+                        ? 'Sinachi Pharmacy will confirm by SMS once it is ready for pickup or delivery.'
+                        : 'Request a refill now so you don’t miss a dose.'}
+                    </Text>
                   </VStack>
+                  {!requested && (
+                    <Box>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="bg-surface"
+                        onClick={() => requestRefill(rx.id)}
+                      >
+                        Request refill
+                      </Button>
+                    </Box>
+                  )}
                 </VStack>
-              </VStack>
+              </HStack>
             );
           })}
-        </Grid>
-      </VStack>
-    </Box>
+          {refillError && (
+            <Text role="alert" variant="xs" className="text-error">
+              {refillError}
+            </Text>
+          )}
+        </VStack>
+      )}
+    </SectionCard>
   );
 }

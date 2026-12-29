@@ -8,7 +8,7 @@ export function PortalLoading() {
     <Flex align="center" justify="center" className="min-h-[400px] w-full">
       <VStack align="center" gap={4}>
         <CircleNotch size={32} className="text-brand-primary animate-spin" />
-        <Text variant="caption" className="text-text-muted/60 font-bold">
+        <Text variant="caption" className="text-text-muted/60 font-semibold">
           Loading your workspace...
         </Text>
       </VStack>
@@ -20,10 +20,10 @@ export function PortalEmpty({ message }: { message?: string }) {
   return (
     <Flex align="center" justify="center" className="min-h-[400px] w-full">
       <VStack align="center" gap={4} className="max-w-sm text-center">
-        <Box className="w-14 h-14 rounded-2xl bg-surface border border-border/40 flex items-center justify-center">
+        <Box className="w-14 h-14 rounded-xl bg-surface border border-border/40 flex items-center justify-center">
           <StackSimple size={28} className="text-text-muted/30" />
         </Box>
-        <Heading size="6" className="font-bold text-foreground/80">
+        <Heading size="6" className="font-semibold text-foreground/80">
           Nothing here yet
         </Heading>
         <Text variant="caption" className="text-text-muted/50 leading-relaxed">
@@ -38,10 +38,10 @@ export function PortalError({ error, onRetry }: { error: string; onRetry?: () =>
   return (
     <Flex align="center" justify="center" className="min-h-[400px] w-full">
       <VStack align="center" gap={4} className="max-w-sm text-center">
-        <Box className="w-14 h-14 rounded-2xl bg-error/5 border border-error/10 flex items-center justify-center">
+        <Box className="w-14 h-14 rounded-xl bg-error/5 border border-error/10 flex items-center justify-center">
           <Warning size={28} className="text-error/60" />
         </Box>
-        <Heading size="6" className="font-bold text-foreground/80">
+        <Heading size="6" className="font-semibold text-foreground/80">
           Something went wrong
         </Heading>
         <Text variant="caption" className="text-text-muted/50 leading-relaxed">
@@ -61,10 +61,10 @@ export function PortalDenied({ reason }: { reason?: string }) {
   return (
     <Flex align="center" justify="center" className="min-h-[400px] w-full">
       <VStack align="center" gap={4} className="max-w-sm text-center">
-        <Box className="w-14 h-14 rounded-2xl bg-warning/5 border border-warning/10 flex items-center justify-center">
+        <Box className="w-14 h-14 rounded-xl bg-warning/5 border border-warning/10 flex items-center justify-center">
           <ShieldWarning size={28} className="text-warning/60" />
         </Box>
-        <Heading size="6" className="font-bold text-foreground/80">
+        <Heading size="6" className="font-semibold text-foreground/80">
           Access denied
         </Heading>
         <Text variant="caption" className="text-text-muted/50 leading-relaxed">

@@ -45,7 +45,9 @@ def _default_data_path() -> Path:
         return Path(configured)
     if os.getenv("VERCEL"):
         return Path("/tmp/sinachi-ai-agent/dummy-database.json")
-    return BASE_DIR / "data" / "dummy-database.json"
+    # Runtime writes (conversations, booking requests) go to a git-ignored copy seeded
+    # from data/dummy-database.json, so local use never dirties the tracked seed.
+    return BASE_DIR / "data" / "local-database.json"
 
 
 def _strip_inline_comment(value: str) -> str:
@@ -126,9 +128,23 @@ class Settings:
         or "Africa/Lagos"
     )
 
+    # The Sinachi API gateway; when the web app forwards a session, appointments come from here.
+    api_gateway_url: str = field(
+        default_factory=lambda: _first_env("API_GATEWAY_URL", default="http://localhost:4000/api")
+        or "http://localhost:4000/api"
+    )
+
+    # "auto" uses Claude when Anthropic credentials resolve, else the local composer.
     llm_provider: str = field(
-        default_factory=lambda: _first_env("AI_AGENT_LLM_PROVIDER", "LLM_PROVIDER", default="local")
-        or "local"
+        default_factory=lambda: _first_env("AI_AGENT_LLM_PROVIDER", "LLM_PROVIDER", default="auto")
+        or "auto"
+    )
+    anthropic_model: str = field(
+        default_factory=lambda: _first_env("AI_AGENT_ANTHROPIC_MODEL", default="claude-opus-5-6")
+        or "claude-opus-5-6"
+    )
+    anthropic_effort: str = field(
+        default_factory=lambda: _first_env("AI_AGENT_LLM_EFFORT", default="low") or "low"
     )
     llm_model: str = field(
         default_factory=lambda: _first_env("AI_AGENT_LLM_MODEL", "LLM_MODEL", default="gemini-2.5-pro")
@@ -202,8 +218,26 @@ class Settings:
     def is_local(self) -> bool:
         return self.environment.strip().lower() in LOCAL_ENVIRONMENTS
 
-    def is_llm_configured(self) -> bool:
+    def effective_llm_provider(self) -> str:
+        """The provider actually used: resolves "auto" and provider aliases."""
         provider = self.llm_provider.strip().lower()
+        if provider in {"google", "google-genai", "google_genai"}:
+            return "gemini"
+        if provider in {"claude", "anthropic"}:
+            return "anthropic"
+        if provider == "auto":
+            from app.platform.anthropic_llm import credentials_available
+
+            return "anthropic" if credentials_available() else "local"
+        return provider
+
+    def effective_llm_model(self) -> str:
+        return self.anthropic_model if self.effective_llm_provider() == "anthropic" else self.llm_model
+
+    def is_llm_configured(self) -> bool:
+        provider = self.effective_llm_provider()
+        if provider == "anthropic":
+            return True
         if provider in {"openai", "openai-compatible"}:
             return bool(self.openai_api_key)
         if provider in {"gemini", "google", "google-genai", "google_genai"}:

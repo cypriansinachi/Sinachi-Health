@@ -10,7 +10,7 @@ import { PERSONA_CONFIG, type Persona, isPersona, isSharedPortalSegment } from '
 const SEGMENT_LABELS: Record<string, string> = {
   settings: 'Settings',
   profile: 'Profile',
-  help: 'Help Center',
+  help: 'Help center',
   ai: 'Sinachi AI',
   appointments: 'Appointments',
   marketplace: 'Care Market',
@@ -70,7 +70,7 @@ export function Breadcrumbs() {
   const isAtRoot = depthSegments.length === 0;
 
   return (
-    <HStack as="nav" aria-label="Breadcrumb" gap={1.5} align="center" className="overflow-x-auto no-scrollbar">
+    <HStack as="nav" aria-label="Breadcrumb" gap={1.5} className="overflow-x-auto no-scrollbar">
       {isAtRoot ? (
         <Text as="span" variant="xs" className="font-semibold text-foreground/80 whitespace-nowrap">
           {rootLabel.label}

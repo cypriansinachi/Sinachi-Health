@@ -8,6 +8,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.core.config import Settings, get_settings
+from app.domains.responder import compose_reply
 from app.platform.llm import LLMClient
 
 
@@ -64,6 +65,8 @@ MARKETPLACE_TERMS = {
     "store",
     "supplement",
 }
+# Product cards only appear when the user is actually shopping.
+SHOPPING_TERMS = {"buy", "shop", "order", "cart", "checkout", "market", "store", "purchase", "product"}
 PROVIDER_TERMS = {"doctor", "hospital", "provider", "pharmacy", "diagnostic", "lab", "specialist"}
 RECORD_TERMS = {"record", "records", "lab", "result", "diagnostic", "imaging", "mri", "report"}
 NCD_TERMS = {"ncd", "diabetes", "hypertension", "blood pressure", "chronic", "glucose", "heart"}
@@ -102,6 +105,7 @@ class PreparedAgentTurn:
     llm_messages: list[dict[str, str]]
     fallback_content: str
     suggestions: list[str]
+    urgent: bool = False
 
 
 class ClinicalAgent:
@@ -149,11 +153,13 @@ class ClinicalAgent:
             user_id=user_id,
             input_modality=input_modality,
         )
-        llm_result = self.llm.complete(
-            system=self._system_prompt(),
-            messages=prepared.llm_messages,
-            response_context=prepared.synthesis_context,
-        )
+        llm_result = None
+        if not prepared.urgent:
+            llm_result = self.llm.complete(
+                system=self._system_prompt(),
+                messages=prepared.llm_messages,
+                response_context=prepared.synthesis_context,
+            )
 
         content = llm_result.content if llm_result else prepared.fallback_content
         diagnostics = {
@@ -189,6 +195,7 @@ class ClinicalAgent:
             "createdAt": _now(),
         }
         tool_results = self._run_tools(message, context, store=store, user_id=user_id)
+        fallback_content, suggestions = compose_reply(message, context, tool_results, self.settings.timezone)
         synthesis_context = {
             "patient": _public_patient_context(context),
             "tools": tool_results,
@@ -207,11 +214,15 @@ class ClinicalAgent:
             tool_results=tool_results,
             synthesis_context=synthesis_context,
             llm_messages=self._llm_messages(message, history or []),
-            fallback_content=self._fallback_response(tool_results, context),
-            suggestions=self._suggestions(message, tool_results),
+            fallback_content=fallback_content,
+            suggestions=suggestions,
+            urgent=any(tool.get("name") == "urgent_safety" for tool in tool_results),
         )
 
     def stream_synthesis(self, prepared: PreparedAgentTurn) -> Iterator[str]:
+        # Red flags always get the fixed emergency reply, never a generated one.
+        if prepared.urgent:
+            return
         yield from self.llm.stream_complete(
             system=self._system_prompt(),
             messages=prepared.llm_messages,
@@ -494,7 +505,7 @@ class ClinicalAgent:
     def _marketplace_tool(self, message: str, context: dict[str, Any]) -> dict[str, Any]:
         products = context.get("marketplaceProducts", [])
         normalized = message.lower()
-        matched = any(term in normalized for term in MARKETPLACE_TERMS | FOOD_TERMS | MEDICATION_TERMS | NCD_TERMS)
+        matched = any(re.search(rf"\b{term}", normalized) for term in SHOPPING_TERMS)
         ranked = _rank_records(
             normalized,
             products,

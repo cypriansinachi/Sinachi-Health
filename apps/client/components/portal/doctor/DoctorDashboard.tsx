@@ -1,128 +1,229 @@
 'use client';
 
-import { Calendar, Users, VideoCamera, ClipboardText, Clock, ArrowRight } from '@phosphor-icons/react';
+import * as React from 'react';
+import { CalendarCheck, ClipboardText, Users, VideoCamera } from '@phosphor-icons/react';
+import { Box, Button, Grid, HStack, Text, VStack, cn } from '@sinachi/ui';
+import { useRouter } from '@/i18n/routing';
 import {
-  Heading, Text, VStack, HStack, Grid, Box, Flex, Button,
-} from '@sinachi/ui';
+  doctorPatients,
+  getDoctorPatient,
+  pendingTasks,
+  todaySchedule,
+  weeklyLoad,
+  type VisitStatus,
+} from '@/lib/mocks/doctor';
+import {
+  Avatar,
+  ListGroup,
+  ListRow,
+  PageHeader,
+  PortalPage,
+  SectionCard,
+  StatGrid,
+  StatusBadge,
+  type Tone,
+} from '../shared/PortalKit';
+import { useDisplayName } from '@/lib/allowed-personas';
 
-const sectionClass = 'bg-surface/40 border border-border/60 rounded-sm relative overflow-hidden';
+export const visitStatusTone: Record<VisitStatus, Tone> = {
+  'Checked in': 'brand',
+  Confirmed: 'info',
+  Pending: 'warning',
+  Completed: 'success',
+  'No-show': 'error',
+};
 
-const todayPatients = [
-  { name: 'Monica Geller', time: '09:00 AM', type: 'Follow-up', status: 'Confirmed' },
-  { name: 'Ross Geller', time: '10:30 AM', type: 'New Visit', status: 'Confirmed' },
-  { name: 'Chandler Bing', time: '11:15 AM', type: 'Teleconsult', status: 'Pending' },
-  { name: 'Rachel Green', time: '02:00 PM', type: 'Lab Review', status: 'Confirmed' },
-];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+] as const;
+
+const subscribeNever = () => () => {};
+
+function greetingFor(hour: number): string {
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+/**
+ * The greeting and date depend on the viewer's clock, so they're read on the
+ * client only. The server renders a neutral fallback, which avoids hydration
+ * mismatches across time zones.
+ */
+function useClientGreeting() {
+  const greeting = React.useSyncExternalStore(
+    subscribeNever,
+    () => greetingFor(new Date().getHours()),
+    () => 'Welcome back',
+  );
+  const today = React.useSyncExternalStore(
+    subscribeNever,
+    () => {
+      const d = new Date();
+      return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    },
+    () => 'Today',
+  );
+  return { greeting, today };
+}
 
 export function DoctorDashboard() {
+  const router = useRouter();
+  const { greeting, today } = useClientGreeting();
+  const openPatient = (id: string) => router.push(`/portal/doctor/patients?patient=${id}`);
+
+  const doctorName = useDisplayName('doctor');
+  const surname = doctorName.split(' ').at(-1);
+  const remaining = todaySchedule.filter((v) => v.status !== 'Completed' && v.status !== 'No-show');
+  const teleconsults = todaySchedule.filter((v) => v.type === 'Teleconsult').length;
+  const weekTotal = weeklyLoad.reduce((sum, d) => sum + d.visits, 0);
+  const peak = Math.max(...weeklyLoad.map((d) => d.visits));
+  const highRisk = doctorPatients.filter((p) => p.risk === 'High');
+  const urgentCount = pendingTasks.filter((t) => t.urgent).length;
+
   return (
-    <VStack gap={{ initial: 8, lg: 10 }} pb={20}>
-      <HStack align="center" gap={3}>
-        <Heading size="3" as="h1" className="font-extrabold tracking-tight text-foreground">
-          Doctor Workspace
-        </Heading>
-      </HStack>
+    <PortalPage>
+      <PageHeader
+        eyebrow={today}
+        title={`${greeting}, Dr. ${surname}`}
+        description={`${remaining.length} consultations left today · ${urgentCount} urgent ${urgentCount === 1 ? 'result' : 'results'} to review`}
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={() => router.push('/portal/doctor/appointments')}>
+              <CalendarCheck size={16} /> Full schedule
+            </Button>
+            <Button size="sm" onClick={() => router.push('/portal/doctor/patients')}>
+              <Users size={16} /> Open patient panel
+            </Button>
+          </>
+        }
+      />
 
-      <Grid cols={{ initial: 1, md: 2, lg: 4 }} gap={{ initial: 4, lg: 5 }}>
-        {[
-          { icon: Users, label: "Today's Patients", value: '12', color: 'text-brand-primary', bg: 'bg-brand-primary/5' },
-          { icon: VideoCamera, label: 'Teleconsults', value: '4', color: 'text-brand-secondary', bg: 'bg-brand-secondary/5' },
-          { icon: ClipboardText, label: 'Pending Reports', value: '7', color: 'text-brand-accent', bg: 'bg-brand-accent/5' },
-          { icon: Calendar, label: 'This Week', value: '48', color: 'text-brand-primary', bg: 'bg-brand-primary/5' },
-        ].map((stat) => (
-          <Box key={stat.label} p={{ initial: 4, lg: 5 }} className={sectionClass}>
-            <VStack gap={3}>
-              <Flex align="center" justify="center" className={`w-10 h-10 rounded-xl ${stat.bg} ${stat.color}`}>
-                <stat.icon size={22} weight="duotone" />
-              </Flex>
-              <VStack gap={1}>
-                <Text variant="xs" className="text-text-muted/60 font-bold uppercase tracking-wider">{stat.label}</Text>
-                <Heading size="4" className="font-black">{stat.value}</Heading>
-              </VStack>
-            </VStack>
-          </Box>
-        ))}
-      </Grid>
+      <StatGrid
+        items={[
+          { icon: Users, label: 'Patients today', value: String(todaySchedule.length), hint: `${remaining.length} remaining` },
+          { icon: VideoCamera, label: 'Teleconsults', value: String(teleconsults), hint: 'Video links sent' },
+          { icon: ClipboardText, label: 'Inbox items', value: String(pendingTasks.length), hint: 'Results, refills, referrals' },
+          { icon: CalendarCheck, label: 'Weekly visits', value: String(weekTotal), delta: '+8%', hint: 'Compared with last week' },
+        ]}
+      />
 
-      <Grid cols={{ initial: 1, lg: 12 }} gap={{ initial: 6, md: 8 }}>
-        <Box p={{ initial: 4, lg: 6 }} className={`lg:col-span-8 ${sectionClass}`}>
-          <VStack gap={5}>
-            <HStack align="center" justify="between">
-              <VStack gap={1.5}>
-                <Text variant="label" className="leading-none">Today&apos;s Schedule</Text>
-                <Text variant="caption" className="text-text-muted/60 leading-none">Upcoming appointments</Text>
-              </VStack>
-              <Button variant="link" size="xs">View Full Schedule</Button>
-            </HStack>
-            <VStack gap={3}>
-              {todayPatients.map((p) => (
-                <HStack
-                  key={p.name}
-                  align="center"
-                  justify="between"
-                  p={4}
-                  className="rounded-xl bg-surface border border-border/30 hover:border-brand-primary/20 transition-all group cursor-pointer"
-                >
-                  <HStack align="center" gap={3}>
-                    <Flex align="center" justify="center" className="w-9 h-9 rounded-full bg-brand-primary/10 text-brand-primary text-xs font-black">
-                      {p.name.split(' ').map(n => n[0]).join('')}
-                    </Flex>
-                    <VStack gap={0}>
-                      <Text variant="sm" className="font-bold">{p.name}</Text>
-                      <Text variant="xs" className="text-text-muted/50">{p.type}</Text>
-                    </VStack>
-                  </HStack>
-                  <HStack align="center" gap={4}>
-                    <HStack align="center" gap={1.5}>
-                      <Clock size={13} className="text-text-muted/40" />
-                      <Text variant="xs" className="font-bold text-text-muted/60">{p.time}</Text>
-                    </HStack>
-                    <Box className={`px-2 py-0.5 rounded-full text-micro font-black uppercase tracking-wider ${p.status === 'Confirmed' ? 'bg-green-500/10 text-green-600' : 'bg-amber-500/10 text-amber-600'}`}>
-                      {p.status}
-                    </Box>
-                    <ArrowRight size={14} className="text-text-muted/20 group-hover:text-brand-primary transition-colors" />
-                  </HStack>
-                </HStack>
-              ))}
-            </VStack>
-          </VStack>
-        </Box>
+      <Grid cols={{ initial: 1, lg: 12 }} gap={{ initial: 6, lg: 8 }}>
+        <VStack gap={{ initial: 6, lg: 8 }} className="min-w-0 lg:col-span-8">
+          <SectionCard
+            title="Today's schedule"
+            description="Select a patient to open their chart"
+            flush
+            action={
+              <Button variant="link" size="xs" onClick={() => router.push('/portal/doctor/appointments')}>
+                View board
+              </Button>
+            }
+          >
+            <ListGroup>
+              {todaySchedule.map((visit) => {
+                const patient = getDoctorPatient(visit.patientId);
+                if (!patient) return null;
+                return (
+                  <ListRow
+                    key={visit.id}
+                    onClick={() => openPatient(patient.id)}
+                    showChevron={false}
+                    leading={
+                      <HStack gap={3} className="shrink-0">
+                        <Text as="span" variant="sm" className="w-11 tabular-nums text-text-muted">
+                          {visit.time}
+                        </Text>
+                        <Avatar name={patient.name} />
+                      </HStack>
+                    }
+                    title={patient.name}
+                    subtitle={`${visit.type} · ${visit.reason}`}
+                    trailing={<StatusBadge tone={visitStatusTone[visit.status]}>{visit.status}</StatusBadge>}
+                  />
+                );
+              })}
+            </ListGroup>
+          </SectionCard>
 
-        <Box p={{ initial: 4, lg: 6 }} className={`lg:col-span-4 ${sectionClass}`}>
-          <VStack gap={5}>
-            <VStack gap={1.5}>
-              <Text variant="label" className="leading-none">Quick Actions</Text>
-              <Text variant="caption" className="text-text-muted/60 leading-none">Common tasks</Text>
-            </VStack>
-            <VStack gap={2}>
-              {[
-                { label: 'Start Teleconsult', desc: 'Begin a video session', icon: VideoCamera },
-                { label: 'Write Prescription', desc: 'Create a new prescription', icon: ClipboardText },
-                { label: 'Review Lab Results', desc: 'Pending diagnostic reports', icon: ClipboardText },
-              ].map((action) => (
-                <HStack
-                  key={action.label}
-                  align="center"
-                  gap={3}
-                  p={3}
-                  className="rounded-xl bg-surface border border-border/30 hover:border-brand-primary/20 transition-all cursor-pointer group"
-                >
-                  <Flex align="center" justify="center" className="w-8 h-8 rounded-lg bg-brand-primary/5 text-brand-primary shrink-0">
-                    <action.icon size={16} />
-                  </Flex>
-                  <VStack gap={0} className="flex-1">
-                    <Text variant="sm" className="font-bold">{action.label}</Text>
-                    <Text variant="xs" className="text-text-muted/40">{action.desc}</Text>
+          <SectionCard title="High-risk patients" description="Flagged by recent vitals or labs" flush>
+            <ListGroup>
+              {highRisk.map((patient) => {
+                const flagged = patient.vitals.filter((v) => v.flag);
+                return (
+                  <ListRow
+                    key={patient.id}
+                    onClick={() => openPatient(patient.id)}
+                    showChevron={false}
+                    leading={<Avatar name={patient.name} />}
+                    title={patient.name}
+                    subtitle={patient.conditions.join(' · ')}
+                    trailing={
+                      <HStack gap={2} justify="end" className="hidden sm:flex">
+                        {flagged.slice(0, 2).map((v) => (
+                          <StatusBadge key={v.label} tone={v.flag === 'high' ? 'error' : 'warning'}>
+                            {v.label} {v.value}
+                          </StatusBadge>
+                        ))}
+                      </HStack>
+                    }
+                  />
+                );
+              })}
+            </ListGroup>
+          </SectionCard>
+        </VStack>
+
+        <VStack gap={{ initial: 6, lg: 8 }} className="min-w-0 lg:col-span-4">
+          <SectionCard title="Inbox" description="Needs your sign-off" flush>
+            <ListGroup>
+              {pendingTasks.map((task) => {
+                const patient = getDoctorPatient(task.patientId);
+                return (
+                  <ListRow
+                    key={task.id}
+                    onClick={() => openPatient(task.patientId)}
+                    showChevron={false}
+                    title={`${task.kind} · ${patient?.name ?? ''}`}
+                    subtitle={task.summary}
+                    trailing={
+                      <HStack gap={2}>
+                        {task.urgent && <StatusBadge tone="error">Urgent</StatusBadge>}
+                        <Text as="span" variant="xs" className="whitespace-nowrap tabular-nums text-text-muted">
+                          {task.receivedAt}
+                        </Text>
+                      </HStack>
+                    }
+                  />
+                );
+              })}
+            </ListGroup>
+          </SectionCard>
+
+          <SectionCard title="This week" description={`${weekTotal} consultations`}>
+            <HStack align="end" justify="between" gap={3} className="h-36" aria-label="Consultations per day this week">
+              {weeklyLoad.map((d) => (
+                <VStack key={d.day} align="center" justify="end" gap={2} className="h-full flex-1">
+                  <Text as="span" variant="xs" className="tabular-nums text-text-muted">
+                    {d.visits}
+                  </Text>
+                  <VStack justify="end" align="center" className="w-full flex-1">
+                    <Box
+                      className={cn('w-full max-w-8 rounded-t', d.visits === peak ? 'bg-brand-primary' : 'bg-brand-primary/20')}
+                      style={{ height: `${(d.visits / peak) * 100}%` }}
+                    />
                   </VStack>
-                  <ArrowRight size={12} className="text-text-muted/20 group-hover:text-brand-primary transition-colors" />
-                </HStack>
+                  <Text as="span" variant="xs" className="text-text-muted">
+                    {d.day}
+                  </Text>
+                </VStack>
               ))}
-            </VStack>
-          </VStack>
-        </Box>
+            </HStack>
+          </SectionCard>
+        </VStack>
       </Grid>
-
-      {/* TODO: Expand with patient records viewer, EHR integration, clinical notes */}
-    </VStack>
+    </PortalPage>
   );
 }

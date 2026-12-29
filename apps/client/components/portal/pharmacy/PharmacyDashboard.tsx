@@ -1,93 +1,205 @@
 'use client';
 
-import { Pill, Package, ClockCounterClockwise, Warning, ArrowRight } from '@phosphor-icons/react';
+import { Bag, ListChecks, Package, Prescription, Truck, Warning } from '@phosphor-icons/react';
+import { Box, Grid, HStack, Text, VStack } from '@sinachi/ui';
 import {
-  Heading, Text, VStack, HStack, Grid, Box, Flex, Button,
-} from '@sinachi/ui';
+  Avatar,
+  EmptyHint,
+  ListGroup,
+  ListRow,
+  PageHeader,
+  PortalPage,
+  ProgressBar,
+  SectionCard,
+  StatGrid,
+  StatusBadge,
+  type StatItem,
+  type Tone,
+} from '@/components/portal/shared/PortalKit';
+import { ActionLink } from '@/components/portal/hospital/OperationsKit';
+import {
+  PHARMACY_FACILITY,
+  deliveries,
+  inventory,
+  pharmacySnapshot,
+  prescriptions,
+  type DeliveryStatus,
+} from '@/lib/mocks/pharmacy';
+import { InteractionWarning } from './PharmacyQueue';
+import { compareRx, isLowStock, isRxDone, rxPriorityTone, rxStatusTone, stockPercent, stockTone } from './pharmacy-utils';
 
-const sectionClass = 'bg-surface/40 border border-border/60 rounded-sm relative overflow-hidden';
-
-const recentOrders = [
-  { id: 'RX-4521', patient: 'Monica Geller', items: 3, status: 'Ready', time: '2 min ago' },
-  { id: 'RX-4520', patient: 'Ross Geller', items: 1, status: 'Preparing', time: '8 min ago' },
-  { id: 'RX-4519', patient: 'Chandler Bing', items: 2, status: 'Awaiting Stock', time: '15 min ago' },
-  { id: 'RX-4518', patient: 'Rachel Green', items: 4, status: 'Dispensed', time: '1 hr ago' },
-];
+const deliveryTone: Record<DeliveryStatus, Tone> = {
+  Scheduled: 'neutral',
+  'Out for delivery': 'info',
+  Delivered: 'success',
+  'Failed attempt': 'error',
+};
 
 export function PharmacyDashboard() {
-  return (
-    <VStack gap={{ initial: 8, lg: 10 }} pb={20}>
-      <HStack align="center" gap={3}>
-        <Heading size="3" as="h1" className="font-extrabold tracking-tight text-foreground">
-          Pharmacy Center
-        </Heading>
-      </HStack>
+  const active = prescriptions.filter((rx) => !isRxDone(rx));
+  const toFill = active.filter((rx) => rx.status !== 'Ready');
+  const ready = active.filter((rx) => rx.status === 'Ready');
+  const out = deliveries.filter((d) => d.status === 'Out for delivery');
+  const lowStock = inventory.filter(isLowStock).sort((a, b) => a.stock / a.reorderLevel - b.stock / b.reorderLevel);
+  const preview = [...active].sort(compareRx).slice(0, 5);
+  const flagged = active.filter((rx) => rx.interaction);
 
-      <Grid cols={{ initial: 1, md: 2, lg: 4 }} gap={{ initial: 4, lg: 5 }}>
-        {[
-          { icon: Package, label: 'Pending Orders', value: '18', color: 'text-brand-primary', bg: 'bg-brand-primary/5' },
-          { icon: Pill, label: 'Dispensed Today', value: '42', color: 'text-brand-secondary', bg: 'bg-brand-secondary/5' },
-          { icon: Warning, label: 'Low Stock Items', value: '5', color: 'text-brand-accent', bg: 'bg-brand-accent/5' },
-          { icon: ClockCounterClockwise, label: 'Avg. Fill Time', value: '12m', color: 'text-brand-primary', bg: 'bg-brand-primary/5' },
-        ].map((stat) => (
-          <Box key={stat.label} p={{ initial: 4, lg: 5 }} className={sectionClass}>
-            <VStack gap={3}>
-              <Flex align="center" justify="center" className={`w-10 h-10 rounded-xl ${stat.bg} ${stat.color}`}>
-                <stat.icon size={22} weight="duotone" />
-              </Flex>
-              <VStack gap={1}>
-                <Text variant="xs" className="text-text-muted/60 font-bold uppercase tracking-wider">{stat.label}</Text>
-                <Heading size="4" className="font-black">{stat.value}</Heading>
-              </VStack>
+  const stats: StatItem[] = [
+    { icon: Prescription, label: 'Rx to fill', value: `${toFill.length}`, hint: `Avg fill time ${pharmacySnapshot.avgFillMins}m`, delta: pharmacySnapshot.rxToFillDelta, upIsGood: false },
+    { icon: Bag, label: 'Awaiting pickup', value: `${ready.filter((rx) => rx.fulfilment === 'Pickup').length}`, hint: 'Patients notified by SMS', delta: pharmacySnapshot.readyDelta },
+    { icon: Truck, label: 'Deliveries out', value: `${out.length}`, hint: `${deliveries.length} scheduled today`, delta: pharmacySnapshot.deliveriesDelta },
+    { icon: Warning, label: 'Low-stock items', value: `${lowStock.length}`, hint: 'At or below reorder level', delta: pharmacySnapshot.lowStockDelta, upIsGood: false },
+  ];
+
+  return (
+    <PortalPage>
+      <PageHeader
+        eyebrow={PHARMACY_FACILITY}
+        title="Pharmacy overview"
+        description="Prescriptions waiting on you, stock that needs attention and today's home deliveries."
+        actions={
+          <>
+            <ActionLink href="/portal/pharmacy/inventory" icon={Package}>
+              Inventory
+            </ActionLink>
+            <ActionLink href="/portal/pharmacy/queue" icon={ListChecks} variant="primary">
+              Open Rx queue
+            </ActionLink>
+          </>
+        }
+      />
+
+      <StatGrid items={stats} />
+
+      <Grid cols={{ initial: 1, xl: 12 }} gap={{ initial: 6, lg: 8 }}>
+        <SectionCard
+          flush
+          title="Rx queue"
+          description={`Top ${preview.length} of ${active.length} active prescriptions`}
+          className="min-w-0 xl:col-span-8"
+          action={<ActionLink href="/portal/pharmacy/queue" variant="ghost">View queue</ActionLink>}
+        >
+          <ListGroup>
+            {preview.map((rx) => (
+              <ListRow
+                key={rx.id}
+                leading={<Avatar name={rx.patient} />}
+                title={rx.patient}
+                subtitle={
+                  <VStack as="span" gap={1} className="min-w-0">
+                    <span className="truncate">
+                      {rx.id} · {rx.drug} · {rx.dose}
+                    </span>
+                    <InteractionWarning rx={rx} compact />
+                  </VStack>
+                }
+                trailing={
+                  <>
+                    {rx.priority !== 'Routine' && (
+                      <Box className="hidden sm:block">
+                        <StatusBadge tone={rxPriorityTone[rx.priority]}>{rx.priority}</StatusBadge>
+                      </Box>
+                    )}
+                    <StatusBadge tone={rxStatusTone[rx.status]}>{rx.status}</StatusBadge>
+                  </>
+                }
+              />
+            ))}
+          </ListGroup>
+        </SectionCard>
+
+        <SectionCard
+          title="Low-stock alerts"
+          description="Below reorder level"
+          className="min-w-0 xl:col-span-4"
+          action={<ActionLink href="/portal/pharmacy/inventory" variant="ghost">Reorder</ActionLink>}
+        >
+          {lowStock.length === 0 ? (
+            <EmptyHint>All items are above reorder level.</EmptyHint>
+          ) : (
+            <VStack gap={5}>
+              {lowStock.map((item) => (
+                <VStack key={item.id} gap={2}>
+                  <HStack justify="between" gap={3}>
+                    <VStack gap={0.5} className="min-w-0">
+                      <Text as="span" variant="sm" className="truncate font-medium text-foreground">
+                        {item.drug}
+                      </Text>
+                      <Text as="span" variant="xs" className="truncate text-text-muted">
+                        {item.form} · {item.supplier}
+                      </Text>
+                    </VStack>
+                    <VStack gap={0} align="end" className="shrink-0">
+                      <Text as="span" variant="sm" className="font-medium tabular-nums text-error">
+                        {item.stock}
+                      </Text>
+                      <Text as="span" variant="xs" className="tabular-nums text-text-muted">
+                        min {item.reorderLevel}
+                      </Text>
+                    </VStack>
+                  </HStack>
+                  <ProgressBar value={stockPercent(item)} tone={stockTone(item)} />
+                </VStack>
+              ))}
             </VStack>
-          </Box>
-        ))}
+          )}
+        </SectionCard>
       </Grid>
 
-      <Box p={{ initial: 4, lg: 6 }} className={sectionClass}>
-        <VStack gap={5}>
-          <HStack align="center" justify="between">
-            <VStack gap={1.5}>
-              <Text variant="label" className="leading-none">Recent Prescription Orders</Text>
-              <Text variant="caption" className="text-text-muted/60 leading-none">Incoming and processed orders</Text>
-            </VStack>
-            <Button variant="link" size="xs">View All Orders</Button>
-          </HStack>
-          <VStack gap={3}>
-            {recentOrders.map((order) => (
-              <HStack
-                key={order.id}
-                align="center"
-                justify="between"
-                p={4}
-                className="rounded-xl bg-surface border border-border/30 hover:border-brand-primary/20 transition-all cursor-pointer group"
-              >
-                <HStack align="center" gap={4}>
-                  <Text variant="xs" className="font-black text-brand-primary/60 tracking-wider">{order.id}</Text>
-                  <VStack gap={0}>
-                    <Text variant="sm" className="font-bold">{order.patient}</Text>
-                    <Text variant="xs" className="text-text-muted/50">{order.items} item{order.items > 1 ? 's' : ''}</Text>
-                  </VStack>
-                </HStack>
-                <HStack align="center" gap={4}>
-                  <Text variant="xs" className="text-text-muted/40">{order.time}</Text>
-                  <Box className={`px-2 py-0.5 rounded-full text-micro font-black uppercase tracking-wider ${
-                    order.status === 'Ready' ? 'bg-green-500/10 text-green-600' :
-                    order.status === 'Dispensed' ? 'bg-blue-500/10 text-blue-600' :
-                    order.status === 'Preparing' ? 'bg-amber-500/10 text-amber-600' :
-                    'bg-red-500/10 text-red-600'
-                  }`}>
-                    {order.status}
-                  </Box>
-                  <ArrowRight size={14} className="text-text-muted/20 group-hover:text-brand-primary transition-colors" />
-                </HStack>
-              </HStack>
+      <Grid cols={{ initial: 1, xl: 12 }} gap={{ initial: 6, lg: 8 }}>
+        <SectionCard
+          flush
+          title="Today's deliveries"
+          description="Riders across Lagos"
+          className="min-w-0 xl:col-span-7"
+          action={<StatusBadge tone="info">{out.length} on the road</StatusBadge>}
+        >
+          <ListGroup>
+            {deliveries.map((d) => (
+              <ListRow
+                key={d.id}
+                leading={<Avatar name={d.patient} />}
+                title={`${d.patient} · ${d.area}`}
+                subtitle={`${d.rxId} · ${d.window} · Rider: ${d.rider}`}
+                trailing={<StatusBadge tone={deliveryTone[d.status]}>{d.status}</StatusBadge>}
+              />
             ))}
-          </VStack>
-        </VStack>
-      </Box>
+          </ListGroup>
+        </SectionCard>
 
-      {/* TODO: Expand with inventory management, drug interaction checker, supplier integration */}
-    </VStack>
+        <SectionCard
+          flush
+          title="Interaction checks"
+          description="Flagged on active prescriptions"
+          className="min-w-0 xl:col-span-5"
+          action={<StatusBadge tone={flagged.length ? 'error' : 'success'}>{flagged.length} open</StatusBadge>}
+        >
+          {flagged.length === 0 ? (
+            <EmptyHint>No interaction warnings on the current queue.</EmptyHint>
+          ) : (
+            <ListGroup>
+              {flagged.map((rx) => (
+                <VStack key={rx.id} gap={1} px={{ initial: 5, lg: 6 }} py={4}>
+                  <HStack justify="between" gap={3}>
+                    <Text as="span" variant="sm" className="truncate font-medium text-foreground">
+                      {rx.drug}
+                    </Text>
+                    <StatusBadge tone={rx.interaction?.severity === 'Major' ? 'error' : 'warning'}>
+                      {rx.interaction?.severity}
+                    </StatusBadge>
+                  </HStack>
+                  <Text as="span" variant="xs" className="text-text-muted">
+                    {rx.patient} · {rx.id} · {rx.prescriber}
+                  </Text>
+                  <Text as="span" variant="xs" className="text-text-medium">
+                    {rx.interaction?.reason}
+                  </Text>
+                </VStack>
+              ))}
+            </ListGroup>
+          )}
+        </SectionCard>
+      </Grid>
+    </PortalPage>
   );
 }

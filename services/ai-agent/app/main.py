@@ -22,6 +22,7 @@ from app.integrations.livekit.transcript import (
     transcript_to_message,
     verify_livekit_service_auth,
 )
+from app.platform import gateway
 from app.platform.storage import JsonDataStore
 
 settings = get_settings()
@@ -42,6 +43,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def forward_gateway_session(request, call_next):
+    """Expose the portal's gateway session (if any) to the data layer for this request."""
+    token = request.headers.get(gateway.SESSION_HEADER)
+    reset = gateway.gateway_token.set(token if token and token.count(".") == 2 else None)
+    try:
+        return await call_next(request)
+    finally:
+        gateway.gateway_token.reset(reset)
 
 
 class LoginRequest(BaseModel):
@@ -96,8 +108,8 @@ def health() -> dict[str, Any]:
         "backend": "fastapi",
         "storage": "json-file",
         "llm": {
-            "provider": settings.llm_provider,
-            "model": settings.llm_model,
+            "provider": settings.effective_llm_provider(),
+            "model": settings.effective_llm_model(),
             "configured": settings.is_llm_configured(),
         },
         "livekit": {
@@ -115,8 +127,8 @@ def agent_capabilities() -> dict[str, Any]:
     return {
         "capabilities": agent.capabilities,
         "llm": {
-            "provider": settings.llm_provider,
-            "model": settings.llm_model,
+            "provider": settings.effective_llm_provider(),
+            "model": settings.effective_llm_model(),
             "configured": settings.is_llm_configured(),
         },
         "livekit": {
@@ -244,8 +256,8 @@ def agent_message_stream(
 
         diagnostics = {
             "mode": "llm" if streamed_llm else "local-agent",
-            "provider": settings.llm_provider if streamed_llm else "local",
-            "model": settings.llm_model if streamed_llm else "context-fallback",
+            "provider": settings.effective_llm_provider() if streamed_llm else "local",
+            "model": settings.effective_llm_model() if streamed_llm else "context-fallback",
             "tools": [tool["name"] for tool in prepared.tool_results],
             "llmConfigured": agent.llm.is_configured(),
             "streamed": True,

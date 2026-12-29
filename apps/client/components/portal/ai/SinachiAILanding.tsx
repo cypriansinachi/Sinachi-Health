@@ -1,482 +1,299 @@
 'use client';
 
 import * as React from 'react';
-import {
-  ChatTeardropText,
-  CircleNotch,
-  Microphone,
-  PaperPlaneRight,
-  Plus,
-  SidebarSimple,
-  Sparkle,
-  Trash,
-  VideoCamera,
-  X,
-} from '@phosphor-icons/react';
-import { Box, Heading, Text, cn } from '@sinachi/ui';
+import { Microphone, NotePencil, SidebarSimple, Trash, VideoCamera, X } from '@phosphor-icons/react';
+import { Box, Button, Flex, Grid, HStack, Heading, Text, VStack, cn } from '@sinachi/ui';
+import { usePathname } from '@/i18n/routing';
 import { useSinachiAI } from '@/components/ai/useSinachiAI';
-import { AiProductCards } from '@/components/ai/AiProductCards';
-import type { AiMessage } from '@/lib/ai/types';
+import {
+  Composer,
+  ConnectingState,
+  FollowUps,
+  MessageBubble,
+  OfflineNotice,
+  SuggestedPrompts,
+  formatChatDate,
+} from './AiChatParts';
+
+type AiController = ReturnType<typeof useSinachiAI>;
 
 export function SinachiAILanding() {
   const ai = useSinachiAI();
-  const [email, setEmail] = React.useState('ashley@sinachi.com');
-  const [password, setPassword] = React.useState('demo1234');
+  const pathname = usePathname();
+  const role = pathname.includes('/portal/doctor') ? 'doctor' : 'patient';
   const [draft, setDraft] = React.useState('');
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const messagesEndRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ block: 'end' });
-  }, [ai.messages, ai.isStreaming]);
+  }, [ai.messages, ai.suggestions, ai.isStreaming]);
 
   React.useEffect(() => {
     if (!sidebarOpen) return;
-    function handleResize() {
-      if (window.innerWidth >= 1024) setSidebarOpen(false);
-    }
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setSidebarOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [sidebarOpen]);
 
-  async function submitLogin(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    await ai.login(email, password).catch(() => undefined);
-  }
-
-  async function submitMessage(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const message = draft.trim();
-    if (!message) return;
+  async function send(message: string) {
+    const text = message.trim();
+    if (!text) return;
     setDraft('');
-    await ai.sendMessage(message);
+    await ai.sendMessage(text);
   }
 
   async function startLiveSession(mode: 'voice' | 'video') {
     const session = await ai.startLiveSession(mode);
-    if (session?.joinUrl && typeof window !== 'undefined') {
-      window.open(session.joinUrl, '_blank', 'noopener,noreferrer');
-    }
+    if (session?.joinUrl) window.open(session.joinUrl, '_blank', 'noopener,noreferrer');
   }
 
-  const liveKitAvailable = ai.capabilities?.livekit.available ?? false;
-  const renderSidebar = () => (
-    <AiSidebar
+  const offline = ai.serviceStatus === 'offline';
+  // The AI signs in with the portal session; until that finishes we are simply connecting.
+  const connecting = !offline && !ai.isAuthenticated;
+  const isEmptyChat = ai.messages.every((m) => m.id === 'welcome');
+  const firstName = ai.user?.name?.split(' ')[0];
+
+  const status = offline
+    ? { label: 'Unavailable', dot: 'bg-text-muted' }
+    : connecting
+      ? { label: 'Connecting…', dot: 'bg-warning' }
+      : { label: 'Connected to your care record', dot: 'bg-success' };
+
+  const sidebar = (
+    <ChatSidebar
       ai={ai}
-      liveKitAvailable={liveKitAvailable}
       onStartLiveSession={startLiveSession}
-      onCloseMobile={() => setSidebarOpen(false)}
+      onClose={() => setSidebarOpen(false)}
     />
   );
 
   return (
-    <div className="relative h-[calc(100dvh-7.5rem)] min-h-[560px] overflow-hidden rounded-2xl border border-border/60 bg-surface">
-      <div className="grid h-full min-h-0 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)]">
-        <aside className="hidden min-h-0 border-r border-border/60 bg-surface-muted/20 lg:block">
-          {renderSidebar()}
-        </aside>
+    <Box className="relative h-[calc(100dvh-6rem)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-surface">
+      <Grid className="h-full min-h-0 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <Box as="aside" aria-label="Conversations" className="hidden min-h-0 border-r border-border/70 lg:block">
+          {sidebar}
+        </Box>
 
-        <section className="flex min-h-0 min-w-0 flex-col bg-surface">
-          <header className="flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-border/60 px-4 py-3 sm:px-5">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(true)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-muted/70 transition-colors hover:border-brand-primary/50 hover:text-brand-primary lg:hidden"
-                title="Open Sinachi AI sidebar"
+        <VStack as="section" gap={0} className="min-h-0 min-w-0">
+          <HStack as="header" justify="between" gap={3} px={{ initial: 4, sm: 6 }} className="h-16 shrink-0 border-b border-border/70">
+            <HStack gap={3} className="min-w-0">
+              <Flex
+                asChild
+                align="center"
+                justify="center"
+                className="size-9 shrink-0 rounded-lg border border-border text-text-muted transition-colors hover:text-foreground lg:hidden"
               >
-                <SidebarSimple size={20} weight="bold" />
-              </button>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary">
-                <Sparkle size={22} weight="fill" />
-              </div>
-              <div className="min-w-0">
-                <Heading size="5" as="h1" className="truncate text-base font-black tracking-tight sm:text-lg">
+                <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Show conversations">
+                  <SidebarSimple size={18} />
+                </button>
+              </Flex>
+              <VStack gap={0} className="min-w-0">
+                <Heading as="h1" size="6" className="truncate font-semibold">
                   Sinachi AI
                 </Heading>
-                <Text variant="xs" className="truncate text-text-muted/60">
-                  {ai.isAuthenticated ? ai.user?.name : 'Connect your account'}
-                </Text>
-              </div>
-            </div>
-
+                <HStack gap={1.5}>
+                  <span className={cn('size-1.5 shrink-0 rounded-full', status.dot)} aria-hidden />
+                  <Text as="span" variant="caption" className="truncate font-normal text-text-muted">
+                    {status.label}
+                  </Text>
+                </HStack>
+              </VStack>
+            </HStack>
             {ai.isAuthenticated && (
-              <button
-                type="button"
-                onClick={ai.newChat}
-                disabled={ai.isLoading}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-muted/70 transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
-                title="New chat"
-              >
-                <Plus size={18} weight="bold" />
-              </button>
+              <Button variant="outline" size="sm" onClick={ai.newChat} disabled={ai.isLoading}>
+                <NotePencil size={16} aria-hidden /> New chat
+              </Button>
             )}
-          </header>
+          </HStack>
 
-          {ai.isAuthenticated ? (
+          {connecting ? (
+            <Box className="min-h-0 flex-1">
+              <ConnectingState />
+            </Box>
+          ) : offline ? (
             <>
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 custom-scrollbar sm:px-5 lg:px-8">
-                <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
-                  {ai.messages.map((message) => (
-                    <MessageRow
-                      key={message.id}
-                      message={message}
-                      customer={{ name: ai.user?.name, email: ai.user?.email }}
-                    />
-                  ))}
-                  {ai.isLoading && !ai.isStreaming && (
-                    <div className="flex items-center gap-3 rounded-xl border border-border/50 bg-surface-muted/30 px-4 py-3 text-text-muted/65">
-                      <CircleNotch className="animate-spin" size={18} weight="bold" />
-                      <Text variant="sm" weight="semibold">Reviewing your care record...</Text>
-                    </div>
-                  )}
-                  <div ref={messagesEndRef} />
-                </div>
-              </div>
-
-              <form onSubmit={submitMessage} className="shrink-0 border-t border-border/60 bg-surface px-4 py-3 sm:px-5 lg:px-8">
-                <div className="mx-auto w-full max-w-4xl">
-                  {ai.error && <Text variant="xs" className="mb-2 text-error">{ai.error}</Text>}
-                  <div className="flex min-h-14 items-center gap-2 rounded-2xl border border-border bg-surface-muted/20 px-3 py-2 shadow-sm transition-colors focus-within:border-brand-primary/60 focus-within:bg-surface">
-                    <input
-                      value={draft}
-                      onChange={(event) => setDraft(event.target.value)}
-                      disabled={ai.isLoading}
-                      placeholder={ai.isStreaming ? 'Sinachi AI is replying...' : 'Message Sinachi AI'}
-                      className="min-w-0 flex-1 bg-transparent px-1 text-sm font-semibold text-foreground outline-none placeholder:text-text-muted/40 disabled:opacity-60"
-                    />
-                    <button
-                      type="submit"
-                      disabled={ai.isLoading || !draft.trim()}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-primary text-white shadow-glow-primary transition-transform active:scale-95 disabled:opacity-50"
-                      title="Send message"
-                    >
-                      {ai.isStreaming ? (
-                        <CircleNotch className="animate-spin" size={20} weight="bold" />
-                      ) : (
-                        <PaperPlaneRight size={20} weight="fill" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </form>
+              <Box px={{ initial: 4, sm: 6 }} py={{ initial: 8, lg: 12 }} className="min-h-0 flex-1 overflow-y-auto">
+                <VStack gap={12} align="center" className="mx-auto w-full max-w-2xl">
+                  <OfflineNotice onRetry={ai.retryConnection} checking={false} appointmentsHref={`/portal/${role}/appointments`} />
+                  <SuggestedPrompts onPick={() => undefined} disabled hint="Available when Sinachi AI is back" />
+                </VStack>
+              </Box>
+              <Box px={{ initial: 4, sm: 6 }} py={4} className="shrink-0 border-t border-border/70">
+                <Box className="mx-auto w-full max-w-3xl">
+                  <Composer id="ai-page-composer" value="" onChange={() => undefined} onSubmit={() => undefined} disabled placeholder="Sinachi AI is unavailable right now" />
+                </Box>
+              </Box>
             </>
           ) : (
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-8">
-              <LoginPanel
-                email={email}
-                password={password}
-                error={ai.error}
-                isLoading={ai.isLoading}
-                onEmailChange={setEmail}
-                onPasswordChange={setPassword}
-                onSubmit={submitLogin}
-              />
-            </div>
+            <>
+              <Box px={{ initial: 4, sm: 6 }} py={8} className="min-h-0 flex-1 overflow-y-auto">
+                <VStack gap={6} className="mx-auto w-full max-w-3xl">
+                  {isEmptyChat ? (
+                    <VStack gap={8} pt={{ initial: 4, lg: 12 }}>
+                      <VStack gap={2}>
+                        <Heading as="h2" size="4" className="font-semibold">
+                          {firstName ? `How can I help, ${firstName}?` : 'How can I help today?'}
+                        </Heading>
+                        <Text variant="sm" className="text-text-muted">
+                          Ask about results, medicines, appointments or day-to-day health. Answers use your care record.
+                        </Text>
+                      </VStack>
+                      <SuggestedPrompts onPick={send} disabled={ai.isLoading} />
+                    </VStack>
+                  ) : (
+                    <>
+                      {ai.messages.map((message) => (
+                        <MessageBubble key={message.id} message={message} customer={{ name: ai.user?.name, email: ai.user?.email }} />
+                      ))}
+                      {!ai.isStreaming && <FollowUps items={ai.suggestions} onPick={send} disabled={ai.isLoading} />}
+                    </>
+                  )}
+                  <div ref={messagesEndRef} />
+                </VStack>
+              </Box>
+              <Box px={{ initial: 4, sm: 6 }} py={4} className="shrink-0 border-t border-border/70">
+                <Box className="mx-auto w-full max-w-3xl">
+                  <Composer
+                    id="ai-page-composer"
+                    value={draft}
+                    onChange={setDraft}
+                    onSubmit={() => void send(draft)}
+                    busy={ai.isStreaming}
+                    disabled={ai.isLoading && !ai.isStreaming}
+                    error={ai.error}
+                  />
+                </Box>
+              </Box>
+            </>
           )}
-        </section>
-      </div>
+        </VStack>
+      </Grid>
 
       {sidebarOpen && (
-        <div className="fixed inset-0 z-[120] lg:hidden">
+        <Box className="absolute inset-0 z-20 lg:hidden">
           <button
             type="button"
-            aria-label="Close Sinachi AI sidebar"
+            aria-label="Close conversations"
             onClick={() => setSidebarOpen(false)}
-            className="absolute inset-0 bg-background/45 backdrop-blur-sm"
+            className="absolute inset-0 bg-background/60 backdrop-blur-sm"
           />
-          <aside className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] min-w-0 flex-col border-r border-border/70 bg-surface shadow-premium">
-            {renderSidebar()}
-          </aside>
-        </div>
+          <Box as="aside" aria-label="Conversations" className="absolute inset-y-0 left-0 w-[min(20rem,85%)] border-r border-border bg-surface">
+            {sidebar}
+          </Box>
+        </Box>
       )}
-    </div>
-  );
-}
-
-type AiController = ReturnType<typeof useSinachiAI>;
-
-function AiSidebar({
-  ai,
-  liveKitAvailable,
-  onStartLiveSession,
-  onCloseMobile,
-}: {
-  ai: AiController;
-  liveKitAvailable: boolean;
-  onStartLiveSession: (mode: 'voice' | 'video') => void;
-  onCloseMobile: () => void;
-}) {
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 px-4 py-4">
-        <div className="min-w-0">
-          <Text variant="xs" weight="bold" className="uppercase tracking-widest text-text-muted/50">
-            Workspace
-          </Text>
-          <Heading size="6" className="mt-1 truncate font-black">
-            {ai.context?.patient.name || ai.user?.name || 'Sinachi AI'}
-          </Heading>
-        </div>
-        <button
-          type="button"
-          onClick={onCloseMobile}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border text-text-muted/70 lg:hidden"
-          title="Close sidebar"
-        >
-          <X size={18} weight="bold" />
-        </button>
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 custom-scrollbar">
-        {ai.isAuthenticated ? (
-          <div className="space-y-5">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => onStartLiveSession('voice')}
-                disabled={ai.isLoading || !liveKitAvailable}
-                title={liveKitAvailable ? 'Start voice session' : 'Voice service is not connected yet'}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-xs font-black transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
-              >
-                <Microphone size={16} weight="bold" />
-                Voice
-              </button>
-              <button
-                type="button"
-                onClick={() => onStartLiveSession('video')}
-                disabled={ai.isLoading || !liveKitAvailable}
-                title={liveKitAvailable ? 'Start video session' : 'Video service is not connected yet'}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-xs font-black transition-colors hover:border-brand-primary/50 hover:text-brand-primary disabled:opacity-50"
-              >
-                <VideoCamera size={16} weight="bold" />
-                Video
-              </button>
-            </div>
-
-            {ai.liveKitSession && (
-              <div className="rounded-xl border border-brand-primary/20 bg-brand-primary/5 px-3 py-2">
-                <Text variant="xs" weight="bold" className="truncate text-brand-primary">
-                  {ai.liveKitSession.roomName}
-                </Text>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                ai.newChat();
-                onCloseMobile();
-              }}
-              disabled={ai.isLoading}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 text-sm font-black text-white shadow-glow-primary disabled:opacity-50"
-            >
-              <Plus size={17} weight="bold" />
-              New chat
-            </button>
-
-            <section>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <Text variant="xs" weight="bold" className="uppercase tracking-widest text-text-muted/50">
-                  Chats
-                </Text>
-                <Text variant="micro" className="text-text-muted/45">
-                  {ai.conversations.length}
-                </Text>
-              </div>
-              <div className="space-y-2">
-                {ai.conversations.length ? (
-                  ai.conversations.map((conversation) => (
-                    <div
-                      key={conversation.id}
-                      className={cn(
-                        'group flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors',
-                        ai.activeConversationId === conversation.id
-                          ? 'border-brand-primary/30 bg-brand-primary/5'
-                          : 'border-transparent bg-surface/70 hover:border-border hover:bg-surface',
-                      )}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          ai.selectConversation(conversation.id);
-                          onCloseMobile();
-                        }}
-                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                      >
-                        <ChatTeardropText size={16} weight="bold" className="shrink-0 text-text-muted/45" />
-                        <span className="min-w-0">
-                          <span className="block truncate text-xs font-black text-foreground/80">
-                            {conversation.title || 'Untitled chat'}
-                          </span>
-                          <span className="block truncate text-[11px] font-bold text-text-muted/45">
-                            {formatChatDate(conversation.updatedAt)}
-                          </span>
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => ai.deleteConversation(conversation.id)}
-                        disabled={ai.isLoading}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-muted/35 opacity-100 transition-all hover:bg-error/10 hover:text-error disabled:opacity-30 lg:opacity-0 lg:group-hover:opacity-100"
-                        title="Delete chat"
-                      >
-                        <Trash size={15} weight="bold" />
-                      </button>
-                    </div>
-                  ))
-                ) : (
-                  <Text variant="xs" className="rounded-xl border border-dashed border-border/70 px-3 py-4 text-center text-text-muted/50">
-                    No saved chats yet.
-                  </Text>
-                )}
-              </div>
-            </section>
-
-            {ai.context?.insights?.length ? (
-              <section>
-                <Text variant="xs" weight="bold" className="mb-2 uppercase tracking-widest text-text-muted/50">
-                  Signals
-                </Text>
-                <div className="space-y-2">
-                  {ai.context.insights.slice(0, 4).map((insight) => (
-                    <div key={insight.id} className="flex items-center justify-between gap-3 rounded-xl bg-surface-muted/30 px-3 py-2">
-                      <Text variant="xs" weight="bold" className="min-w-0 truncate">
-                        {insight.label}
-                      </Text>
-                      <Text variant="xs" className="shrink-0 text-brand-primary" weight="black">
-                        {insight.value}
-                      </Text>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-border/70 px-4 py-5">
-            <Text variant="sm" weight="bold">Account not connected</Text>
-            <Text variant="xs" className="mt-1 text-text-muted/60">
-              Sign in from the chat pane.
-            </Text>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function MessageRow({
-  message,
-  customer,
-}: {
-  message: AiMessage;
-  customer?: { name?: string; email?: string };
-}) {
-  const isUser = message.role === 'user';
-  const isPending = message.metadata?.mode === 'streaming' && !message.content;
-
-  return (
-    <div className={cn('flex w-full', isUser ? 'justify-end' : 'justify-start')}>
-      <div className={cn('max-w-[88%] sm:max-w-[78%]', isUser ? 'text-right' : 'text-left')}>
-        <div
-          className={cn(
-            'rounded-2xl px-4 py-3 text-sm font-semibold leading-relaxed',
-            isUser
-              ? 'rounded-br-md bg-brand-primary text-white'
-              : 'rounded-bl-md border border-border/60 bg-surface-muted/35 text-foreground',
-          )}
-        >
-          {isPending ? <TypingDots /> : message.content}
-        </div>
-        {!isUser && (
-          <AiProductCards
-            products={message.metadata?.productSuggestions}
-            compact
-            customer={customer}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function LoginPanel({
-  email,
-  password,
-  error,
-  isLoading,
-  onEmailChange,
-  onPasswordChange,
-  onSubmit,
-}: {
-  email: string;
-  password: string;
-  error: string | null;
-  isLoading: boolean;
-  onEmailChange: (value: string) => void;
-  onPasswordChange: (value: string) => void;
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
-}) {
-  return (
-    <Box className="w-full max-w-md rounded-2xl border border-border/60 bg-surface p-5 shadow-sm">
-      <div className="mb-5 flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary">
-          <Sparkle size={23} weight="fill" />
-        </div>
-        <div>
-          <Heading size="5" className="font-black tracking-tight">Sinachi AI</Heading>
-          <Text variant="sm" className="text-text-muted/65">Sign in</Text>
-        </div>
-      </div>
-      <form onSubmit={onSubmit} className="space-y-4">
-        <label className="block">
-          <Text variant="xs" weight="bold" className="mb-2 uppercase tracking-widest text-text-muted/50">Email</Text>
-          <input
-            value={email}
-            onChange={(event) => onEmailChange(event.target.value)}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold outline-none focus:border-brand-primary/60"
-          />
-        </label>
-        <label className="block">
-          <Text variant="xs" weight="bold" className="mb-2 uppercase tracking-widest text-text-muted/50">Password</Text>
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => onPasswordChange(event.target.value)}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold outline-none focus:border-brand-primary/60"
-          />
-        </label>
-        {error && <Text variant="xs" className="text-error">{error}</Text>}
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="flex h-11 w-full items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-black text-white shadow-glow-primary disabled:opacity-50"
-        >
-          {isLoading ? 'Connecting...' : 'Continue'}
-        </button>
-      </form>
     </Box>
   );
 }
 
-function TypingDots() {
+function ChatSidebar({
+  ai,
+  onStartLiveSession,
+  onClose,
+}: {
+  ai: AiController;
+  onStartLiveSession: (mode: 'voice' | 'video') => void;
+  onClose: () => void;
+}) {
+  const liveKitAvailable = ai.capabilities?.livekit.available ?? false;
   return (
-    <span className="inline-flex items-center gap-1 py-1">
-      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-primary/60 [animation-delay:-0.2s]" />
-      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-primary/60 [animation-delay:-0.1s]" />
-      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-primary/60" />
-    </span>
-  );
-}
+    <VStack gap={0} className="h-full min-h-0">
+      <HStack justify="between" gap={3} px={4} className="h-16 shrink-0 border-b border-border/70">
+        <Text as="span" variant="sm" className="font-semibold text-foreground">
+          Conversations
+        </Text>
+        <Flex
+          asChild
+          align="center"
+          justify="center"
+          className="size-8 rounded-lg text-text-muted transition-colors hover:bg-surface-muted hover:text-foreground lg:hidden"
+        >
+          <button type="button" onClick={onClose} aria-label="Close conversations">
+            <X size={16} />
+          </button>
+        </Flex>
+      </HStack>
 
-function formatChatDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Recently updated';
-  return new Intl.DateTimeFormat(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date);
+      <Box p={2} className="min-h-0 flex-1 overflow-y-auto">
+        {ai.isAuthenticated ? (
+          ai.conversations.length ? (
+            <VStack as="ul" gap={0.5}>
+              {ai.conversations.map((conversation) => {
+                const active = ai.activeConversationId === conversation.id;
+                return (
+                  <HStack
+                    as="li"
+                    key={conversation.id}
+                    gap={1}
+                    className={cn('group rounded-lg transition-colors', active ? 'bg-surface-muted' : 'hover:bg-surface-muted/60')}
+                  >
+                    <VStack
+                      asChild
+                      gap={0}
+                      px={3}
+                      py={2}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <button
+                        type="button"
+                        aria-current={active ? 'true' : undefined}
+                        onClick={() => {
+                          ai.selectConversation(conversation.id);
+                          onClose();
+                        }}
+                      >
+                        <Text as="span" variant="sm" className={cn('truncate', active ? 'font-medium text-foreground' : 'text-text-medium')}>
+                          {conversation.title || 'Untitled chat'}
+                        </Text>
+                        <Text as="span" variant="caption" className="font-normal text-text-muted">
+                          {formatChatDate(conversation.updatedAt)}
+                        </Text>
+                      </button>
+                    </VStack>
+                    <Flex
+                      asChild
+                      align="center"
+                      justify="center"
+                      className="mr-1 size-8 shrink-0 rounded-md text-text-muted transition-colors hover:bg-error/10 hover:text-error focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => ai.deleteConversation(conversation.id)}
+                        disabled={ai.isLoading}
+                        aria-label={`Delete “${conversation.title || 'Untitled chat'}”`}
+                      >
+                        <Trash size={14} />
+                      </button>
+                    </Flex>
+                  </HStack>
+                );
+              })}
+            </VStack>
+          ) : (
+            <Text variant="sm" className="px-3 py-4 text-text-muted">
+              No saved chats yet. Your conversations will appear here.
+            </Text>
+          )
+        ) : (
+          <Text variant="sm" className="px-3 py-4 text-text-muted">
+            {ai.serviceStatus === 'offline'
+              ? 'Past conversations will be back when Sinachi AI reconnects.'
+              : 'Loading your conversations…'}
+          </Text>
+        )}
+      </Box>
+
+      {liveKitAvailable && (
+        <Grid cols={2} gap={2} p={3} className="shrink-0 border-t border-border/70">
+          <Button variant="outline" size="sm" onClick={() => onStartLiveSession('voice')} disabled={ai.isLoading}>
+            <Microphone size={16} aria-hidden /> Voice
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => onStartLiveSession('video')} disabled={ai.isLoading}>
+            <VideoCamera size={16} aria-hidden /> Video
+          </Button>
+        </Grid>
+      )}
+    </VStack>
+  );
 }

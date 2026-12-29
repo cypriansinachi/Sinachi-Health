@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useParams } from 'next/navigation';
+import { usePathname, useParams, useSearchParams } from 'next/navigation';
 import {
   SidebarSimple,
   CaretDown,
@@ -13,11 +13,11 @@ import type { IconProps } from '@phosphor-icons/react';
 import {
   Button,
   Logo,
-  Heading,
   Text,
   VStack,
   HStack,
   Box,
+  Flex,
   Show,
   Hide,
   cn
@@ -25,6 +25,7 @@ import {
 import { useSidebarStore } from '../../store/sidebarStore';
 import { ProfileSwitcher, ProfileAvatar } from './WorkspaceSwitcher';
 import type { Profile } from '@/types/portal';
+import { clearAiToken } from '@/lib/ai/client';
 
 interface SidebarProps {
   children: React.ReactNode;
@@ -44,7 +45,7 @@ export function Sidebar({ children, forcedMobile = false }: SidebarProps) {
         className={cn(
           "h-screen border-r border-border bg-background flex flex-col sticky top-0 z-95 pb-2 transition-all duration-300 ease-in-out",
           forcedMobile ? "flex lg:hidden w-full" : "hidden lg:flex",
-          activeCollapsed ? 'w-[68px]' : 'w-[208px]'
+          activeCollapsed ? 'w-[72px]' : 'w-[240px]'
         )}
       >
         {children}
@@ -57,32 +58,33 @@ Sidebar.Header = function SidebarHeader({ showToggle = true }: { showToggle?: bo
   const { isCollapsed, toggle } = useSidebarStore();
   const { forcedMobile } = React.useContext(SidebarContext);
   const activeCollapsed = isCollapsed && !forcedMobile;
+  const { locale } = useParams();
+  const localeValue = Array.isArray(locale) ? locale[0] : locale;
 
   return (
     <HStack
-      align="center"
       justify="between"
       px={activeCollapsed ? 3 : 4}
       className="h-[56px] min-h-[56px] border-b border-border transition-all duration-300"
     >
-      <HStack gap={3}>
-        <Logo size={activeCollapsed ? 20 : 24} variant="icon" className="shrink-0 text-brand-primary" />
-        <Hide when={activeCollapsed}>
-          <Heading size="6" as="h4" className="text-sm font-black text-foreground tracking-tight leading-none uppercase">
-            Portal
-          </Heading>
-        </Hide>
-      </HStack>
+      <Link href={`/${localeValue}`} aria-label="Sinachi Health home" className="shrink-0">
+        {activeCollapsed ? (
+          <Logo size={24} variant="icon" className="text-brand-primary" />
+        ) : (
+          <Logo size={26} variant="full" />
+        )}
+      </Link>
 
       <Show when={showToggle && !forcedMobile}>
         <Button
           variant="ghost"
           size="none"
           onClick={toggle}
-          className="text-text-muted/40 hover:text-brand-primary transition-all p-1.5 rounded-lg hover:bg-brand-primary/5"
-          title={activeCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          className="inline-flex size-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+          aria-label={activeCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={activeCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          <SidebarSimple size={18} weight="bold" className={cn("transition-transform duration-300", activeCollapsed && "rotate-180")} />
+          <SidebarSimple size={18} className={cn("transition-transform duration-200", activeCollapsed && "rotate-180")} />
         </Button>
       </Show>
     </HStack>
@@ -99,7 +101,7 @@ Sidebar.Nav = function SidebarNav({ children }: { children: React.ReactNode }) {
       "p-2 flex-1 custom-scrollbar scrollbar-hide",
       activeCollapsed ? "overflow-visible" : "overflow-y-auto"
     )}>
-      <VStack gap={6} className="pt-6 animate-in slide-in-from-left-4 duration-500">
+      <VStack gap={5} className="pt-4">
         {children}
       </VStack>
     </Box>
@@ -112,9 +114,9 @@ Sidebar.Group = function SidebarGroup({ title, children }: { title: string; chil
   const activeCollapsed = isCollapsed && !forcedMobile;
 
   return (
-    <VStack gap={1.5} as="li" className="list-none">
+    <VStack gap={1} as="li" className="list-none">
       <Hide when={activeCollapsed}>
-        <Text variant="xs" className="font-black uppercase text-text-muted/30 tracking-[0.2em] px-3 mb-2">
+        <Text variant="xs" className="px-3 pb-1 font-medium text-text-muted/80">
           {title}
         </Text>
       </Hide>
@@ -141,11 +143,19 @@ function navMatches(
   itemHref: string,
   match?: 'exact' | 'prefix',
   currentHash = '',
+  currentSearch: URLSearchParams | null = null,
 ) {
-  const [clean, hash] = itemHref.split('#');
+  const [withoutHash, hash] = itemHref.split('#');
+  const [clean, query] = withoutHash.split('?');
   const base = `/${locale}${clean}`;
   const expectedHash = hash ? `#${hash}` : '';
   if (expectedHash) return pathname === base && currentHash === expectedHash;
+  if (query) {
+    // Query-scoped links (e.g. `?type=Doctor`) match only when every expected param is present.
+    const expected = new URLSearchParams(query);
+    if (pathname !== base) return false;
+    return [...expected.entries()].every(([key, value]) => currentSearch?.get(key) === value);
+  }
 
   const mode = match ?? 'prefix';
   if (mode === 'exact') return pathname === base && !currentHash;
@@ -186,6 +196,7 @@ Sidebar.Item = function SidebarItem({
   const { locale } = useParams();
   const localeValue = Array.isArray(locale) ? locale[0] : locale;
   const currentHash = useCurrentHash();
+  const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = React.useState(false);
 
   const hasSub = subItems && subItems.length > 0;
@@ -193,19 +204,23 @@ Sidebar.Item = function SidebarItem({
   const childActive =
     !!hasSub &&
     subItems.some((si) => {
-      return navMatches(pathname, localeValue as string, si.href, 'exact', currentHash);
+      return navMatches(pathname, localeValue as string, si.href, 'exact', currentHash, searchParams);
     });
+  // Keep a submenu expanded while the user is anywhere inside its section.
+  const sectionActive = !!hasSub && navMatches(pathname, localeValue as string, href, 'prefix');
 
   const isActive = hasSub
     ? childActive
     : navMatches(pathname, localeValue as string, href, match, currentHash);
 
-  React.useEffect(() => {
-    if (childActive && hasSub) setIsOpen(true);
-  }, [childActive, hasSub]);
+  const [prevSectionActive, setPrevSectionActive] = React.useState(false);
+  if ((childActive || sectionActive) !== prevSectionActive) {
+    setPrevSectionActive(childActive || sectionActive);
+    if (childActive || sectionActive) setIsOpen(true);
+  }
 
   return (
-    <Box as="li" className="list-none flex flex-col gap-1">
+    <VStack as="li" gap={1} className="list-none">
       <Link
         href={hasSub ? '#' : `/${localeValue}${href}`}
         onClick={(e) => {
@@ -219,38 +234,27 @@ Sidebar.Item = function SidebarItem({
           }
         }}
         className={cn(
-          "relative flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all duration-300 text-sm font-bold tracking-tight group border",
+          "relative flex h-9 items-center gap-3 px-3 rounded-lg transition-colors text-sm group",
           isActive && !hasSub
-            ? 'bg-brand-primary text-white border-brand-primary/20 shadow-premium'
-            : 'text-text-muted/80 hover:bg-brand-primary/5 hover:text-brand-primary border-transparent hover:border-border',
-          activeCollapsed ? 'justify-center p-2.5' : '',
-          hasSub && isOpen && !activeCollapsed ? 'bg-surface/50 border-border/10' : ''
+            ? 'bg-surface-muted text-foreground font-medium'
+            : 'text-text-medium hover:bg-surface-muted/70 hover:text-foreground',
+          activeCollapsed ? 'justify-center px-0' : ''
         )}
       >
         <Icon size={18} className={cn(
           "transition-colors",
-          isActive && !hasSub ? 'text-white' : 'text-text-muted/40 group-hover:text-brand-primary',
-          hasSub && isOpen && !activeCollapsed ? 'text-brand-primary' : ''
+          isActive && !hasSub ? 'text-brand-primary' : 'text-text-muted group-hover:text-text-medium',
         )} />
 
         <Hide when={activeCollapsed}>
-          <HStack gap={1.5} align="center" className="min-w-0 flex-1">
-            <Text as="span" variant="sm" className="line-clamp-1 font-bold tracking-tight text-inherit">
+          <HStack gap={1.5} className="min-w-0 flex-1">
+            <Text as="span" variant="sm" className="line-clamp-1 text-inherit">
               {label}
             </Text>
             {badge ? (
-              <Box
-                as="span"
-                className="shrink-0 rounded-full bg-brand-accent/12 px-1.5 py-0.5 border border-brand-accent/25"
-              >
-                <Text
-                  as="span"
-                  variant="micro"
-                  className="font-black uppercase tracking-wide text-brand-accent leading-none"
-                >
-                  {badge}
-                </Text>
-              </Box>
+              <Text as="span" variant="micro" className="shrink-0 rounded px-1.5 py-0.5 font-medium leading-none text-text-muted ring-1 ring-border">
+                {badge}
+              </Text>
             ) : null}
           </HStack>
         </Hide>
@@ -266,9 +270,8 @@ Sidebar.Item = function SidebarItem({
         </Show>
 
         <Show when={activeCollapsed}>
-          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white text-micro font-bold rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 whitespace-nowrap z-110 shadow-xl border border-white/5">
-            <Text as="span" variant="xs" className="text-white font-bold">{label}</Text>
-            <Box className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2 h-2 bg-zinc-900 border-l border-b border-white/5 rotate-45" />
+          <Box px={2} py={1} role="tooltip" className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-110 -translate-y-1/2 whitespace-nowrap rounded-md bg-foreground opacity-0 shadow-premium transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Text as="span" variant="xs" className="font-medium text-background">{label}</Text>
           </Box>
         </Show>
       </Link>
@@ -282,10 +285,11 @@ Sidebar.Item = function SidebarItem({
               sub.href,
               'exact',
               currentHash,
+              searchParams,
             );
             const isLast = idx === (subItems?.length ?? 0) - 1;
             return (
-              <Box key={sub.label} className="relative flex">
+              <Flex key={sub.label} className="relative">
                 {/* Vertical rail — extends full height except on last item where it stops at the branch center */}
                 <Box className={cn(
                   "absolute left-0 w-px bg-text-muted/20",
@@ -299,20 +303,20 @@ Sidebar.Item = function SidebarItem({
                     if (forcedMobile) setMobileOpen(false);
                   }}
                   className={cn(
-                    "ml-6 py-2 transition-colors duration-200 text-sm",
+                    "ml-6 py-1.5 transition-colors duration-200 text-sm",
                     isSubActive
-                      ? "text-foreground font-semibold"
-                      : "text-text-muted/60 hover:text-foreground font-normal"
+                      ? "text-foreground font-medium"
+                      : "text-text-muted hover:text-foreground"
                   )}
                 >
                   {sub.label}
                 </Link>
-              </Box>
+              </Flex>
             );
           })}
         </Box>
       </Show>
-    </Box>
+    </VStack>
   );
 };
 
@@ -349,7 +353,7 @@ Sidebar.Footer = function SidebarFooter({
   return (
     <VStack
       px={activeCollapsed ? 0 : 2}
-      pt={2}
+      py={2}
       gap={2}
       className={cn("border-t border-border relative", activeCollapsed ? 'items-center' : '')}
       ref={menuRef}
@@ -358,22 +362,22 @@ Sidebar.Footer = function SidebarFooter({
       {menuOpen && (
         <Box
           className={cn(
-            "absolute bottom-full mb-2 bg-background border border-border rounded-2xl shadow-premium z-120 animate-in fade-in zoom-in-95 slide-in-from-bottom-4 duration-200 overflow-hidden",
+            "absolute bottom-full mb-2 overflow-hidden rounded-xl border border-border bg-surface shadow-premium z-120 animate-in fade-in duration-150",
             activeCollapsed ? 'left-[calc(100%+8px)] bottom-0 mb-0 w-[240px]' : 'left-2 right-2'
           )}
         >
           <VStack gap={0}>
             <ProfileSwitcher onSelect={() => setMenuOpen(false)} />
 
-            <VStack gap={0} px={2} py={1.5} className="border-t border-border/20">
+            <VStack gap={0} p={1.5} className="border-t border-border/70">
               <Button
                 variant="ghost"
                 size="none"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-error/70 hover:bg-error/5 hover:text-error transition-all w-full justify-start"
-                onClick={() => setMenuOpen(false)}
+                className="flex h-9 w-full items-center justify-start gap-2.5 rounded-lg px-3 text-sm text-text-medium transition-colors hover:bg-surface-muted hover:text-foreground"
+                onClick={() => void signOut()}
               >
-                <SignOut size={14} weight="bold" />
-                <Text as="span" variant="xs" className="font-bold text-inherit">Sign out</Text>
+                <SignOut size={16} />
+                <Text as="span" variant="sm" className="text-inherit">Sign out</Text>
               </Button>
             </VStack>
           </VStack>
@@ -385,18 +389,18 @@ Sidebar.Footer = function SidebarFooter({
         as="button"
         onClick={() => setMenuOpen(!menuOpen)}
         className={cn(
-          "flex items-center gap-3 p-2 py-3 rounded-2xl bg-surface/40 hover:bg-surface transition-all cursor-pointer group border border-border hover:border-brand-primary/20 w-full",
-          activeCollapsed ? 'justify-center px-0 relative' : '',
-          menuOpen && 'bg-surface border-brand-primary/20'
+          "group flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-muted",
+          activeCollapsed ? 'relative justify-center px-0' : '',
+          menuOpen && 'bg-surface-muted'
         )}
       >
         <ProfileAvatar profile={displayProfile} size="sm" />
         <Hide when={activeCollapsed}>
           <VStack gap={0} className="flex-1 overflow-hidden text-left">
-            <Text variant="sm" className="font-bold text-foreground tracking-tight line-clamp-1">
+            <Text variant="sm" className="line-clamp-1 font-medium text-foreground">
               {displayProfile.displayName}
             </Text>
-            <Text variant="xs" className="text-text-muted/40 truncate leading-tight">
+            <Text variant="xs" className="truncate text-text-muted">
               {displayProfile.typeLabel}
             </Text>
           </VStack>
@@ -410,9 +414,8 @@ Sidebar.Footer = function SidebarFooter({
         </Hide>
 
         <Show when={activeCollapsed}>
-          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white text-micro font-bold rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 whitespace-nowrap z-110 shadow-xl border border-white/5">
-            <Text as="span" variant="xs" className="text-white font-bold">{displayProfile.displayName}</Text>
-            <Box className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2 h-2 bg-zinc-900 border-l border-b border-white/5 rotate-45" />
+          <Box px={2} py={1} role="tooltip" className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-110 -translate-y-1/2 whitespace-nowrap rounded-md bg-foreground opacity-0 shadow-premium transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Text as="span" variant="xs" className="font-medium text-background">{displayProfile.displayName}</Text>
           </Box>
         </Show>
       </Box>
@@ -420,34 +423,10 @@ Sidebar.Footer = function SidebarFooter({
   );
 };
 
-Sidebar.ContextTag = function SidebarContextTag({ label }: { label: string }) {
-  const { isCollapsed } = useSidebarStore();
-  const { forcedMobile } = React.useContext(SidebarContext);
-  const activeCollapsed = isCollapsed && !forcedMobile;
-
-  return (
-    <Box px={activeCollapsed ? 0 : 4} mb={3} className="mt-auto flex" style={{ justifyContent: activeCollapsed ? 'center' : undefined }}>
-      <HStack
-        align="center"
-        gap={2.5}
-        className={cn(
-          "group cursor-default transition-all relative",
-          activeCollapsed ? 'w-8 h-8 justify-center rounded-lg bg-surface/40 border border-border/40' : 'bg-surface/50 border border-border/30 rounded-full px-3 py-1.5'
-        )}
-      >
-        <Box className="w-1.5 h-1.5 rounded-full bg-brand-primary/60 shrink-0" />
-        <Hide when={activeCollapsed}>
-          <Text as="span" variant="micro" className="text-9xs leading-none font-bold uppercase tracking-[0.18em] text-text-muted/60 whitespace-nowrap">
-            {label}
-          </Text>
-        </Hide>
-        <Show when={activeCollapsed}>
-          <Box px={3} py={1.5} className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 bg-zinc-900 text-white rounded-md opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 whitespace-nowrap z-110 shadow-2xl border border-white/5">
-            <Text as="span" variant="micro" className="text-9xs leading-none text-white font-bold uppercase tracking-[0.16em]">{label}</Text>
-            <Box className="absolute left-[-4px] top-1/2 -translate-y-1/2 w-2 h-2 bg-zinc-900 border-l border-b border-white/5 rotate-45" />
-          </Box>
-        </Show>
-      </HStack>
-    </Box>
-  );
-};
+/** One session for the whole portal: ending it also signs Sinachi AI out. */
+async function signOut() {
+  clearAiToken();
+  await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+  const locale = window.location.pathname.split('/').filter(Boolean)[0] ?? 'en';
+  window.location.assign(`/${locale}/login`);
+}

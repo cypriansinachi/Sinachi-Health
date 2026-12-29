@@ -1,6 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isGatewayToken, SESSION_COOKIE } from '@/lib/gateway/server';
 
 const DEFAULT_AI_AGENT_URL = 'http://localhost:8010/api';
+
+/** Lets the AI service read and book appointments as the signed-in portal user. */
+function forwardSession(request: NextRequest, headers: Headers) {
+  const session = request.cookies.get(SESSION_COOKIE)?.value;
+  if (isGatewayToken(session)) headers.set('x-sinachi-session', session);
+}
 
 export function getAiAgentBaseUrl() {
   return (
@@ -21,6 +28,7 @@ export async function proxyAiRequest(
 
   const authorization = request.headers.get('authorization');
   if (authorization) headers.set('authorization', authorization);
+  forwardSession(request, headers);
 
   try {
     const response = await fetch(`${baseUrl}${path}`, {
@@ -56,6 +64,7 @@ export async function proxyAiStream(
 
   const authorization = request.headers.get('authorization');
   if (authorization) headers.set('authorization', authorization);
+  forwardSession(request, headers);
 
   try {
     const response = await fetch(`${baseUrl}${path}`, {

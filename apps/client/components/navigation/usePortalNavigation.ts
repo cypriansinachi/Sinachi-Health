@@ -9,7 +9,7 @@ import {
   isUnknownPortalPersonaPathname,
   type Persona,
 } from '@/types/portal';
-import { getAllowedPersonas } from '@/lib/allowed-personas';
+import { useAllowedPersonas } from '@/lib/allowed-personas';
 import { NAV_BY_PERSONA, commonPortalGroups, type SidebarGroupConfig } from './sidebar-config';
 
 export interface PortalNavigationResult {
@@ -23,7 +23,7 @@ export function usePortalNavigation(): PortalNavigationResult {
   const pathname = usePathname();
   const persona = getPersonaFromPathname(pathname);
   const contextLabel = getPortalContextLabel(pathname);
-  const allowed = getAllowedPersonas();
+  const allowed = useAllowedPersonas();
 
   if (persona && allowed.includes(persona)) {
     return {

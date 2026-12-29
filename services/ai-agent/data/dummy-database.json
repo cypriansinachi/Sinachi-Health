@@ -24,8 +24,9 @@
       "sex": "Female",
       "bloodType": "O+",
       "careTeam": [
-        "Dr. Maya Okafor",
-        "Sinachi Diagnostics",
+        "Dr. Damian Lewis",
+        "Dr. Michael Chen",
+        "Kemi Adeyemi",
         "Sinachi Pharmacy"
       ]
     }
@@ -34,79 +35,208 @@
     {
       "id": "appt-1001",
       "patientId": "patient-001",
-      "specialist": "Dr. Maya Okafor",
-      "department": "Neurology",
-      "date": "2026-06-18T10:30:00.000Z",
+      "title": "Blood pressure review",
+      "specialist": "Dr. Damian Lewis",
+      "department": "Cardiology",
+      "dayOffset": 0,
+      "time": "16:30",
+      "durationMins": 30,
+      "mode": "in-person",
+      "location": "Lagoon Specialist Hospital, 12 Broad Street, Lagos Island",
       "status": "Confirmed",
-      "summary": "Review MRI trend, fatigue symptoms, and cognitive training plan."
+      "summary": "Review home blood pressure log and how amlodipine is working.",
+      "prep": "Bring your home blood pressure log and current medicines. Avoid caffeine for 30 minutes before the visit."
     },
     {
       "id": "appt-1002",
       "patientId": "patient-001",
+      "title": "Nutrition check-in",
+      "specialist": "Kemi Adeyemi",
+      "department": "Nutrition",
+      "dayOffset": 2,
+      "time": "10:00",
+      "durationMins": 20,
+      "mode": "video",
+      "location": "Video call",
+      "status": "Confirmed",
+      "summary": "Check progress on low-salt, high-fibre meal plan.",
+      "prep": "Have your food diary for the past week ready."
+    },
+    {
+      "id": "appt-1003",
+      "patientId": "patient-001",
+      "title": "Knee physiotherapy",
       "specialist": "Dr. Tunde Bello",
       "department": "Physiotherapy",
-      "date": "2026-06-25T14:00:00.000Z",
-      "status": "Awaiting check-in",
-      "summary": "Light knee mobility follow-up and home exercise calibration."
+      "dayOffset": 6,
+      "time": "14:00",
+      "durationMins": 45,
+      "mode": "in-person",
+      "location": "Lekki Phase 1 Clinic, Admiralty Way",
+      "status": "Scheduled",
+      "summary": "Strengthening programme for left knee.",
+      "prep": "Wear loose clothing you can exercise in."
+    },
+    {
+      "id": "appt-1004",
+      "patientId": "patient-001",
+      "title": "Fasting lipid panel",
+      "specialist": "Sinachi Diagnostics",
+      "department": "Laboratory",
+      "dayOffset": 13,
+      "time": "08:00",
+      "durationMins": 15,
+      "mode": "in-person",
+      "location": "Sinachi Diagnostics, Awolowo Road, Ikoyi",
+      "status": "Scheduled",
+      "summary": "Repeat cholesterol check after three months on atorvastatin.",
+      "prep": "Fast for 10–12 hours beforehand. Water is fine."
+    },
+    {
+      "id": "appt-0990",
+      "patientId": "patient-001",
+      "title": "Metabolic follow-up",
+      "specialist": "Dr. Michael Chen",
+      "department": "Internal Medicine",
+      "dayOffset": -15,
+      "time": "11:00",
+      "durationMins": 30,
+      "mode": "in-person",
+      "location": "Lagoon Specialist Hospital",
+      "status": "Completed",
+      "summary": "HbA1c improved to 5.7%. Continue diet changes; recheck in 3 months."
     }
   ],
   "diagnoses": [
     {
       "id": "diag-2001",
       "patientId": "patient-001",
-      "title": "Brain Optimization",
-      "status": "Good",
-      "confidence": 94,
-      "summary": "Secondary analysis confirms stable cortical density and no urgent abnormal signal in the latest MRI note.",
-      "recommendation": "Continue sleep tracking, hydration, and the 8-week cognitive training plan."
+      "title": "Stage 1 hypertension",
+      "status": "Active",
+      "confidence": 92,
+      "summary": "Home readings average about 130/84 mmHg. On amlodipine 5 mg since March 2026.",
+      "recommendation": "Keep logging morning readings, limit salt to under 5 g a day, and review with Dr. Lewis."
     },
     {
       "id": "diag-2002",
       "patientId": "patient-001",
-      "title": "Knee Mobility",
-      "status": "Watch",
+      "title": "Prediabetes",
+      "status": "Monitoring",
       "confidence": 88,
-      "summary": "Minor calcification was noted near the left patellar region with preserved symmetry.",
-      "recommendation": "Keep physiotherapy light until the next specialist review."
+      "summary": "HbA1c fell from 6.0% in September to 5.7% after diet changes.",
+      "recommendation": "Continue the high-fibre breakfast plan and recheck HbA1c in 3 months."
+    },
+    {
+      "id": "diag-2003",
+      "patientId": "patient-001",
+      "title": "Left knee patellar calcification",
+      "status": "Monitoring",
+      "confidence": 81,
+      "summary": "Mild changes, managed with home physiotherapy.",
+      "recommendation": "Keep up the strengthening exercises between physio sessions."
     }
   ],
   "insights": [
     {
       "id": "insight-3001",
       "patientId": "patient-001",
-      "label": "Risk assessment",
-      "value": "Minimal",
-      "tone": "success"
+      "label": "Blood pressure",
+      "value": "Slightly above target",
+      "tone": "warning"
     },
     {
       "id": "insight-3002",
       "patientId": "patient-001",
-      "label": "Organ efficiency",
-      "value": "98%",
-      "tone": "info"
+      "label": "HbA1c trend",
+      "value": "Improving",
+      "tone": "success"
     },
     {
       "id": "insight-3003",
       "patientId": "patient-001",
-      "label": "Metabolic peak",
-      "value": "High",
-      "tone": "warning"
+      "label": "Medication adherence",
+      "value": "94% this month",
+      "tone": "success"
+    }
+  ],
+  "vitals": [
+    {
+      "id": "vital-bp",
+      "patientId": "patient-001",
+      "label": "Blood pressure",
+      "value": "128/82",
+      "unit": "mmHg",
+      "status": "Slightly high",
+      "trend": "Down from 136/88 a month ago",
+      "target": "Below 130/80"
+    },
+    {
+      "id": "vital-hr",
+      "patientId": "patient-001",
+      "label": "Resting heart rate",
+      "value": "72",
+      "unit": "bpm",
+      "status": "Normal",
+      "trend": "Steady"
+    },
+    {
+      "id": "vital-glucose",
+      "patientId": "patient-001",
+      "label": "Fasting glucose",
+      "value": "5.4",
+      "unit": "mmol/L",
+      "status": "Normal",
+      "trend": "Steady"
+    },
+    {
+      "id": "vital-spo2",
+      "patientId": "patient-001",
+      "label": "Oxygen saturation",
+      "value": "98",
+      "unit": "%",
+      "status": "Normal",
+      "trend": "Steady"
+    },
+    {
+      "id": "vital-weight",
+      "patientId": "patient-001",
+      "label": "Weight",
+      "value": "74.2",
+      "unit": "kg",
+      "status": "Above range",
+      "trend": "Down 3.9 kg over 90 days"
     }
   ],
   "medications": [
     {
       "id": "med-4001",
       "patientId": "patient-001",
-      "name": "Vitamin D3",
+      "name": "Amlodipine 5 mg",
       "status": "Active",
-      "notes": "Maintenance supplement recorded by care team."
+      "purpose": "Blood pressure",
+      "schedule": "1 tablet every morning with breakfast",
+      "supplyDays": 21,
+      "notes": "Prescribed by Dr. Damian Lewis."
     },
     {
       "id": "med-4002",
       "patientId": "patient-001",
-      "name": "Ibuprofen",
-      "status": "As needed",
-      "notes": "Use only as directed by clinician for knee discomfort."
+      "name": "Vitamin D3 1,000 IU",
+      "status": "Active",
+      "purpose": "Vitamin D maintenance",
+      "schedule": "1 capsule daily with lunch",
+      "supplyDays": 40,
+      "notes": "Maintenance dose after deficiency was corrected."
+    },
+    {
+      "id": "med-4003",
+      "patientId": "patient-001",
+      "name": "Atorvastatin 10 mg",
+      "status": "Active",
+      "purpose": "Cholesterol",
+      "schedule": "1 tablet at bedtime",
+      "supplyDays": 4,
+      "notes": "Runs out in 4 days. Refill needed."
     }
   ],
   "nutritionProfiles": [
@@ -114,35 +244,58 @@
       "id": "nutrition-5001",
       "patientId": "patient-001",
       "goals": [
-        "steady energy",
-        "hydration",
-        "metabolic balance"
+        "lower salt intake",
+        "steady blood sugar",
+        "gradual weight loss"
       ],
       "preferences": [
-        "West African meals",
-        "high-fiber breakfasts",
+        "Nigerian meals",
+        "high-fibre breakfasts",
         "low added sugar"
       ],
       "avoid": [
-        "skipping breakfast before physiotherapy",
-        "late high-caffeine drinks"
+        "stock cubes and added salt",
+        "sugary drinks",
+        "late heavy meals"
+      ],
+      "mealIdeas": [
+        "Moi moi with steamed vegetables",
+        "Unripe plantain porridge with ugu",
+        "Grilled fish with brown rice and garden egg sauce",
+        "Oats with groundnuts and banana",
+        "Bean and vegetable soup with a small portion of swallow"
       ]
     }
   ],
   "providers": [
     {
-      "id": "provider-maya-okafor",
-      "name": "Dr. Maya Okafor",
+      "id": "provider-damian-lewis",
+      "name": "Dr. Damian Lewis",
       "type": "Doctor",
-      "specialty": "Neurology",
+      "specialty": "Cardiology",
+      "city": "Lagos Island",
+      "distanceKm": 7.8,
+      "rating": 4.9,
+      "availability": "Today, 4:30 PM",
+      "tags": [
+        "blood pressure",
+        "heart",
+        "hypertension"
+      ]
+    },
+    {
+      "id": "provider-michael-chen",
+      "name": "Dr. Michael Chen",
+      "type": "Doctor",
+      "specialty": "Internal Medicine",
       "city": "Victoria Island",
       "distanceKm": 3.2,
-      "rating": 4.9,
-      "availability": "Thu, 10:30 AM",
+      "rating": 4.8,
+      "availability": "Fri, 11:00 AM",
       "tags": [
-        "MRI review",
-        "fatigue",
-        "cognitive care"
+        "diabetes",
+        "metabolic",
+        "general"
       ]
     },
     {
@@ -155,97 +308,98 @@
       "rating": 4.8,
       "availability": "Tue, 2:00 PM",
       "tags": [
-        "knee mobility",
-        "sports recovery",
-        "home exercise"
+        "knee",
+        "physio",
+        "mobility"
       ]
     },
     {
       "id": "provider-sinachi-diagnostics",
       "name": "Sinachi Diagnostics",
       "type": "Diagnostic Center",
-      "specialty": "MRI, blood work, cardiac markers",
+      "specialty": "Blood work, ECG, imaging",
       "city": "Ikoyi",
       "distanceKm": 4.4,
       "rating": 4.7,
-      "availability": "Open today",
+      "availability": "Daily from 7:00 AM",
       "tags": [
-        "imaging",
-        "lab results",
-        "same-day blood work"
+        "lab",
+        "blood test",
+        "ecg",
+        "lipid"
       ]
     },
     {
       "id": "provider-sinachi-pharmacy",
       "name": "Sinachi Pharmacy",
       "type": "Pharmacy",
-      "specialty": "Medication counseling and refills",
+      "specialty": "Refills and medication counselling",
       "city": "Oniru",
       "distanceKm": 2.9,
       "rating": 4.6,
-      "availability": "Open until 9 PM",
+      "availability": "Open until 9:00 PM",
       "tags": [
-        "refills",
-        "pharmacist review",
-        "delivery"
+        "refill",
+        "pharmacy",
+        "medication"
       ]
     },
     {
       "id": "provider-lagoon-specialist",
       "name": "Lagoon Specialist Hospital",
       "type": "Hospital",
-      "specialty": "Cardiology, neurology, emergency care",
+      "specialty": "Cardiology, internal medicine, emergency care",
       "city": "Lagos Island",
       "distanceKm": 7.8,
-      "rating": 4.5,
-      "availability": "24/7 emergency",
+      "rating": 4.7,
+      "availability": "24 hours",
       "tags": [
         "hospital",
-        "specialists",
-        "emergency"
+        "emergency",
+        "cardiology"
       ]
     }
   ],
   "medicalRecords": [
     {
-      "id": "record-mri-2026",
+      "id": "record-lipid",
       "patientId": "patient-001",
-      "title": "Brain MRI Trend Review",
-      "category": "Imaging",
-      "date": "2026-06-10",
-      "status": "Reviewed",
-      "summary": "Stable cortical density with no urgent abnormal signal in the latest note.",
-      "owner": "Dr. Maya Okafor"
+      "title": "Lipid panel",
+      "category": "Lab",
+      "dayOffset": -15,
+      "status": "Borderline",
+      "summary": "LDL 3.1 mmol/L, HDL 1.4 mmol/L, triglycerides 1.6 mmol/L. LDL is a little above target.",
+      "owner": "Dr. Damian Lewis"
     },
     {
-      "id": "record-blood-2026",
+      "id": "record-hba1c",
       "patientId": "patient-001",
-      "title": "Metabolic Blood Panel",
-      "category": "Laboratory",
-      "date": "2026-06-08",
-      "status": "Action recommended",
-      "summary": "Glucose trend needs diet review; hydration and breakfast consistency were flagged.",
-      "owner": "Sinachi Diagnostics"
+      "title": "HbA1c",
+      "category": "Lab",
+      "dayOffset": -15,
+      "status": "Improving",
+      "summary": "5.7%, down from 6.0% in September.",
+      "owner": "Dr. Michael Chen"
     },
     {
-      "id": "record-knee-2026",
+      "id": "record-kidney",
       "patientId": "patient-001",
-      "title": "Left Knee Mobility Scan",
-      "category": "Imaging",
-      "date": "2026-05-29",
-      "status": "Watch",
-      "summary": "Minor patellar calcification with preserved symmetry and light physiotherapy plan.",
-      "owner": "Dr. Tunde Bello"
+      "title": "Kidney function",
+      "category": "Lab",
+      "dayOffset": -15,
+      "status": "Normal",
+      "summary": "eGFR 94, creatinine 68 µmol/L.",
+      "owner": "Dr. Michael Chen"
     },
     {
-      "id": "record-pharmacy-2026",
+      "id": "record-ecg",
       "patientId": "patient-001",
-      "title": "Medication Safety Note",
-      "category": "Pharmacy",
-      "date": "2026-06-12",
-      "status": "Active",
-      "summary": "Vitamin D3 maintenance recorded; ibuprofen remains as-needed under clinician direction.",
-      "owner": "Sinachi Pharmacy"
+      "title": "12-lead ECG",
+      "category": "Cardiac",
+      "dayOffset": -27,
+      "status": "Normal",
+      "summary": "Sinus rhythm at 72 bpm, no ischaemic changes.",
+      "owner": "Dr. Damian Lewis"
     }
   ],
   "ncdPrograms": [
@@ -253,7 +407,7 @@
       "id": "ncd-hypertension-watch",
       "name": "Blood Pressure Watch",
       "condition": "Hypertension prevention",
-      "status": "Recommended",
+      "status": "Active",
       "coach": "Nurse Amara Yusuf",
       "focus": [
         "home blood pressure logs",
@@ -337,17 +491,16 @@
   "marketplaceProducts": [
     {
       "id": "prod-bp-monitor-omron-lite",
-      "name": "Omron Lite Blood Pressure Monitor",
+      "name": "Upper-arm blood pressure monitor",
       "category": "Devices",
       "price": 68500,
       "currency": "NGN",
-      "image": "https://images.unsplash.com/photo-1583912267550-1f5f0f4747f9?auto=format&fit=crop&w=900&q=80",
-      "description": "Upper-arm digital monitor with memory, large display, and travel pouch.",
+      "pack": "1 monitor · M–L cuff",
+      "description": "Clinically validated digital monitor with 60-reading memory, irregular heartbeat alert and travel pouch.",
       "seller": "Sinachi Pharmacy",
       "tags": [
         "blood pressure",
-        "home vitals",
-        "hypertension"
+        "home vitals"
       ],
       "careGoals": [
         "hypertension tracking",
@@ -357,95 +510,69 @@
     },
     {
       "id": "prod-glucose-kit-accucheck",
-      "name": "AccuCheck Glucose Starter Kit",
+      "name": "Glucose meter starter kit",
       "category": "Devices",
       "price": 42200,
       "currency": "NGN",
-      "image": "https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=900&q=80",
-      "description": "Meter, strips, lancets, and logbook for guided glucose checks.",
+      "pack": "Meter, 50 strips, 50 lancets",
+      "description": "Everything you need for guided finger-prick checks, with a logbook that syncs to your metabolic programme.",
       "seller": "MedSupply Direct",
       "tags": [
         "glucose",
-        "diabetes",
-        "monitoring"
+        "diabetes"
       ],
       "careGoals": [
         "metabolic balance",
-        "diabetes prevention"
+        "diabetes monitoring"
       ],
       "requiresPrescription": false
     },
     {
-      "id": "prod-vitamin-d3",
-      "name": "Vitamin D3 1000 IU Softgels",
-      "category": "Wellness",
-      "price": 12800,
+      "id": "prod-pulse-oximeter",
+      "name": "Fingertip pulse oximeter",
+      "category": "Devices",
+      "price": 14900,
       "currency": "NGN",
-      "image": "https://images.unsplash.com/photo-1550572017-edd951b55104?auto=format&fit=crop&w=900&q=80",
-      "description": "Thirty-day supplement pack for clinician-approved maintenance routines.",
+      "pack": "1 device · 2 AAA batteries",
+      "description": "Reads oxygen saturation and pulse in seconds. Bright OLED display with low-battery indicator.",
+      "seller": "MedSupply Direct",
+      "tags": [
+        "oxygen",
+        "home vitals"
+      ],
+      "careGoals": [
+        "respiratory monitoring"
+      ],
+      "requiresPrescription": false
+    },
+    {
+      "id": "prod-digital-thermometer",
+      "name": "Digital thermometer",
+      "category": "Devices",
+      "price": 9500,
+      "currency": "NGN",
+      "pack": "1 thermometer · flexible tip",
+      "description": "Water-resistant, 10-second reading with fever alert. A family medicine-cabinet essential.",
       "seller": "Sinachi Pharmacy",
       "tags": [
-        "vitamin",
-        "supplement",
-        "bone health"
+        "fever",
+        "home care"
       ],
       "careGoals": [
-        "maintenance supplement",
-        "wellness"
-      ],
-      "requiresPrescription": false
-    },
-    {
-      "id": "prod-electrolyte-sachets",
-      "name": "HydraBalance Electrolyte Sachets",
-      "category": "Recovery",
-      "price": 7600,
-      "currency": "NGN",
-      "image": "https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=80",
-      "description": "Low-sugar oral hydration sachets for heat, exercise, and recovery days.",
-      "seller": "Wellness Depot",
-      "tags": [
-        "hydration",
-        "electrolyte",
-        "recovery"
-      ],
-      "careGoals": [
-        "hydration",
-        "steady energy"
-      ],
-      "requiresPrescription": false
-    },
-    {
-      "id": "prod-knee-compression-sleeve",
-      "name": "FlexCare Knee Compression Sleeve",
-      "category": "Recovery",
-      "price": 18400,
-      "currency": "NGN",
-      "image": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80",
-      "description": "Breathable support sleeve for light physiotherapy and daily knee stability.",
-      "seller": "PhysioPro Nigeria",
-      "tags": [
-        "knee",
-        "physiotherapy",
-        "mobility"
-      ],
-      "careGoals": [
-        "knee mobility",
-        "light recovery"
+        "symptom tracking"
       ],
       "requiresPrescription": false
     },
     {
       "id": "prod-paracetamol-500",
-      "name": "Paracetamol 500mg Tablets",
+      "name": "Paracetamol 500 mg tablets",
       "category": "Medicine",
       "price": 1800,
       "currency": "NGN",
-      "image": "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=900&q=80",
-      "description": "Pain and fever relief pack. Use only as directed by a clinician or pharmacist.",
+      "pack": "2 × 12 tablets",
+      "description": "Relief for pain and fever. Gentle on the stomach when taken as directed.",
       "seller": "Sinachi Pharmacy",
       "tags": [
-        "medicine",
         "pain",
         "fever"
       ],
@@ -455,41 +582,149 @@
       "requiresPrescription": false
     },
     {
+      "id": "prod-ors-sachets",
+      "name": "Oral rehydration salts",
+      "category": "Medicine",
+      "price": 2400,
+      "currency": "NGN",
+      "pack": "10 sachets · orange",
+      "description": "WHO low-osmolarity formula for diarrhoea, vomiting and heat exhaustion.",
+      "seller": "Sinachi Pharmacy",
+      "tags": [
+        "hydration",
+        "diarrhoea"
+      ],
+      "careGoals": [
+        "hydration",
+        "recovery"
+      ],
+      "requiresPrescription": false
+    },
+    {
+      "id": "prod-vitamin-d3",
+      "name": "Vitamin D3 1000 IU",
+      "category": "Wellness",
+      "price": 12800,
+      "currency": "NGN",
+      "pack": "30 softgels",
+      "description": "One-a-day maintenance supplement for bone and immune health. Clinician-approved dose.",
+      "seller": "Sinachi Pharmacy",
+      "tags": [
+        "vitamin",
+        "bone health"
+      ],
+      "careGoals": [
+        "maintenance supplement"
+      ],
+      "requiresPrescription": false
+    },
+    {
+      "id": "prod-sleep-kit",
+      "name": "Sleep reset kit",
+      "category": "Wellness",
+      "price": 15600,
+      "currency": "NGN",
+      "pack": "Eye mask, ear plugs, chamomile tea",
+      "description": "A wind-down bundle recommended for migraine and shift-work sleep routines.",
+      "seller": "Wellness Depot",
+      "tags": [
+        "sleep",
+        "migraine"
+      ],
+      "careGoals": [
+        "sleep consistency"
+      ],
+      "requiresPrescription": false
+    },
+    {
+      "id": "prod-electrolyte-sachets",
+      "name": "Low-sugar electrolyte sachets",
+      "category": "Recovery",
+      "price": 7600,
+      "currency": "NGN",
+      "pack": "14 sachets · lemon",
+      "description": "Electrolytes for hot days, exercise and recovery, with 80% less sugar than sports drinks.",
+      "seller": "Wellness Depot",
+      "tags": [
+        "hydration",
+        "exercise"
+      ],
+      "careGoals": [
+        "hydration",
+        "steady energy"
+      ],
+      "requiresPrescription": false
+    },
+    {
+      "id": "prod-knee-compression-sleeve",
+      "name": "Knee compression sleeve",
+      "category": "Recovery",
+      "price": 18400,
+      "currency": "NGN",
+      "pack": "1 sleeve · sizes S–XL",
+      "description": "Breathable knitted support for light physiotherapy, long walks and daily knee stability.",
+      "seller": "PhysioPro Nigeria",
+      "tags": [
+        "knee",
+        "physiotherapy"
+      ],
+      "careGoals": [
+        "knee mobility"
+      ],
+      "requiresPrescription": false
+    },
+    {
+      "id": "prod-first-aid-kit",
+      "name": "Home first-aid kit",
+      "category": "Recovery",
+      "price": 23500,
+      "currency": "NGN",
+      "pack": "86 pieces · wall-mountable",
+      "description": "Plasters, gauze, crepe bandages, antiseptic wipes, gloves and a first-aid guide.",
+      "seller": "Sinachi Pharmacy",
+      "tags": [
+        "first aid",
+        "family"
+      ],
+      "careGoals": [
+        "home safety"
+      ],
+      "requiresPrescription": false
+    },
+    {
       "id": "prod-heart-smart-fruit-box",
-      "name": "Heart Smart Fruit Box",
+      "name": "Heart-smart fruit box",
       "category": "Groceries",
       "price": 16500,
       "currency": "NGN",
-      "image": "https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=900&q=80",
-      "description": "Curated apples, citrus, berries, and avocado for fiber-rich snacks.",
+      "pack": "About 4 kg · weekly",
+      "description": "Seasonal oranges, pawpaw, garden eggs, avocado and watermelon for fibre-rich snacks.",
       "seller": "Farmacy Fresh",
       "tags": [
         "fruit",
-        "fiber",
-        "heart"
+        "fibre"
       ],
       "careGoals": [
-        "steady energy",
+        "heart health",
         "metabolic balance"
       ],
       "requiresPrescription": false
     },
     {
       "id": "prod-high-fiber-breakfast-pack",
-      "name": "High-Fiber Breakfast Pack",
+      "name": "High-fibre breakfast pack",
       "category": "Nutrition",
       "price": 21400,
       "currency": "NGN",
-      "image": "https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=900&q=80",
-      "description": "Oats, chia, nuts, and unsweetened yoghurt vouchers for breakfast routines.",
+      "pack": "Oats, chia, tiger nuts, unsweetened yoghurt",
+      "description": "Two weeks of low added-sugar breakfasts designed with the Metabolic Kitchen dietitians.",
       "seller": "Farmacy Fresh",
       "tags": [
         "breakfast",
-        "fiber",
         "low sugar"
       ],
       "careGoals": [
-        "high-fiber breakfasts",
+        "high-fibre breakfasts",
         "low added sugar"
       ],
       "requiresPrescription": false
@@ -500,1268 +735,40 @@
     {
       "id": "notif-appointment-reminder",
       "userId": "dev-user-001",
-      "title": "Appointment reminder",
-      "body": "Your cardiology follow-up with Dr. Damian Lewis starts today at 6:00 PM.",
-      "createdAt": "2026-06-17T08:15:00+01:00",
+      "title": "Appointment today",
+      "body": "Blood pressure review with Dr. Damian Lewis at 4:30 PM.",
+      "minutesAgo": 180,
       "tone": "appointment",
+      "read": false
+    },
+    {
+      "id": "notif-refill",
+      "userId": "dev-user-001",
+      "title": "Refill due soon",
+      "body": "Atorvastatin 10 mg runs out in 4 days.",
+      "minutesAgo": 300,
+      "tone": "medication",
       "read": false
     },
     {
       "id": "notif-lab-reviewed",
       "userId": "dev-user-001",
-      "title": "Lab result reviewed",
-      "body": "Sinachi AI found a new care insight from your latest glucose trend.",
-      "createdAt": "2026-06-17T06:40:00+01:00",
-      "tone": "care",
-      "read": false
-    },
-    {
-      "id": "notif-care-market",
-      "userId": "dev-user-001",
-      "title": "Care Market update",
-      "body": "Your pharmacist has confirmed availability for the recommended wellness bundle.",
-      "createdAt": "2026-06-16T17:20:00+01:00",
-      "tone": "marketplace",
-      "read": false
+      "title": "Results reviewed",
+      "body": "Dr. Chen reviewed your HbA1c. It's improving.",
+      "minutesAgo": 2880,
+      "tone": "result",
+      "read": true
     },
     {
       "id": "notif-provider-message",
       "userId": "dev-user-001",
-      "title": "Provider message",
-      "body": "Dr. Michael Chen added preparation notes for your metabolic follow-up.",
-      "createdAt": "2026-06-16T14:05:00+01:00",
+      "title": "Message from Kemi Adeyemi",
+      "body": "Please bring your food diary to Thursday's check-in.",
+      "minutesAgo": 4320,
       "tone": "message",
       "read": true
-    },
-    {
-      "id": "notif-security",
-      "userId": "dev-user-001",
-      "title": "Account sign-in",
-      "body": "A new session was started from your patient portal workspace.",
-      "createdAt": "2026-06-15T19:30:00+01:00",
-      "tone": "system",
-      "read": true
     }
   ],
-  "livekitSessions": [
-    {
-      "roomName": "sinachi-voice-dev-user-001-f6ec63b9b1",
-      "sessionId": "lk_293158f87b04",
-      "conversationId": "conv_13d0ea394b",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T16:50:02.789981+00:00",
-      "updatedAt": "2026-06-16T16:50:02.789981+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-03eeab8250",
-      "sessionId": "lk_1398d51c9f0a",
-      "conversationId": "conv_13d0ea394b",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T16:52:58.724278+00:00",
-      "updatedAt": "2026-06-16T16:52:58.724278+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-37873e6c5f",
-      "sessionId": "lk_14c7d7d5780b",
-      "conversationId": "conv_13d0ea394b",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T16:54:22.717053+00:00",
-      "updatedAt": "2026-06-16T16:54:22.717053+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-5485e1174a",
-      "sessionId": "lk_822a068d7298",
-      "conversationId": "conv_13d0ea394b",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T16:55:45.773896+00:00",
-      "updatedAt": "2026-06-16T16:55:45.773896+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-cae3348a78",
-      "sessionId": "lk_1d02a8100361",
-      "conversationId": "conv_13d0ea394b",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T16:58:01.693033+00:00",
-      "updatedAt": "2026-06-16T16:58:01.693033+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-1e2f8c5f05",
-      "sessionId": "lk_601336de0d1f",
-      "conversationId": "conv_13d0ea394b",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T17:01:31.785114+00:00",
-      "updatedAt": "2026-06-16T17:01:31.785114+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-a90d9f7e15",
-      "sessionId": "lk_c3451f21a931",
-      "conversationId": "conv_13d0ea394b",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T17:05:25.236127+00:00",
-      "updatedAt": "2026-06-16T17:05:25.236127+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-938cf3e746",
-      "sessionId": "lk_8613941d0259",
-      "conversationId": "conv_0dd688ae64",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T17:07:09.819811+00:00",
-      "updatedAt": "2026-06-16T17:07:09.819811+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-9a81d2a78c",
-      "sessionId": "lk_932e4fd43dad",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:08:16.694224+00:00",
-      "updatedAt": "2026-06-16T21:08:16.694224+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-510c61935d",
-      "sessionId": "lk_b1fb6368839c",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:14:02.871216+00:00",
-      "updatedAt": "2026-06-16T21:14:02.871216+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-6d89868c96",
-      "sessionId": "lk_f47b67aa982e",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:15:14.143273+00:00",
-      "updatedAt": "2026-06-16T21:15:14.143273+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-f84089e309",
-      "sessionId": "lk_1c8a61716d66",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:17:43.455703+00:00",
-      "updatedAt": "2026-06-16T21:17:43.455703+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-b3d649f3a7",
-      "sessionId": "lk_2e1b2d43213a",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:18:08.248494+00:00",
-      "updatedAt": "2026-06-16T21:18:08.248494+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-16dca17f5b",
-      "sessionId": "lk_30aa45fcf846",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:19:29.798900+00:00",
-      "updatedAt": "2026-06-16T21:19:29.798900+00:00"
-    },
-    {
-      "roomName": "sinachi-video-dev-user-001-cc8cbcdbb1",
-      "sessionId": "lk_a79a4c6dfc06",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "video",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:19:45.238543+00:00",
-      "updatedAt": "2026-06-16T21:19:45.238543+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-8492cc29f9",
-      "sessionId": "lk_a1d56da5b323",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:19:53.529462+00:00",
-      "updatedAt": "2026-06-16T21:19:53.529462+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-974e747c84",
-      "sessionId": "lk_b3fc5e30fa8a",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:20:21.102985+00:00",
-      "updatedAt": "2026-06-16T21:20:21.102985+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-5b6a1bb81a",
-      "sessionId": "lk_c06ebce22566",
-      "conversationId": "conv_8143099733",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:22:35.476202+00:00",
-      "updatedAt": "2026-06-16T21:22:35.476202+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-5cfb565c27",
-      "sessionId": "lk_e5d725fde681",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:25:27.375290+00:00",
-      "updatedAt": "2026-06-16T21:25:27.375290+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-7ba975f529",
-      "sessionId": "lk_a919a5767b12",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:27:36.994609+00:00",
-      "updatedAt": "2026-06-16T21:27:36.994609+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-d205ee7d5d",
-      "sessionId": "lk_ff6a00edd06d",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:31:46.255579+00:00",
-      "updatedAt": "2026-06-16T21:31:46.255579+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-d4f046913b",
-      "sessionId": "lk_eeac21527ac6",
-      "conversationId": "conv_d837dfeb41",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:41:07.000064+00:00",
-      "updatedAt": "2026-06-16T21:41:07.000064+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-72dc782714",
-      "sessionId": "lk_80cfe0174284",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:44:08.208092+00:00",
-      "updatedAt": "2026-06-16T21:44:08.208092+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-363aed0bfd",
-      "sessionId": "lk_3a28f62c6803",
-      "conversationId": "conv_b8e1c778de",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:44:47.495078+00:00",
-      "updatedAt": "2026-06-16T21:44:47.495078+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-a88f78ece2",
-      "sessionId": "lk_2ff3329a4f2b",
-      "conversationId": "conv_44d7158639",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:49:04.680836+00:00",
-      "updatedAt": "2026-06-16T21:49:04.680836+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-55159ad72b",
-      "sessionId": "lk_400a443ab2fc",
-      "conversationId": "conv_6c3d05aa48",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:52:42.015688+00:00",
-      "updatedAt": "2026-06-16T21:52:42.015688+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-decf106528",
-      "sessionId": "lk_935493db06f1",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:56:04.946304+00:00",
-      "updatedAt": "2026-06-16T21:56:04.946304+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-1c17d95fb3",
-      "sessionId": "lk_e7870ef9b4f3",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T21:57:07.826269+00:00",
-      "updatedAt": "2026-06-16T21:57:07.826269+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-5cdee8cb7f",
-      "sessionId": "lk_d3f13c029575",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T22:34:45.136658+00:00",
-      "updatedAt": "2026-06-16T22:34:45.136658+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-234b441281",
-      "sessionId": "lk_3f3ae70d63c1",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T22:35:44.394928+00:00",
-      "updatedAt": "2026-06-16T22:35:44.394928+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-5e86036d9f",
-      "sessionId": "lk_7394f58ef53b",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T23:15:05.761681+00:00",
-      "updatedAt": "2026-06-16T23:15:05.761681+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-7e18e81cd9",
-      "sessionId": "lk_bfa2439f6240",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T23:16:24.316687+00:00",
-      "updatedAt": "2026-06-16T23:16:24.316687+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-6610cc82b8",
-      "sessionId": "lk_3d46f00a4516",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T23:16:58.417533+00:00",
-      "updatedAt": "2026-06-16T23:16:58.417533+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-f8bb6aa8f2",
-      "sessionId": "lk_e87a36518941",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T23:20:54.573535+00:00",
-      "updatedAt": "2026-06-16T23:20:54.573535+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-37a24d66c7",
-      "sessionId": "lk_e1b73755c166",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T23:24:54.289968+00:00",
-      "updatedAt": "2026-06-16T23:24:54.289968+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-2bbe5a2966",
-      "sessionId": "lk_3f9e3d20b227",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T23:29:54.628463+00:00",
-      "updatedAt": "2026-06-16T23:29:54.628463+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-8a703e3e01",
-      "sessionId": "lk_a53c824ab307",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-16T23:31:48.293731+00:00",
-      "updatedAt": "2026-06-16T23:31:48.293731+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-ce9c066e81",
-      "sessionId": "lk_f20c5954aecc",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-17T05:58:51.818117+00:00",
-      "updatedAt": "2026-06-17T05:58:51.818117+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-a471a07d1d",
-      "sessionId": "lk_d929958ba2d9",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-17T06:06:37.088953+00:00",
-      "updatedAt": "2026-06-17T06:06:37.088953+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-0eb3cde030",
-      "sessionId": "lk_16490330e111",
-      "conversationId": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-17T06:30:07.466160+00:00",
-      "updatedAt": "2026-06-17T06:30:07.466160+00:00"
-    },
-    {
-      "roomName": "sinachi-voice-dev-user-001-fdb61e035d",
-      "sessionId": "lk_25bf38b70ccb",
-      "conversationId": "conv_913e771e86",
-      "userId": "dev-user-001",
-      "mode": "voice",
-      "agentName": "sinachi-medical-agent",
-      "createdAt": "2026-06-17T06:40:07.381485+00:00",
-      "updatedAt": "2026-06-17T06:40:07.381485+00:00"
-    }
-  ],
-  "conversations": [
-    {
-      "id": "conv_0dd688ae64",
-      "userId": "dev-user-001",
-      "title": "hi",
-      "createdAt": "2026-06-16T17:05:08.049354+00:00",
-      "updatedAt": "2026-06-16T17:08:11.662420+00:00",
-      "messages": [
-        {
-          "id": "msg_c8bd17bfd2",
-          "role": "user",
-          "content": "hi",
-          "createdAt": "2026-06-16T17:05:02.428372+00:00"
-        },
-        {
-          "id": "msg_11b3a79147",
-          "role": "assistant",
-          "content": "Hello Ashley. I'm Sinachi, your clinical concierge. How can I help you today? I can assist with appointments, your medical records, nutrition, medications, and more.",
-          "createdAt": "2026-06-16T17:05:08.048692+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        },
-        {
-          "id": "msg_f8af3aa2ff",
-          "role": "user",
-          "content": "Yeah. I like super",
-          "createdAt": "2026-06-16T17:07:29.531239+00:00"
-        },
-        {
-          "id": "msg_b0c99b3f6e",
-          "role": "assistant",
-          "content": "I'm sorry, I didn't quite catch that. Could you please tell me again how I can help you today? For example, we can discuss your appointments, your latest results, or your nutrition plan.",
-          "createdAt": "2026-06-16T17:07:35.781643+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "care_navigation"
-            ],
-            "llmConfigured": true
-          }
-        },
-        {
-          "id": "msg_f6d4e26023",
-          "role": "user",
-          "content": "Yeah. I like super you to prescribe",
-          "createdAt": "2026-06-16T17:07:29.810445+00:00"
-        },
-        {
-          "id": "msg_6d70ad6f18",
-          "role": "assistant",
-          "content": "I understand you're asking for a prescription, but as an AI, I am not able to prescribe medication. That is something only a licensed clinician, like Dr. Okafor, can do safely.\n\nIf you feel you need a new medication, I can help you book an appointment or send a message to your care team. What works best for you?\n\nOf course, if you are experiencing a medical emergency, please seek immediate care.",
-          "createdAt": "2026-06-16T17:07:39.793680+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "care_navigation"
-            ],
-            "llmConfigured": true
-          }
-        },
-        {
-          "id": "msg_8a10962467",
-          "role": "user",
-          "content": "drug for me.",
-          "createdAt": "2026-06-16T17:07:31.200928+00:00"
-        },
-        {
-          "id": "msg_f2a3b2d4ed",
-          "role": "assistant",
-          "content": "For your safety, I cannot prescribe or recommend any medication. That's a decision for a licensed clinician like Dr. Okafor or a pharmacist.\n\nTo help you best, could you tell me a bit more about the symptoms you're experiencing?",
-          "createdAt": "2026-06-16T17:07:40.518785+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "care_navigation"
-            ],
-            "llmConfigured": true
-          }
-        },
-        {
-          "id": "msg_4e2a546b92",
-          "role": "user",
-          "content": "K. I have a headache.",
-          "createdAt": "2026-06-16T17:07:56.657452+00:00"
-        },
-        {
-          "id": "msg_9972139b62",
-          "role": "assistant",
-          "content": "I'm sorry to hear you have a headache. To be safe, I need to ask: is this the worst headache you've ever had, or is it accompanied by fever, a stiff neck, confusion, or any vision changes?\n\nIf you are experiencing any of those symptoms, please seek emergency care immediately.\n\nIf it's a more typical headache, I can't prescribe medication, but we can look at your care plan for guidance. Your plan mentions that staying hydrated is a key goal, and sometimes dehydration can contribute to headaches. I also see you have an upcoming appointment with your neurologist, Dr. Okafor. This would be an excellent topic to discuss with her.\n\nWould you like me to send a message to her team about your headache now?",
-          "createdAt": "2026-06-16T17:08:10.011333+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "care_navigation"
-            ],
-            "llmConfigured": true
-          }
-        },
-        {
-          "id": "msg_5f58e0241e",
-          "role": "user",
-          "content": "And I think I'm going to can you see me?",
-          "createdAt": "2026-06-16T17:08:01.490253+00:00"
-        },
-        {
-          "id": "msg_a9f02f51c5",
-          "role": "assistant",
-          "content": "Yes, I can see you through our secure video call.\n\nAshley, I'm concerned. You seem to be in distress. Are you feeling faint, dizzy, or having trouble breathing?\n\nIf you are experiencing a medical emergency, please hang up now and call 911 or go to the nearest emergency room immediately.",
-          "createdAt": "2026-06-16T17:08:11.661780+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "care_navigation"
-            ],
-            "llmConfigured": true
-          }
-        }
-      ]
-    },
-    {
-      "id": "conv_8143099733",
-      "userId": "dev-user-001",
-      "title": "i want to buy products",
-      "createdAt": "2026-06-16T21:06:30.919830+00:00",
-      "updatedAt": "2026-06-16T21:13:37.774314+00:00",
-      "messages": [
-        {
-          "id": "msg_3ace31c10e",
-          "role": "user",
-          "content": "i want to buy products",
-          "createdAt": "2026-06-16T21:06:30.851153+00:00"
-        },
-        {
-          "id": "msg_1562cb5d7e",
-          "role": "assistant",
-          "content": "Ashley Curtin, Here is what I can safely summarize from your Sinachi care record:\n- Next appointment is Neurology with Dr. Maya Okafor on 2026-06-18T10:30:00.000Z.\n- Retrieved diagnostic notes and AI insights. Explain trends carefully, avoid diagnosing, and recommend clinician follow-up for uncertainty.\n- Use the nutrition profile to suggest practical meals and hydration. Avoid disease-specific diet prescriptions unless a clinician has set them.\n- Medication questions require clinician/pharmacist confirmation. Do not change dose, stop, combine, or start medication from AI advice alone.\n- Provider directory includes doctors, hospitals, pharmacies, and diagnostics. Use it for navigation and booking guidance, not emergency triage.\n- Retrieved structured medical records. Explain results in plain language, include dates/statuses, and defer interpretation uncertainty to clinicians.\n- NCD programs provide lifestyle tracking, nurse coaching, clinician review, and adherence nudges for chronic-care prevention and management.\n- Sinachi Tribe lists moderated patient education groups and wellness sessions. Keep advice supportive and direct medical decisions back to the care team.\n- Sinachi Care Market can recommend catalog products with prices and checkout. For medicines or prescription-only items, require pharmacist or clinician confirmation.\n- General medical concierge mode. Offer concrete options across records, appointments, conditions, symptoms, medications, nutrition, providers, care programs, support groups, and health shopping.\nI can explain records and prepare questions, but I cannot diagnose you or change medication. For new, severe, or worsening symptoms, contact a clinician.",
-          "createdAt": "2026-06-16T21:06:30.919559+00:00",
-          "metadata": {
-            "mode": "local-agent",
-            "provider": "local",
-            "model": "context-fallback",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true,
-            "productSuggestions": [
-              {
-                "id": "prod-bp-monitor-omron-lite",
-                "name": "Omron Lite Blood Pressure Monitor",
-                "category": "Devices",
-                "price": 68500,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1583912267550-1f5f0f4747f9?auto=format&fit=crop&w=900&q=80",
-                "description": "Upper-arm digital monitor with memory, large display, and travel pouch.",
-                "seller": "Sinachi Pharmacy",
-                "requiresPrescription": false,
-                "tags": [
-                  "blood pressure",
-                  "home vitals",
-                  "hypertension"
-                ]
-              },
-              {
-                "id": "prod-glucose-kit-accucheck",
-                "name": "AccuCheck Glucose Starter Kit",
-                "category": "Devices",
-                "price": 42200,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=900&q=80",
-                "description": "Meter, strips, lancets, and logbook for guided glucose checks.",
-                "seller": "MedSupply Direct",
-                "requiresPrescription": false,
-                "tags": [
-                  "glucose",
-                  "diabetes",
-                  "monitoring"
-                ]
-              },
-              {
-                "id": "prod-vitamin-d3",
-                "name": "Vitamin D3 1000 IU Softgels",
-                "category": "Wellness",
-                "price": 12800,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1550572017-edd951b55104?auto=format&fit=crop&w=900&q=80",
-                "description": "Thirty-day supplement pack for clinician-approved maintenance routines.",
-                "seller": "Sinachi Pharmacy",
-                "requiresPrescription": false,
-                "tags": [
-                  "vitamin",
-                  "supplement",
-                  "bone health"
-                ]
-              },
-              {
-                "id": "prod-electrolyte-sachets",
-                "name": "HydraBalance Electrolyte Sachets",
-                "category": "Recovery",
-                "price": 7600,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=80",
-                "description": "Low-sugar oral hydration sachets for heat, exercise, and recovery days.",
-                "seller": "Wellness Depot",
-                "requiresPrescription": false,
-                "tags": [
-                  "hydration",
-                  "electrolyte",
-                  "recovery"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "msg_102c6aa122",
-          "role": "user",
-          "content": "do you have fruits",
-          "createdAt": "2026-06-16T21:08:55.222279+00:00"
-        },
-        {
-          "id": "msg_8bbb32ab2c",
-          "role": "assistant",
-          "content": "Ashley Curtin, Here is what I can safely summarize from your Sinachi care record:\n- Next appointment is Neurology with Dr. Maya Okafor on 2026-06-18T10:30:00.000Z.\n- Retrieved diagnostic notes and AI insights. Explain trends carefully, avoid diagnosing, and recommend clinician follow-up for uncertainty.\n- Use the nutrition profile to suggest practical meals and hydration. Avoid disease-specific diet prescriptions unless a clinician has set them.\n- Medication questions require clinician/pharmacist confirmation. Do not change dose, stop, combine, or start medication from AI advice alone.\n- Provider directory includes doctors, hospitals, pharmacies, and diagnostics. Use it for navigation and booking guidance, not emergency triage.\n- Retrieved structured medical records. Explain results in plain language, include dates/statuses, and defer interpretation uncertainty to clinicians.\n- NCD programs provide lifestyle tracking, nurse coaching, clinician review, and adherence nudges for chronic-care prevention and management.\n- Sinachi Tribe lists moderated patient education groups and wellness sessions. Keep advice supportive and direct medical decisions back to the care team.\n- Sinachi Care Market can recommend catalog products with prices and checkout. For medicines or prescription-only items, require pharmacist or clinician confirmation.\n- General medical concierge mode. Offer concrete options across records, appointments, conditions, symptoms, medications, nutrition, providers, care programs, support groups, and health shopping.\nI can explain records and prepare questions, but I cannot diagnose you or change medication. For new, severe, or worsening symptoms, contact a clinician.",
-          "createdAt": "2026-06-16T21:08:56.278019+00:00",
-          "metadata": {
-            "mode": "local-agent",
-            "provider": "local",
-            "model": "context-fallback",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true,
-            "productSuggestions": [
-              {
-                "id": "prod-bp-monitor-omron-lite",
-                "name": "Omron Lite Blood Pressure Monitor",
-                "category": "Devices",
-                "price": 68500,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1583912267550-1f5f0f4747f9?auto=format&fit=crop&w=900&q=80",
-                "description": "Upper-arm digital monitor with memory, large display, and travel pouch.",
-                "seller": "Sinachi Pharmacy",
-                "requiresPrescription": false,
-                "tags": [
-                  "blood pressure",
-                  "home vitals",
-                  "hypertension"
-                ]
-              },
-              {
-                "id": "prod-glucose-kit-accucheck",
-                "name": "AccuCheck Glucose Starter Kit",
-                "category": "Devices",
-                "price": 42200,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=900&q=80",
-                "description": "Meter, strips, lancets, and logbook for guided glucose checks.",
-                "seller": "MedSupply Direct",
-                "requiresPrescription": false,
-                "tags": [
-                  "glucose",
-                  "diabetes",
-                  "monitoring"
-                ]
-              },
-              {
-                "id": "prod-vitamin-d3",
-                "name": "Vitamin D3 1000 IU Softgels",
-                "category": "Wellness",
-                "price": 12800,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1550572017-edd951b55104?auto=format&fit=crop&w=900&q=80",
-                "description": "Thirty-day supplement pack for clinician-approved maintenance routines.",
-                "seller": "Sinachi Pharmacy",
-                "requiresPrescription": false,
-                "tags": [
-                  "vitamin",
-                  "supplement",
-                  "bone health"
-                ]
-              },
-              {
-                "id": "prod-electrolyte-sachets",
-                "name": "HydraBalance Electrolyte Sachets",
-                "category": "Recovery",
-                "price": 7600,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=80",
-                "description": "Low-sugar oral hydration sachets for heat, exercise, and recovery days.",
-                "seller": "Wellness Depot",
-                "requiresPrescription": false,
-                "tags": [
-                  "hydration",
-                  "electrolyte",
-                  "recovery"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "msg_7fc932ce8b",
-          "role": "user",
-          "content": "hi",
-          "createdAt": "2026-06-16T21:09:06.297069+00:00"
-        },
-        {
-          "id": "msg_cf86c7e478",
-          "role": "assistant",
-          "content": "Ashley Curtin, Here is what I can safely summarize from your Sinachi care record:\n- Next appointment is Neurology with Dr. Maya Okafor on 2026-06-18T10:30:00.000Z.\n- Retrieved diagnostic notes and AI insights. Explain trends carefully, avoid diagnosing, and recommend clinician follow-up for uncertainty.\n- Use the nutrition profile to suggest practical meals and hydration. Avoid disease-specific diet prescriptions unless a clinician has set them.\n- Medication questions require clinician/pharmacist confirmation. Do not change dose, stop, combine, or start medication from AI advice alone.\n- Provider directory includes doctors, hospitals, pharmacies, and diagnostics. Use it for navigation and booking guidance, not emergency triage.\n- Retrieved structured medical records. Explain results in plain language, include dates/statuses, and defer interpretation uncertainty to clinicians.\n- NCD programs provide lifestyle tracking, nurse coaching, clinician review, and adherence nudges for chronic-care prevention and management.\n- Sinachi Tribe lists moderated patient education groups and wellness sessions. Keep advice supportive and direct medical decisions back to the care team.\n- Sinachi Care Market can recommend catalog products with prices and checkout. For medicines or prescription-only items, require pharmacist or clinician confirmation.\n- General medical concierge mode. Offer concrete options across records, appointments, conditions, symptoms, medications, nutrition, providers, care programs, support groups, and health shopping.\nI can explain records and prepare questions, but I cannot diagnose you or change medication. For new, severe, or worsening symptoms, contact a clinician.",
-          "createdAt": "2026-06-16T21:09:06.307738+00:00",
-          "metadata": {
-            "mode": "local-agent",
-            "provider": "local",
-            "model": "context-fallback",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        },
-        {
-          "id": "msg_8c2ee65299",
-          "role": "user",
-          "content": "hi",
-          "createdAt": "2026-06-16T21:09:10.132213+00:00"
-        },
-        {
-          "id": "msg_6f3161342d",
-          "role": "assistant",
-          "content": "Ashley Curtin, Here is what I can safely summarize from your Sinachi care record:\n- Next appointment is Neurology with Dr. Maya Okafor on 2026-06-18T10:30:00.000Z.\n- Retrieved diagnostic notes and AI insights. Explain trends carefully, avoid diagnosing, and recommend clinician follow-up for uncertainty.\n- Use the nutrition profile to suggest practical meals and hydration. Avoid disease-specific diet prescriptions unless a clinician has set them.\n- Medication questions require clinician/pharmacist confirmation. Do not change dose, stop, combine, or start medication from AI advice alone.\n- Provider directory includes doctors, hospitals, pharmacies, and diagnostics. Use it for navigation and booking guidance, not emergency triage.\n- Retrieved structured medical records. Explain results in plain language, include dates/statuses, and defer interpretation uncertainty to clinicians.\n- NCD programs provide lifestyle tracking, nurse coaching, clinician review, and adherence nudges for chronic-care prevention and management.\n- Sinachi Tribe lists moderated patient education groups and wellness sessions. Keep advice supportive and direct medical decisions back to the care team.\n- Sinachi Care Market can recommend catalog products with prices and checkout. For medicines or prescription-only items, require pharmacist or clinician confirmation.\n- General medical concierge mode. Offer concrete options across records, appointments, conditions, symptoms, medications, nutrition, providers, care programs, support groups, and health shopping.\nI can explain records and prepare questions, but I cannot diagnose you or change medication. For new, severe, or worsening symptoms, contact a clinician.",
-          "createdAt": "2026-06-16T21:09:10.141576+00:00",
-          "metadata": {
-            "mode": "local-agent",
-            "provider": "local",
-            "model": "context-fallback",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        },
-        {
-          "id": "msg_bb73f405cc",
-          "role": "user",
-          "content": "hi",
-          "createdAt": "2026-06-16T21:13:10.108114+00:00"
-        },
-        {
-          "id": "msg_9004223f7c",
-          "role": "assistant",
-          "content": "Hi Ashley, it's Sinachi AI. How can I help you today?\n\nI can help you prepare for your next appointment, explain your medical records, find a provider, or look up products in the Sinachi Care Market.",
-          "createdAt": "2026-06-16T21:13:18.896364+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        },
-        {
-          "id": "msg_ad64f8859e",
-          "role": "user",
-          "content": "do you have fruits",
-          "createdAt": "2026-06-16T21:13:26.220758+00:00"
-        },
-        {
-          "id": "msg_ea8abaa626",
-          "role": "assistant",
-          "content": "That's a great question for your health goals, Ashley.\n\nThe Sinachi Care Market focuses on health devices, supplements, and recovery aids, so we don't have fresh fruits available for order.\n\nHowever, incorporating fruits is an excellent way to support your goals for steady energy and metabolic balance. They are a great choice for your high-fiber breakfasts.\n\nCan I help you find anything else in the market, like supplements or a glucose monitor?",
-          "createdAt": "2026-06-16T21:13:37.773425+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true,
-            "productSuggestions": [
-              {
-                "id": "prod-bp-monitor-omron-lite",
-                "name": "Omron Lite Blood Pressure Monitor",
-                "category": "Devices",
-                "price": 68500,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1583912267550-1f5f0f4747f9?auto=format&fit=crop&w=900&q=80",
-                "description": "Upper-arm digital monitor with memory, large display, and travel pouch.",
-                "seller": "Sinachi Pharmacy",
-                "requiresPrescription": false,
-                "tags": [
-                  "blood pressure",
-                  "home vitals",
-                  "hypertension"
-                ]
-              },
-              {
-                "id": "prod-glucose-kit-accucheck",
-                "name": "AccuCheck Glucose Starter Kit",
-                "category": "Devices",
-                "price": 42200,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=900&q=80",
-                "description": "Meter, strips, lancets, and logbook for guided glucose checks.",
-                "seller": "MedSupply Direct",
-                "requiresPrescription": false,
-                "tags": [
-                  "glucose",
-                  "diabetes",
-                  "monitoring"
-                ]
-              },
-              {
-                "id": "prod-vitamin-d3",
-                "name": "Vitamin D3 1000 IU Softgels",
-                "category": "Wellness",
-                "price": 12800,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1550572017-edd951b55104?auto=format&fit=crop&w=900&q=80",
-                "description": "Thirty-day supplement pack for clinician-approved maintenance routines.",
-                "seller": "Sinachi Pharmacy",
-                "requiresPrescription": false,
-                "tags": [
-                  "vitamin",
-                  "supplement",
-                  "bone health"
-                ]
-              },
-              {
-                "id": "prod-electrolyte-sachets",
-                "name": "HydraBalance Electrolyte Sachets",
-                "category": "Recovery",
-                "price": 7600,
-                "currency": "NGN",
-                "image": "https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=80",
-                "description": "Low-sugar oral hydration sachets for heat, exercise, and recovery days.",
-                "seller": "Wellness Depot",
-                "requiresPrescription": false,
-                "tags": [
-                  "hydration",
-                  "electrolyte",
-                  "recovery"
-                ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "conv_1eef9baf37",
-      "userId": "dev-user-001",
-      "title": "hi",
-      "createdAt": "2026-06-16T21:23:20.492349+00:00",
-      "updatedAt": "2026-06-17T05:58:46.921677+00:00",
-      "messages": [
-        {
-          "id": "msg_050573aff4",
-          "role": "user",
-          "content": "hi",
-          "createdAt": "2026-06-16T21:23:13.308762+00:00"
-        },
-        {
-          "id": "msg_d819b8fd93",
-          "role": "assistant",
-          "content": "Hello Ashley. I'm Sinachi AI, your clinical concierge. I can help you manage appointments, understand your medical records, or find information on nutrition and medications.\n\nHow can I assist you today?",
-          "createdAt": "2026-06-16T21:23:20.491932+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        },
-        {
-          "id": "msg_96dff5e958",
-          "role": "user",
-          "content": "hwo can you manage my appointment",
-          "createdAt": "2026-06-16T21:23:39.063444+00:00"
-        },
-        {
-          "id": "msg_cda8a34fa3",
-          "role": "assistant",
-          "content": "Of course. I can help you review upcoming appointments, prepare for your visits, reschedule, or book a new one.\n\nFor instance, your next appointment is with **Dr. Maya Okafor** for Neurology this **Thursday, June 18th, at 11:30 AM**.\n\nWould you like to review the details for this visit, or perhaps prepare some questions for the doctor?",
-          "createdAt": "2026-06-16T21:23:49.923167+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        },
-        {
-          "id": "msg_c2c7c82b5e",
-          "role": "user",
-          "content": "yes please",
-          "createdAt": "2026-06-16T21:24:02.552733+00:00"
-        },
-        {
-          "id": "msg_fbc5948535",
-          "role": "assistant",
-          "content": "Great. Here are the details for your upcoming visit:\n\n*   **Who:** Dr. Maya Okafor (Neurology)\n*   **When:** Thursday, June 18th, at 11:30 AM\n*   **Purpose:** To review your MRI trend, discuss fatigue symptoms, and check on your cognitive training plan.\n\nTo help you prepare, your recent brain MRI from June 10th showed stable results with no urgent issues noted.\n\nWould you like to review that MRI summary in more detail, or shall we think of some questions to ask Dr. Okafor about managing fatigue?",
-          "createdAt": "2026-06-16T21:24:15.608887+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        },
-        {
-          "id": "msg_8b10f2570d",
-          "role": "user",
-          "content": "i feel tired. what does my medical record say",
-          "createdAt": "2026-06-16T21:24:33.716321+00:00"
-        },
-        {
-          "id": "msg_ef2ac9c623",
-          "role": "assistant",
-          "content": "I'm sorry to hear you're feeling tired, Ashley. It's a very important topic to address.\n\nLooking at your records, a few things stand out that could be related to fatigue:\n\n1.  Your recent **Metabolic Blood Panel** from June 8th flagged that your glucose trend, hydration, and breakfast consistency could be factors.\n2.  Your care team has recommended focusing on **hydration and steady energy** as part of your nutrition goals.\n3.  Fatigue is already on the agenda for your appointment with **Dr. Maya Okafor this Thursday**.\n\nThis is the perfect time to discuss it with her. We can prepare some questions for that visit, or would you like me to share some nutrition tips related to steady energy?",
-          "createdAt": "2026-06-16T21:24:46.327662+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        },
-        {
-          "id": "msg_8c57e7ff08",
-          "role": "user",
-          "content": "Can you tell me my medical records?",
-          "createdAt": "2026-06-16T22:36:04.076951+00:00"
-        },
-        {
-          "id": "msg_a5eea6e205",
-          "role": "assistant",
-          "content": "Of course, Ashley. I can see four recent records in your file. Here is a summary of each:\n\n1.  **Brain MRI Trend Review (June 10, 2026):** This imaging record was reviewed by Dr. Okafor and showed stable results with no urgent abnormal signals.\n\n2.  **Metabolic Blood Panel (June 8, 2026):** This lab result recommends action. It flagged that your glucose trend, hydration, and breakfast consistency should be reviewed with your care team.\n\n3.  **Left Knee Mobility Scan (May 29, 2026):** This imaging scan noted minor calcification near your kneecap. The current plan is to continue with light physiotherapy.\n\n4.  **Medication Safety Note (June 12, 2026):** A pharmacy note confirms your Vitamin D3 supplement is active for maintenance, and Ibuprofen is available for you to use as needed, as directed by your clinician.\n\nWould you like to discuss any of these in more detail?",
-          "createdAt": "2026-06-16T22:36:15.541471+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true
-          }
-        },
-        {
-          "id": "msg_436f36a3b9",
-          "role": "user",
-          "content": "hi",
-          "createdAt": "2026-06-17T05:58:34.700819+00:00"
-        },
-        {
-          "id": "msg_66d4a8e681",
-          "role": "assistant",
-          "content": "Hello Ashley. How can I help you today?\n\nWe can prepare for your appointment with Dr. Okafor tomorrow, review your nutrition goals, or check on your progress in the Metabolic Balance program. Just let me know what's on your mind.",
-          "createdAt": "2026-06-17T05:58:46.919867+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        }
-      ]
-    },
-    {
-      "id": "conv_913e771e86",
-      "userId": "dev-user-001",
-      "title": "what's new",
-      "createdAt": "2026-06-17T06:38:43.213817+00:00",
-      "updatedAt": "2026-06-17T06:38:43.213817+00:00",
-      "messages": [
-        {
-          "id": "msg_e43c61f6a4",
-          "role": "user",
-          "content": "what's new",
-          "createdAt": "2026-06-17T06:38:35.093982+00:00"
-        },
-        {
-          "id": "msg_8fbf5b0d00",
-          "role": "assistant",
-          "content": "Good morning, Ashley. You have 3 new notifications:\n\n1.  A reminder for your cardiology follow-up with Dr. Damian Lewis, scheduled for **today at 6:00 PM**.\n2.  A new care insight is available based on your recent glucose trend.\n3.  Your pharmacist has confirmed the availability of a recommended wellness bundle.\n\nWould you like to go over any of these in more detail?",
-          "createdAt": "2026-06-17T06:38:43.213288+00:00",
-          "metadata": {
-            "mode": "llm",
-            "provider": "gemini",
-            "model": "gemini-2.5-pro",
-            "tools": [
-              "patient_summary",
-              "appointments",
-              "clinical_summary",
-              "nutrition_guidance",
-              "medication_safety",
-              "provider_directory",
-              "medical_records",
-              "ncd_care_programs",
-              "community_support",
-              "marketplace_recommendations",
-              "portal_notifications",
-              "care_navigation"
-            ],
-            "llmConfigured": true,
-            "streamed": true
-          }
-        }
-      ]
-    }
-  ]
+  "livekitSessions": [],
+  "conversations": []
 }

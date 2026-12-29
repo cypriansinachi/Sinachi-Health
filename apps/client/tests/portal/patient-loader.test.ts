@@ -1,7 +1,34 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { loadPatientDashboard } from '@/lib/portal/patient-loader';
+import { getPatientDashboardMock } from '@/lib/portal/patient-mock';
+
+/** The gateway serves the same fixture the mock returns (it is seeded from it). */
+function mockGateway(status: number, body: unknown) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })),
+  );
+}
 
 describe('loadPatientDashboard', () => {
+  beforeEach(async () => mockGateway(200, await getPatientDashboardMock()));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('calls the gateway proxy', async () => {
+    await loadPatientDashboard();
+    expect(fetch).toHaveBeenCalledWith('/api/gateway/patients/me/dashboard', expect.objectContaining({ method: 'GET' }));
+  });
+
+  it('reports a forbidden response as denied', async () => {
+    mockGateway(403, { message: 'Patients only' });
+    expect(await loadPatientDashboard()).toEqual({ status: 'denied', reason: 'Patients only' });
+  });
+
+  it('reports a server error', async () => {
+    mockGateway(500, { message: 'Boom' });
+    expect(await loadPatientDashboard()).toEqual({ status: 'error', error: 'Boom' });
+  });
+
   it('returns success status with patient data', async () => {
     const result = await loadPatientDashboard();
     expect(result.status).toBe('success');

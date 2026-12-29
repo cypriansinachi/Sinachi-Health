@@ -1,21 +1,13 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { format } from "date-fns";
-import { ArrowLeft, CalendarBlank, Clock } from "@phosphor-icons/react";
-import {
-  Button,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  SinachiCalendar,
-  SinachiTimeSlotPicker,
-  Text,
-  cn,
-  type DateRange,
-} from "@sinachi/ui";
-import { useModalStore } from "@/store/modalStore";
+import { useState } from 'react';
+import { CalendarCheck, CalendarX, CheckCircle } from '@phosphor-icons/react';
+import { Box, Grid, SinachiCalendar, Text, VStack } from '@sinachi/ui';
+import { useModalStore } from '@/store/modalStore';
+import { findAppointment, modeForAppointment, useAppointmentsStore } from '@/components/portal/appointments/appointments-store';
+import { formatDay, formatTime, toDateString } from '@/components/portal/appointments/format';
+import { ModalAction, ModalResult, ModalShell } from '../ModalShell';
+import { AppointmentSummary, NotFoundBody, TimeSlotGrid } from './parts';
 
 export interface AppointmentScheduleModalProps {
   instanceId: string;
@@ -23,184 +15,91 @@ export interface AppointmentScheduleModalProps {
   providerName?: string;
 }
 
-type CalendarMode = "single" | "range";
-
-export function AppointmentScheduleModal({
-  instanceId,
-  providerName,
-}: AppointmentScheduleModalProps) {
+/** Reschedule an existing appointment: pick a new day and slot side by side. */
+export function AppointmentScheduleModal({ instanceId, appointmentId }: AppointmentScheduleModalProps) {
   const closeModal = useModalStore((s) => s.closeModal);
-  const [step, setStep] = useState<"date" | "time">("date");
-  const [calendarMode, setCalendarMode] = useState<CalendarMode>("single");
-  const [singleDate, setSingleDate] = useState<Date | undefined>();
-  const [range, setRange] = useState<DateRange | undefined>();
+  const appointment = useAppointmentsStore((s) => (appointmentId ? findAppointment(s, appointmentId) : null));
+  const reschedule = useAppointmentsStore((s) => s.reschedule);
+  const [date, setDate] = useState<Date | undefined>();
   const [slot, setSlot] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const close = () => closeModal(instanceId);
 
-  const dateSummary = (() => {
-    if (calendarMode === "single" && singleDate) {
-      return format(singleDate, "EEEE, MMM d, yyyy");
-    }
-    if (calendarMode === "range" && range?.from) {
-      const end = range.to ?? range.from;
-      return `${format(range.from, "MMM d")} – ${format(end, "MMM d, yyyy")}`;
-    }
-    return null;
-  })();
+  if (!appointment) {
+    return (
+      <ModalShell title="Appointment not found" icon={CalendarX} iconTone="neutral" size="sm" sheet="auto" footer={<ModalAction onClick={close}>Close</ModalAction>}>
+        <NotFoundBody />
+      </ModalShell>
+    );
+  }
 
-  const canContinueDate =
-    calendarMode === "single"
-      ? Boolean(singleDate)
-      : Boolean(range?.from && range?.to);
+  const isDoctor = modeForAppointment(appointment.id) === 'doctor';
+  const newDate = date ? toDateString(date) : null;
 
-  const handleConfirmTime = () => {
-    closeModal(instanceId);
-  };
+  if (done && newDate && slot) {
+    return (
+      <ModalShell title={isDoctor ? 'Appointment moved' : 'New time requested'} size="sm" sheet="auto" footer={<ModalAction onClick={close}>Done</ModalAction>}>
+        <ModalResult icon={CheckCircle} title={`${formatDay(newDate)} at ${formatTime(slot)}`}>
+          {isDoctor
+            ? `${appointment.counterpart.name} has been sent the new time.`
+            : `${appointment.counterpart.name} will confirm the new time. We will notify you as soon as they do.`}
+        </ModalResult>
+      </ModalShell>
+    );
+  }
 
-  const resetMode = (mode: CalendarMode) => {
-    setCalendarMode(mode);
-    setSingleDate(undefined);
-    setRange(undefined);
+  const confirm = () => {
+    if (!newDate || !slot) return;
+    reschedule(appointment.id, newDate, slot);
+    setDone(true);
   };
 
   return (
-    <DialogContent className="max-w-lg border-border bg-surface shadow-premium sm:rounded-2xl">
-      <DialogHeader className="space-y-1 pr-10">
-        <DialogTitle className="flex items-center gap-2 text-xl font-bold text-brand-primary">
-          {step === "date" ? (
-            <>
-              <CalendarBlank className="size-6" weight="duotone" />
-              Pick a date
-            </>
-          ) : (
-            <>
-              <Clock className="size-6" weight="duotone" />
-              Choose time
-            </>
-          )}
-        </DialogTitle>
-        <DialogDescription className="text-sm text-text-muted">
-          {step === "date"
-            ? "Select one day or a range, then continue to available times."
-            : `Choose a slot${providerName ? ` with ${providerName}` : ""}.`}
-        </DialogDescription>
-      </DialogHeader>
-
-      {step === "date" ? (
-        <div className="space-y-4">
-          <div
-            className="flex rounded-xl border border-border/60 bg-muted/15 p-0.5"
-            role="group"
-            aria-label="Selection mode"
-          >
-            <button
-              type="button"
-              onClick={() => resetMode("single")}
-              className={cn(
-                "flex-1 rounded-[10px] py-2 text-xs font-bold transition-colors",
-                calendarMode === "single"
-                  ? "bg-surface text-brand-primary shadow-sm"
-                  : "text-text-muted hover:text-foreground"
-              )}
-            >
-              Single day
-            </button>
-            <button
-              type="button"
-              onClick={() => resetMode("range")}
-              className={cn(
-                "flex-1 rounded-[10px] py-2 text-xs font-bold transition-colors",
-                calendarMode === "range"
-                  ? "bg-surface text-brand-primary shadow-sm"
-                  : "text-text-muted hover:text-foreground"
-              )}
-            >
-              Date range
-            </button>
-          </div>
-
-          {calendarMode === "single" ? (
-            <SinachiCalendar
-              key="single"
-              mode="single"
-              selected={singleDate}
-              onSelect={setSingleDate}
-            />
-          ) : (
-            <SinachiCalendar
-              key="range"
-              mode="range"
-              selected={range}
-              onSelect={setRange}
-            />
-          )}
-
-          <Button
-            type="button"
-            variant="primary"
-            className="h-11 w-full rounded-xl font-bold"
-            disabled={!canContinueDate}
-            onClick={() => {
-              setSlot(null);
-              setStep("time");
-            }}
-          >
-            Continue to time
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => setStep("date")}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:underline"
-          >
-            <ArrowLeft className="size-4" weight="bold" />
-            Back to calendar
-          </button>
-
-          {dateSummary ? (
-            <div className="rounded-xl border border-brand-primary/20 bg-brand-primary/5 px-4 py-3">
-              <Text variant="micro" className="font-bold uppercase tracking-wide text-text-muted">
-                Selected
-              </Text>
-              <Text variant="sm" className="mt-0.5 font-semibold text-foreground">
-                {dateSummary}
-              </Text>
-            </div>
-          ) : null}
-
-          <div>
-            <Text variant="xs" className="mb-1 font-semibold text-foreground">
-              Doctor is available
+    <ModalShell
+      title="Reschedule appointment"
+      description={isDoctor ? 'Pick a new day and time. The patient is notified automatically.' : `Pick a new day and time. ${appointment.counterpart.name} needs to confirm the change.`}
+      icon={CalendarCheck}
+      size="lg"
+      footer={
+        <>
+          <ModalAction tone="secondary" onClick={close}>
+            Keep current time
+          </ModalAction>
+          <ModalAction disabled={!newDate || !slot} onClick={confirm}>
+            {isDoctor ? 'Save new time' : 'Request new time'}
+          </ModalAction>
+        </>
+      }
+    >
+      <VStack gap={5}>
+        <AppointmentSummary appointment={appointment} />
+        <Grid cols={{ initial: 1, sm: 2 }} gap={5}>
+          <VStack gap={2.5}>
+            <Text as="span" variant="sm" className="font-medium text-foreground">
+              New date
             </Text>
-            <SinachiTimeSlotPicker
-              value={slot}
-              onChange={setSlot}
-              availabilitySummary="Typical windows: 9:00 AM – 12:00 PM · 2:00 PM – 5:00 PM"
+            <SinachiCalendar
+              // Remount when the selected month changes so picking a spill-over day jumps to that month.
+              key={date ? `${date.getFullYear()}-${date.getMonth()}` : 'none'}
+              mode="single"
+              selected={date}
+              onSelect={(next) => {
+                setDate(next);
+                setSlot(null);
+              }}
+              className="relative w-fit border-border/70 bg-surface"
             />
-          </div>
-
-          <div className="flex flex-col gap-2 pt-1">
-            <Button
-              type="button"
-              variant="primary"
-              className="h-12 w-full rounded-xl font-bold shadow-sm"
-              disabled={!slot}
-              onClick={handleConfirmTime}
-            >
-              Request new time
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-10 w-full rounded-xl font-semibold text-text-muted"
-              onClick={() => closeModal(instanceId)}
-            >
-              Close
-            </Button>
-          </div>
-        </div>
-      )}
-    </DialogContent>
+          </VStack>
+          <VStack gap={2.5}>
+            <Text as="span" variant="sm" className="font-medium text-foreground">
+              {newDate ? `Times on ${formatDay(newDate, { year: false })}` : 'Available times'}
+            </Text>
+            <Box className="flex-1">
+              <TimeSlotGrid value={slot} onChange={setSlot} disabled={!newDate} />
+            </Box>
+          </VStack>
+        </Grid>
+      </VStack>
+    </ModalShell>
   );
 }

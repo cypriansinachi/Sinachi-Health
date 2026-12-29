@@ -2,8 +2,9 @@ import {defineRouting} from 'next-intl/routing';
 import {createNavigation} from 'next-intl/navigation';
 
 export const routing = defineRouting({
-  // A list of all locales that are supported
-  locales: ['en', 'de', 'fr'],
+  // Only English ships today. German and French come back (messages/de.json,
+  // messages/fr.json) once the UI is actually translated.
+  locales: ['en'],
   // Used when no locale matches
   defaultLocale: 'en'
 });

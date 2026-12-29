@@ -11,7 +11,6 @@ import {
   fetchAiUser,
   getStoredAiToken,
   loginToAiWithPortalSession,
-  loginToAi,
   streamAiMessage,
   storeAiToken,
 } from '@/lib/ai/client';
@@ -19,7 +18,6 @@ import type {
   AiCapabilities,
   AiConversation,
   AiLiveKitSession,
-  AiLoginResponse,
   AiMessage,
   AiPatientContext,
   AiUser,
@@ -56,6 +54,9 @@ function emitAiSync(detail: AiSyncEventDetail) {
   window.dispatchEvent(new CustomEvent(AI_SYNC_EVENT, { detail }));
 }
 
+/** Whether the Sinachi AI backend answered its capabilities check. */
+export type AiServiceStatus = 'checking' | 'online' | 'offline';
+
 export function useSinachiAI() {
   const instanceId = React.useRef(createInstanceId());
   const [token, setToken] = React.useState<string | null>(null);
@@ -66,9 +67,11 @@ export function useSinachiAI() {
   const [liveKitSession, setLiveKitSession] = React.useState<AiLiveKitSession | null>(null);
   const [conversationId, setConversationId] = React.useState<string | undefined>();
   const [messages, setMessages] = React.useState<AiMessage[]>(DEFAULT_MESSAGES);
+  const [suggestions, setSuggestions] = React.useState<string[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [isStreaming, setIsStreaming] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [serviceStatus, setServiceStatus] = React.useState<AiServiceStatus>('checking');
   const portalSessionLoginAttempted = React.useRef(false);
   const tokenRef = React.useRef<string | null>(null);
   const conversationIdRef = React.useRef<string | undefined>(undefined);
@@ -141,7 +144,7 @@ export function useSinachiAI() {
     [applyConversationSnapshot],
   );
 
-  const hydrate = React.useCallback(async (nextToken: string) => {
+  const hydrate = React.useCallback(async (nextToken: string): Promise<boolean> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -154,14 +157,11 @@ export function useSinachiAI() {
       setUser(nextUser);
       setContext(nextContext);
       setConversations(nextConversations);
-      const latestConversation = nextConversations[0];
-      conversationIdRef.current = latestConversation?.id;
-      setConversationId(latestConversation?.id);
-      setMessages(latestConversation?.messages.length ? latestConversation.messages : DEFAULT_MESSAGES);
-    } catch (err) {
+      return true;
+    } catch {
       clearAiToken();
       setToken(null);
-      setError(err instanceof Error ? err.message : 'Unable to connect to Sinachi AI');
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -169,25 +169,17 @@ export function useSinachiAI() {
 
   React.useEffect(() => {
     void fetchAiCapabilities()
-      .then(setCapabilities)
-      .catch(() => undefined);
-
-    const storedToken = getStoredAiToken();
-    if (storedToken) {
-      void hydrate(storedToken);
-      return;
-    }
+      .then((next) => {
+        setCapabilities(next);
+        setServiceStatus('online');
+      })
+      .catch(() => setServiceStatus('offline'));
 
     if (!portalSessionLoginAttempted.current) {
       portalSessionLoginAttempted.current = true;
-      setIsLoading(true);
-      void loginToAiWithPortalSession()
-        .then(async (response) => {
-          storeAiToken(response.token);
-          await hydrate(response.token);
-        })
-        .catch(() => undefined)
-        .finally(() => setIsLoading(false));
+      void connectWithPortalSession(hydrate).then((ok) => {
+        if (!ok) setServiceStatus((status) => (status === 'online' || status === 'checking' ? 'offline' : status));
+      });
     }
   }, [hydrate]);
 
@@ -229,26 +221,6 @@ export function useSinachiAI() {
     return () => window.removeEventListener(AI_SYNC_EVENT, handleAiSync);
   }, [hydrate, refreshConversations]);
 
-  const login = React.useCallback(
-    async (email: string, password: string): Promise<AiLoginResponse> => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const response = await loginToAi(email, password);
-        storeAiToken(response.token);
-        await hydrate(response.token);
-        emitAiSync({ sourceId: instanceId.current, type: 'auth-changed' });
-        return response;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to sign in');
-        throw err;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [hydrate],
-  );
-
   const sendMessage = React.useCallback(
     async (message: string) => {
       if (!token) {
@@ -257,6 +229,7 @@ export function useSinachiAI() {
       }
 
       setError(null);
+      setSuggestions([]);
       setIsLoading(true);
       setIsStreaming(true);
       try {
@@ -293,6 +266,7 @@ export function useSinachiAI() {
         );
         conversationIdRef.current = response.conversationId;
         setConversationId(response.conversationId);
+        setSuggestions((response.suggestions ?? []).slice(0, 3));
         setMessages((current) =>
           current.map((item) =>
             item.id === STREAMING_ASSISTANT_ID ? response.assistantMessage : item,
@@ -326,6 +300,7 @@ export function useSinachiAI() {
     setConversationId(undefined);
     setLiveKitSession(null);
     setMessages(DEFAULT_MESSAGES);
+    setSuggestions([]);
     setError(null);
   }, []);
 
@@ -336,6 +311,7 @@ export function useSinachiAI() {
       conversationIdRef.current = conversation.id;
       setConversationId(conversation.id);
       setMessages(conversation.messages.length ? conversation.messages : DEFAULT_MESSAGES);
+      setSuggestions([]);
       setError(null);
     },
     [conversations],
@@ -396,6 +372,21 @@ export function useSinachiAI() {
     [conversationId, token],
   );
 
+  /** Re-check the AI service and, if it is back, reconnect with the portal session. */
+  const retryConnection = React.useCallback(async () => {
+    setServiceStatus('checking');
+    setError(null);
+    try {
+      const next = await fetchAiCapabilities();
+      setCapabilities(next);
+      setServiceStatus('online');
+    } catch {
+      setServiceStatus('offline');
+      return;
+    }
+    if (!(await connectWithPortalSession(hydrate))) setServiceStatus('offline');
+  }, [hydrate]);
+
   const logout = React.useCallback(() => {
     clearAiToken();
     setToken(null);
@@ -419,11 +410,13 @@ export function useSinachiAI() {
     liveKitSession,
     activeConversationId: conversationId,
     messages,
+    suggestions,
     isAuthenticated: Boolean(token && user),
+    serviceStatus,
+    retryConnection,
     isLoading,
     isStreaming,
     error,
-    login,
     logout,
     sendMessage,
     newChat,
@@ -431,4 +424,21 @@ export function useSinachiAI() {
     deleteConversation,
     startLiveSession,
   };
+}
+
+/**
+ * Sinachi AI rides on the portal session: reuse a stored AI token if it is still
+ * valid, otherwise exchange the portal session for a fresh one. Never asks the
+ * user for separate credentials.
+ */
+async function connectWithPortalSession(hydrate: (token: string) => Promise<boolean>): Promise<boolean> {
+  const storedToken = getStoredAiToken();
+  if (storedToken && (await hydrate(storedToken))) return true;
+  try {
+    const response = await loginToAiWithPortalSession();
+    storeAiToken(response.token);
+    return await hydrate(response.token);
+  } catch {
+    return false;
+  }
 }

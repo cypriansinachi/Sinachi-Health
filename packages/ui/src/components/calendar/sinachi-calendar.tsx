@@ -23,24 +23,24 @@ const calendarClassNames = {
   caption_label: "text-sm font-semibold text-foreground",
   nav: "flex items-center gap-1 absolute inset-x-0 top-0 h-10 justify-between px-0.5 pointer-events-none",
   button_previous:
-    "pointer-events-auto inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-surface text-foreground shadow-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30",
+    "pointer-events-auto inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-surface text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30",
   button_next:
-    "pointer-events-auto inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-surface text-foreground shadow-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30",
+    "pointer-events-auto inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-surface text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30",
   month_grid: "w-full border-collapse",
   weeks: "w-full",
   weekdays: "flex w-full justify-between gap-0.5 mb-1",
   weekday:
-    "w-9 text-center text-[0.65rem] font-bold uppercase tracking-wide text-text-muted",
+    "w-9 text-center text-xs font-normal text-text-muted",
   week: "mt-1 flex w-full justify-between gap-0.5",
   day: "relative flex h-9 w-9 items-center justify-center p-0 text-center",
   day_button: cn(
-    "inline-flex size-9 items-center justify-center rounded-lg text-sm font-medium text-foreground transition-colors",
+    "inline-flex size-9 items-center justify-center rounded-lg text-sm font-normal text-foreground transition-colors",
     "hover:bg-brand-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/35",
     "aria-selected:opacity-100"
   ),
   selected:
     "!bg-brand-primary !text-text-light hover:!bg-brand-primary-hover hover:!text-text-light rounded-lg",
-  today: "font-bold text-brand-primary",
+  today: "font-semibold text-brand-primary",
   outside: "text-text-muted/35 aria-selected:text-text-light/90",
   disabled: "text-text-muted/30 cursor-not-allowed hover:bg-transparent opacity-50",
   range_start: "!bg-brand-primary !text-text-light rounded-lg rounded-r-none",

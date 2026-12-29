@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any, Iterator
 
 from app.core.config import Settings, get_settings
+from app.platform.anthropic_llm import AnthropicProvider
 
 
 @dataclass(frozen=True)
@@ -18,10 +19,11 @@ class LLMResult:
 
 
 class LLMClient:
-    """Minimal OpenAI-compatible chat client with a quiet local fallback path."""
+    """Chat client for Claude (default), OpenAI-compatible or Gemini, with a quiet local fallback path."""
 
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
+        self._anthropic = AnthropicProvider(self.settings)
 
     def is_configured(self) -> bool:
         return self.settings.is_llm_configured()
@@ -34,6 +36,11 @@ class LLMClient:
         response_context: dict[str, Any],
     ) -> LLMResult | None:
         provider = self._provider()
+        if provider == "anthropic":
+            content = self._anthropic.complete(messages=messages, response_context=response_context)
+            if not content:
+                return None
+            return LLMResult(content=content, provider="anthropic", model=self._anthropic.model)
         if provider == "gemini":
             return self._complete_gemini(
                 system=system,
@@ -85,6 +92,9 @@ class LLMClient:
         response_context: dict[str, Any],
     ) -> Iterator[str]:
         provider = self._provider()
+        if provider == "anthropic":
+            yield from self._anthropic.stream(messages=messages, response_context=response_context)
+            return
         if provider == "gemini":
             yield from self._stream_gemini_complete(
                 system=system,
@@ -241,10 +251,7 @@ class LLMClient:
         )
 
     def _provider(self) -> str:
-        provider = self.settings.llm_provider.strip().lower()
-        if provider in {"google", "google-genai", "google_genai"}:
-            return "gemini"
-        return provider
+        return self.settings.effective_llm_provider()
 
     def _gemini_payload(
         self,

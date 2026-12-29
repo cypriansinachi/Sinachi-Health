@@ -1,38 +1,39 @@
 import { create } from 'zustand';
 
 /**
- * Client-side Modal types (e.g. for the patient portal)
+ * Client-side modal types (transient stack; URL-driven modals live in ModalManager).
  */
 export type ModalType =
-  | 'BOOK_APPOINTMENT'
-  | 'VIEW_MEDICAL_RECORDS'
-  | 'EDIT_PROFILE'
   | 'CONFIRM_ACTION'
   | 'ERROR_MESSAGE'
   | 'APPOINTMENT_CANCEL_CONFIRM'
   | 'APPOINTMENT_SCHEDULE'
   | 'APPOINTMENT_PICK_DATE'
-  | 'APPOINTMENT_PICK_TIME';
+  | 'APPOINTMENT_PICK_TIME'
+  | 'APPOINTMENT_JOIN';
 
 export interface ModalInstance {
   id: string;
   type: ModalType;
-  props: Record<string, any>;
+  props: Record<string, unknown>;
 }
 
 interface ModalState {
   stack: ModalInstance[];
-  openModal: (type: ModalType, props?: Record<string, any>) => string;
+  openModal: (type: ModalType, props?: Record<string, unknown>) => string;
   closeModal: (id: string) => void;
   closeTopModal: () => void;
   clearModals: () => void;
 }
 
+let modalCount = 0;
+
 export const useModalStore = create<ModalState>((set) => ({
   stack: [],
 
   openModal: (type, props = {}) => {
-    const id = `${type}-${Math.random().toString(36).substring(2, 9)}`;
+    modalCount += 1;
+    const id = `${type}-${modalCount}`;
     set((state) => ({
       stack: [...state.stack, { id, type, props }],
     }));

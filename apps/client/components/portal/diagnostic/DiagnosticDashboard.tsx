@@ -1,92 +1,190 @@
 'use client';
 
-import { Flask, TestTube, ChartLineUp, Timer, ArrowRight } from '@phosphor-icons/react';
+import * as React from 'react';
+import { ClipboardText, Gauge, Hourglass, Phone, TestTube, Timer } from '@phosphor-icons/react';
+import { Box, Button, Grid, HStack, Text, VStack, cn } from '@sinachi/ui';
 import {
-  Heading, Text, VStack, HStack, Grid, Box, Flex, Button,
-} from '@sinachi/ui';
+  EmptyHint,
+  ListGroup,
+  ListRow,
+  PageHeader,
+  PortalPage,
+  SectionCard,
+  StatGrid,
+  StatusBadge,
+  type StatItem,
+} from '@/components/portal/shared/PortalKit';
+import { ActionLink, ButtonLabel, PipelineStrip, formatMinutes, rowActionClass } from '@/components/portal/hospital/OperationsKit';
+import {
+  DIAGNOSTIC_FACILITY,
+  criticalResults,
+  diagnosticSnapshot,
+  equipment,
+  orderStages,
+  testOrders,
+  type EquipmentStatus,
+} from '@/lib/mocks/diagnostic';
+import { equipmentTone } from './diagnostic-utils';
 
-const sectionClass = 'bg-surface/40 border border-border/60 rounded-sm relative overflow-hidden';
-
-const pendingSamples = [
-  { id: 'LAB-9012', patient: 'Monica Geller', test: 'Complete Blood Count', priority: 'Urgent', time: '30 min ago' },
-  { id: 'LAB-9011', patient: 'Ross Geller', test: 'Lipid Panel', priority: 'Routine', time: '1 hr ago' },
-  { id: 'LAB-9010', patient: 'Chandler Bing', test: 'MRI Brain', priority: 'Stat', time: '2 hr ago' },
-  { id: 'LAB-9009', patient: 'Rachel Green', test: 'Thyroid Panel', priority: 'Routine', time: '3 hr ago' },
-];
+const equipmentStatuses: EquipmentStatus[] = ['Operational', 'Calibration due', 'Maintenance', 'Down'];
 
 export function DiagnosticDashboard() {
+  const [calledBack, setCalledBack] = React.useState<Set<string>>(() => new Set());
+
+  const markCalled = (id: string) =>
+    setCalledBack((current) => {
+      const next = new Set(current);
+      next.add(id);
+      return next;
+    });
+
+  const stageCount = (stage: (typeof orderStages)[number]) => testOrders.filter((o) => o.stage === stage).length;
+  const inProgress = stageCount('Sample collected') + stageCount('Processing');
+  const awaitingReview = stageCount('Review');
+  const pendingCallbacks = criticalResults.filter((r) => !calledBack.has(r.id)).length;
+
+  const stats: StatItem[] = [
+    { icon: ClipboardText, label: 'Orders today', value: `${diagnosticSnapshot.ordersToday}`, hint: `${testOrders.filter((o) => o.priority === 'STAT').length} STAT in queue`, delta: diagnosticSnapshot.ordersDelta },
+    { icon: TestTube, label: 'In progress', value: `${inProgress}`, hint: 'Collected or processing' },
+    { icon: Hourglass, label: 'Awaiting review', value: `${awaitingReview}`, hint: 'Needs pathologist or radiologist' },
+    { icon: Timer, label: 'Avg turnaround', value: formatMinutes(diagnosticSnapshot.avgTatMins), hint: 'Routine chemistry target 4h', delta: diagnosticSnapshot.avgTatDelta, upIsGood: false },
+  ];
+
+  const attention = equipment.filter((eq) => eq.status !== 'Operational');
+
   return (
-    <VStack gap={{ initial: 8, lg: 10 }} pb={20}>
-      <HStack align="center" gap={3}>
-        <Heading size="3" as="h1" className="font-extrabold tracking-tight text-foreground">
-          Diagnostic Center
-        </Heading>
-      </HStack>
+    <PortalPage>
+      <PageHeader
+        eyebrow={DIAGNOSTIC_FACILITY}
+        title="Diagnostics overview"
+        description="Today's order pipeline, critical values to call back and the state of every analyzer."
+        actions={
+          <>
+            <ActionLink href="/portal/diagnostic/equipment" icon={Gauge}>
+              Equipment
+            </ActionLink>
+            <ActionLink href="/portal/diagnostic/orders" icon={ClipboardText} variant="primary">
+              Test orders
+            </ActionLink>
+          </>
+        }
+      />
 
-      <Grid cols={{ initial: 1, md: 2, lg: 4 }} gap={{ initial: 4, lg: 5 }}>
-        {[
-          { icon: TestTube, label: 'Pending Samples', value: '34', color: 'text-brand-primary', bg: 'bg-brand-primary/5' },
-          { icon: Flask, label: 'Completed Today', value: '67', color: 'text-brand-secondary', bg: 'bg-brand-secondary/5' },
-          { icon: Timer, label: 'Avg. Turnaround', value: '4.2h', color: 'text-brand-accent', bg: 'bg-brand-accent/5' },
-          { icon: ChartLineUp, label: 'Weekly Volume', value: '312', color: 'text-brand-primary', bg: 'bg-brand-primary/5' },
-        ].map((stat) => (
-          <Box key={stat.label} p={{ initial: 4, lg: 5 }} className={sectionClass}>
-            <VStack gap={3}>
-              <Flex align="center" justify="center" className={`w-10 h-10 rounded-xl ${stat.bg} ${stat.color}`}>
-                <stat.icon size={22} weight="duotone" />
-              </Flex>
-              <VStack gap={1}>
-                <Text variant="xs" className="text-text-muted/60 font-bold uppercase tracking-wider">{stat.label}</Text>
-                <Heading size="4" className="font-black">{stat.value}</Heading>
-              </VStack>
-            </VStack>
-          </Box>
-        ))}
+      <StatGrid items={stats} />
+
+      <SectionCard
+        title="Order pipeline"
+        description="Open orders by stage"
+        action={<ActionLink href="/portal/diagnostic/orders" variant="ghost">Open orders</ActionLink>}
+      >
+        <PipelineStrip label="Order pipeline" stages={orderStages.map((s) => ({ label: s, count: stageCount(s) }))} />
+      </SectionCard>
+
+      <Grid cols={{ initial: 1, xl: 12 }} gap={{ initial: 6, lg: 8 }}>
+        <SectionCard
+          flush
+          title="Critical results"
+          description="Call the referring clinician and document the read-back"
+          className="min-w-0 xl:col-span-7"
+          action={<StatusBadge tone={pendingCallbacks ? 'error' : 'success'}>{pendingCallbacks} pending</StatusBadge>}
+        >
+          {criticalResults.length === 0 ? (
+            <EmptyHint>No critical values today.</EmptyHint>
+          ) : (
+            <ListGroup>
+              {criticalResults.map((result) => {
+                const done = calledBack.has(result.id);
+                return (
+                  <ListRow
+                    key={result.id}
+                    title={
+                      <>
+                        {result.patient} · <span className="text-error">{result.test} {result.value}</span>
+                      </>
+                    }
+                    subtitle={
+                      <VStack as="span" gap={0.5} className="min-w-0">
+                        <span className="truncate">
+                          {result.referrer} · {result.phone}
+                        </span>
+                        <span className="truncate tabular-nums">
+                          {result.orderId} · critical {result.threshold} · {result.minutesAgo}m ago
+                        </span>
+                      </VStack>
+                    }
+                    trailing={
+                      done ? (
+                        <StatusBadge tone="success">Called back</StatusBadge>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className={rowActionClass}
+                          onClick={() => markCalled(result.id)}
+                          aria-label={`Mark ${result.referrer} called for ${result.patient}`}
+                        >
+                          <ButtonLabel icon={Phone}>Mark called</ButtonLabel>
+                        </Button>
+                      )
+                    }
+                  />
+                );
+              })}
+            </ListGroup>
+          )}
+        </SectionCard>
+
+        <SectionCard
+          flush
+          title="Equipment status"
+          description={`${equipment.length} devices`}
+          className="min-w-0 xl:col-span-5"
+          action={<ActionLink href="/portal/diagnostic/equipment" variant="ghost">Details</ActionLink>}
+        >
+          <Grid cols={2} gap={3} px={{ initial: 5, lg: 6 }} py={4} className="border-b border-border/70">
+            {equipmentStatuses.map((status) => {
+              const tone = equipmentTone[status];
+              return (
+                <HStack key={status} justify="between" gap={2} px={3} py={2.5} className="min-w-0 rounded-lg border border-border/70">
+                  <HStack gap={2} className="min-w-0">
+                    <Box
+                      as="span"
+                      aria-hidden
+                      className={cn(
+                        'size-1.5 shrink-0 rounded-full',
+                        tone === 'success' && 'bg-success',
+                        tone === 'warning' && 'bg-warning',
+                        tone === 'error' && 'bg-error',
+                        tone === 'info' && 'bg-info',
+                      )}
+                    />
+                    <Text as="span" variant="xs" className="truncate text-text-medium">
+                      {status}
+                    </Text>
+                  </HStack>
+                  <Text as="span" variant="sm" className="font-medium tabular-nums text-foreground">
+                    {equipment.filter((eq) => eq.status === status).length}
+                  </Text>
+                </HStack>
+              );
+            })}
+          </Grid>
+          {attention.length === 0 ? (
+            <EmptyHint>All equipment operational.</EmptyHint>
+          ) : (
+            <ListGroup>
+              {attention.map((eq) => (
+                <ListRow
+                  key={eq.id}
+                  title={eq.name}
+                  subtitle={eq.note ?? eq.location}
+                  trailing={<StatusBadge tone={equipmentTone[eq.status]}>{eq.status}</StatusBadge>}
+                />
+              ))}
+            </ListGroup>
+          )}
+        </SectionCard>
       </Grid>
-
-      <Box p={{ initial: 4, lg: 6 }} className={sectionClass}>
-        <VStack gap={5}>
-          <HStack align="center" justify="between">
-            <VStack gap={1.5}>
-              <Text variant="label" className="leading-none">Sample Pipeline</Text>
-              <Text variant="caption" className="text-text-muted/60 leading-none">Tests awaiting processing and review</Text>
-            </VStack>
-            <Button variant="link" size="xs">View All Samples</Button>
-          </HStack>
-          <VStack gap={3}>
-            {pendingSamples.map((sample) => (
-              <HStack
-                key={sample.id}
-                align="center"
-                justify="between"
-                p={4}
-                className="rounded-xl bg-surface border border-border/30 hover:border-brand-primary/20 transition-all cursor-pointer group"
-              >
-                <HStack align="center" gap={4}>
-                  <Text variant="xs" className="font-black text-brand-primary/60 tracking-wider">{sample.id}</Text>
-                  <VStack gap={0}>
-                    <Text variant="sm" className="font-bold">{sample.patient}</Text>
-                    <Text variant="xs" className="text-text-muted/50">{sample.test}</Text>
-                  </VStack>
-                </HStack>
-                <HStack align="center" gap={4}>
-                  <Text variant="xs" className="text-text-muted/40">{sample.time}</Text>
-                  <Box className={`px-2 py-0.5 rounded-full text-micro font-black uppercase tracking-wider ${
-                    sample.priority === 'Stat' ? 'bg-red-500/10 text-red-600' :
-                    sample.priority === 'Urgent' ? 'bg-amber-500/10 text-amber-600' :
-                    'bg-blue-500/10 text-blue-600'
-                  }`}>
-                    {sample.priority}
-                  </Box>
-                  <ArrowRight size={14} className="text-text-muted/20 group-hover:text-brand-primary transition-colors" />
-                </HStack>
-              </HStack>
-            ))}
-          </VStack>
-        </VStack>
-      </Box>
-
-      {/* TODO: Expand with result entry, quality control, equipment tracking, report generation */}
-    </VStack>
+    </PortalPage>
   );
 }

@@ -6,7 +6,7 @@ import { useParams, usePathname } from 'next/navigation';
 import { CheckCircle, CaretRight } from '@phosphor-icons/react';
 import { Text, Badge, VStack, HStack, Box, Flex, cn } from '@sinachi/ui';
 import { PERSONA_CONFIG, getPersonaFromPathname, type Profile } from '@/types/portal';
-import { getAllowedProfiles } from '@/lib/allowed-personas';
+import { useAllowedProfiles } from '@/lib/allowed-personas';
 
 function ProfileAvatar({ profile, size = 'md' }: { profile: Profile; size?: 'sm' | 'md' }) {
   const dim = size === 'sm' ? 'w-8 h-8' : 'w-10 h-10';
@@ -24,9 +24,9 @@ function ProfileAvatar({ profile, size = 'md' }: { profile: Profile; size?: 'sm'
     <Flex
       align="center"
       justify="center"
-      className={cn(dim, 'rounded-full bg-linear-to-br from-brand-primary/80 to-brand-secondary/80 text-white font-black shrink-0 shadow-sm border border-white/10', textSize)}
+      className={cn(dim, 'rounded-full bg-linear-to-br from-brand-primary/80 to-brand-secondary/80 text-white font-semibold shrink-0 shadow-sm border border-white/10', textSize)}
     >
-      <Text as="span" variant="micro" className="text-white font-black">
+      <Text as="span" variant="micro" className="text-white font-semibold">
         {profile.initials}
       </Text>
     </Flex>
@@ -41,7 +41,7 @@ export function ProfileSwitcher({ onSelect }: ProfileSwitcherProps) {
   const params = useParams();
   const pathname = usePathname();
   const locale = typeof params.locale === 'string' ? params.locale : 'en';
-  const profiles = getAllowedProfiles();
+  const profiles = useAllowedProfiles();
   const activePersona = getPersonaFromPathname(pathname);
 
   if (profiles.length <= 1) return null;
@@ -54,7 +54,6 @@ export function ProfileSwitcher({ onSelect }: ProfileSwitcherProps) {
       {/* Active profile (top, with checkmark) */}
       {activeProfile && (
         <HStack
-          align="center"
           gap={3}
           px={3}
           py={2.5}
@@ -62,7 +61,7 @@ export function ProfileSwitcher({ onSelect }: ProfileSwitcherProps) {
         >
           <ProfileAvatar profile={activeProfile} size="sm" />
           <VStack gap={0} className="flex-1 min-w-0">
-            <Text variant="sm" className="font-bold text-foreground tracking-tight line-clamp-1">
+            <Text variant="sm" className="font-semibold text-foreground tracking-tight line-clamp-1">
               {activeProfile.displayName}
             </Text>
             <Text variant="xs" className="text-text-muted/50 leading-tight">
@@ -86,7 +85,7 @@ export function ProfileSwitcher({ onSelect }: ProfileSwitcherProps) {
             >
               <ProfileAvatar profile={profile} size="sm" />
               <VStack gap={0} className="flex-1 min-w-0">
-                <Text variant="sm" className="font-bold text-foreground/80 tracking-tight line-clamp-1 group-hover:text-foreground transition-colors">
+                <Text variant="sm" className="font-semibold text-foreground/80 tracking-tight line-clamp-1 group-hover:text-foreground transition-colors">
                   {profile.displayName}
                 </Text>
                 <Text variant="xs" className="text-text-muted/40 leading-tight">
@@ -102,7 +101,6 @@ export function ProfileSwitcher({ onSelect }: ProfileSwitcherProps) {
       {/* Pinned active profile at bottom */}
       {activeProfile && (
         <HStack
-          align="center"
           gap={3}
           px={3}
           py={2.5}
@@ -110,7 +108,7 @@ export function ProfileSwitcher({ onSelect }: ProfileSwitcherProps) {
         >
           <ProfileAvatar profile={activeProfile} size="sm" />
           <VStack gap={0} className="flex-1 min-w-0">
-            <Text variant="sm" className="font-bold text-foreground tracking-tight line-clamp-1">
+            <Text variant="sm" className="font-semibold text-foreground tracking-tight line-clamp-1">
               {activeProfile.displayName}
             </Text>
             <Text variant="xs" className="text-text-muted/50 leading-tight">

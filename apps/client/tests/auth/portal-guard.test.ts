@@ -34,9 +34,26 @@ describe('portalGuard', () => {
     expect(portalGuard(req, 'en')).toBeNull();
   });
 
-  it('returns null for portal root (redirect handled elsewhere)', () => {
-    const req = makeRequest('/en/portal');
-    expect(portalGuard(req, 'en')).toBeNull();
+  it('redirects the portal root to the first allowed workspace', () => {
+    const res = portalGuard(makeRequest('/en/portal'), 'en');
+    expect(res?.status).toBe(307);
+    expect(res?.headers.get('location')).toBe('http://localhost:3000/en/portal/patient');
+  });
+
+  it('routes by the personas claim in a gateway session', () => {
+    const claims = Buffer.from(JSON.stringify({ sub: 'u1', personas: ['doctor'], exp: Date.now() / 1000 + 60 }))
+      .toString('base64url');
+    const session = `header.${claims}.signature`;
+    const root = portalGuard(makeRequest('/en/portal', { session }), 'en');
+    expect(root?.headers.get('location')).toBe('http://localhost:3000/en/portal/doctor');
+    const blocked = portalGuard(makeRequest('/en/portal/patient', { session }), 'en');
+    expect(blocked?.headers.get('location')).toBe('http://localhost:3000/en/portal/doctor');
+    expect(portalGuard(makeRequest('/en/portal/doctor', { session }), 'en')).toBeNull();
+  });
+
+  it('ignores an expired personas claim', () => {
+    const claims = Buffer.from(JSON.stringify({ personas: ['doctor'], exp: 1 })).toString('base64url');
+    expect(portalGuard(makeRequest('/en/portal/patient', { session: `h.${claims}.s` }), 'en')).toBeNull();
   });
 
   it('returns null for allowed persona in dev mode', () => {

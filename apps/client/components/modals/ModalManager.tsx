@@ -1,46 +1,39 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useQueryState } from 'nuqs';
-import { useModalStore } from '../../store/modalStore';
-import { Dialog, Heading, Text } from '@sinachi/ui';
-
-// Feature Modules (Standardized Domain Pattern)
+import { UserCircle, Warning, WarningCircle } from '@phosphor-icons/react';
+import { Dialog, Text } from '@sinachi/ui';
+import { Link } from '@/i18n/routing';
+import { useModalStore, type ModalInstance } from '../../store/modalStore';
 import * as AppointmentModals from './AppointmentModals';
 import * as AppointmentPortalModals from './appointment';
 import { modalParsers } from './config';
-import type { ModalInstance } from '../../store/modalStore';
+import { ModalAction, ModalShell } from './ModalShell';
 
 /**
- * 🏛️ Professional Modal Orchestrator
- * --------------------------------
- * A high-performance, URL-driven modal system that supports:
- * 1. Semantic Search Params (Deep-linking by domain, e.g., ?appointment=123)
- * 2. Transitive UI Stack (Global state for transient popups like errors)
+ * Modal orchestrator.
+ * 1. URL-driven modals (deep-linkable): `?appointment=new|<id>`, `?profile=<id>`.
+ * 2. A transient stack (zustand) for one-off dialogs: confirmations, errors,
+ *    cancel / reschedule / join flows.
  */
-export function ModalManager() {
-  const [mounted, setMounted] = useState(false);
+const subscribeNoop = () => () => {};
 
-  // 1. Semantic URL States (Deep-linking)
+export function ModalManager() {
+  // Render only on the client: modal state lives in the URL and in a client store.
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+
   const [appointmentId, setAppointment] = useQueryState('appointment', modalParsers.appointment);
   const [patientId] = useQueryState('patient', modalParsers.patient);
   const [profileId, setProfile] = useQueryState('profile', modalParsers.profile);
-  const [view, setView] = useQueryState('view', modalParsers.view);
-
-  // 2. Global UI Stack (Transitive actions like confirmations/errors)
   const { stack, closeModal } = useModalStore();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) return null;
 
   return (
     <>
-      {/* 🚀 Feature: Appointments */}
       {appointmentId && (
-        <Dialog open={true} onOpenChange={() => setAppointment(null)}>
+        <Dialog open onOpenChange={(open) => !open && setAppointment(null)}>
           {appointmentId === 'new' ? (
             <AppointmentModals.BookAppointmentModal />
           ) : (
@@ -49,85 +42,106 @@ export function ModalManager() {
         </Dialog>
       )}
 
-      {/* 🚀 Feature: Profiles */}
       {profileId && (
-        <Dialog open={true} onOpenChange={() => setProfile(null)}>
-          <div className="p-20 border-2 rounded-[2.5rem] bg-zinc-50 dark:bg-zinc-900 shadow-premium text-center font-bold">
-            Viewing Profile: {profileId === 'me' ? 'Administrator' : profileId}
-          </div>
+        <Dialog open onOpenChange={(open) => !open && setProfile(null)}>
+          <ModalShell
+            title={profileId === 'me' ? 'Your profile' : 'Profile'}
+            description="Personal details, emergency contacts and connected providers."
+            icon={UserCircle}
+            size="sm"
+            sheet="auto"
+            footer={
+              <>
+                <ModalAction tone="secondary" onClick={() => setProfile(null)}>
+                  Close
+                </ModalAction>
+                <Link
+                  href="/portal/profile"
+                  className="inline-flex h-10 items-center justify-center rounded-lg bg-brand-primary px-4 text-sm font-medium text-text-light transition-colors hover:bg-brand-primary-hover"
+                >
+                  Open profile
+                </Link>
+              </>
+            }
+          >
+            <Text variant="sm" className="text-text-medium">
+              Profile details are managed on the profile page, where you can update your information and privacy choices.
+            </Text>
+          </ModalShell>
         </Dialog>
       )}
 
-      {/* 🚀 Feature: Diagnostic/Multi-Purpose Views */}
-      {view && (
-        <Dialog open={true} onOpenChange={() => setView(null)}>
-          <div className="p-10 border border-border rounded-[20px] bg-surface shadow-premium">
-            <Heading as="h5" className="font-bold mb-4">Diagnostic Review</Heading>
-            <Text className="text-foreground/60 italic">Lab records for 'View: {view}' are being retrieved from the Sinachi EHR Cloud...</Text>
-          </div>
-        </Dialog>
-      )}
-
-      {/* 🚀 Transitive Stack (One-off UI interactions) */}
       {stack.map((instance) => (
-        <Dialog
-          key={instance.id}
-          open={true}
-          onOpenChange={() => closeModal(instance.id)}
-        >
-          <StackResolver instance={instance} />
+        <Dialog key={instance.id} open onOpenChange={(open) => !open && closeModal(instance.id)}>
+          <StackResolver instance={instance} onClose={() => closeModal(instance.id)} />
         </Dialog>
       ))}
     </>
   );
 }
 
-/**
- * Maps transitive store actions to UI components.
- */
-function StackResolver({ instance }: { instance: ModalInstance }) {
+/** Maps transient store actions to dialog components. */
+function StackResolver({ instance, onClose }: { instance: ModalInstance; onClose: () => void }) {
   const { type, props, id } = instance;
+  const appointmentId = props.appointmentId as string | undefined;
 
   switch (type) {
     case 'CONFIRM_ACTION':
-      return <div className="p-10 border border-zinc-200 rounded-3xl bg-white dark:bg-zinc-900 shadow-premium">{props.title || 'Confirm Action?'}</div>;
+      return (
+        <ModalShell
+          title={String(props.title ?? 'Are you sure?')}
+          description={props.message ? String(props.message) : undefined}
+          icon={Warning}
+          iconTone="warning"
+          size="sm"
+          sheet="auto"
+          footer={
+            <>
+              <ModalAction tone="secondary" onClick={onClose}>
+                Cancel
+              </ModalAction>
+              <ModalAction
+                onClick={() => {
+                  (props.onConfirm as (() => void) | undefined)?.();
+                  onClose();
+                }}
+              >
+                {String(props.confirmLabel ?? 'Confirm')}
+              </ModalAction>
+            </>
+          }
+        />
+      );
 
     case 'ERROR_MESSAGE':
-      return <div className="p-10 border-red-500/50 border rounded-3xl bg-red-50/50 dark:bg-red-950/20 text-red-600 font-bold">{props.message || 'Unknown Error'}</div>;
+      return (
+        <ModalShell
+          title={String(props.title ?? 'Something went wrong')}
+          description={String(props.message ?? 'Please try again in a moment.')}
+          icon={WarningCircle}
+          iconTone="error"
+          size="sm"
+          sheet="auto"
+          footer={<ModalAction onClick={onClose}>OK</ModalAction>}
+        />
+      );
 
     case 'APPOINTMENT_CANCEL_CONFIRM':
-      return (
-        <AppointmentPortalModals.CancelAppointmentModal
-          instanceId={id}
-          appointmentId={props.appointmentId as string | undefined}
-          providerName={props.providerName as string | undefined}
-        />
-      );
+      return <AppointmentPortalModals.CancelAppointmentModal instanceId={id} appointmentId={appointmentId} />;
 
     case 'APPOINTMENT_SCHEDULE':
-      return (
-        <AppointmentPortalModals.AppointmentScheduleModal
-          instanceId={id}
-          appointmentId={props.appointmentId as string | undefined}
-          providerName={props.providerName as string | undefined}
-        />
-      );
+      return <AppointmentPortalModals.AppointmentScheduleModal instanceId={id} appointmentId={appointmentId} />;
+
+    case 'APPOINTMENT_JOIN':
+      return <AppointmentPortalModals.JoinVisitModal instanceId={id} appointmentId={appointmentId} />;
 
     case 'APPOINTMENT_PICK_DATE':
-      return (
-        <AppointmentPortalModals.AppointmentPickDateModal instanceId={id} />
-      );
+      return <AppointmentPortalModals.AppointmentPickDateModal instanceId={id} />;
 
     case 'APPOINTMENT_PICK_TIME':
-      return (
-        <AppointmentPortalModals.AppointmentPickTimeModal
-          instanceId={id}
-          providerName={props.providerName as string | undefined}
-        />
-      );
+      return <AppointmentPortalModals.AppointmentPickTimeModal instanceId={id} providerName={props.providerName as string | undefined} />;
 
     default:
-      console.warn(`[StackResolver] Unknown modal type: ${type}`);
       return null;
   }
 }

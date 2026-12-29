@@ -1,4 +1,49 @@
+'use client';
+
+import * as React from 'react';
 import { isPersona, PERSONAS, type Persona, type Profile } from '@/types/portal';
+
+/** The signed-in user's workspaces, provided by the server portal layout. */
+export interface PortalSession {
+  name: string;
+  email: string;
+  allowedPersonas: Persona[];
+  profiles: Profile[];
+}
+
+const PortalSessionContext = React.createContext<PortalSession | null>(null);
+
+export function PortalSessionProvider({ session, children }: { session: PortalSession; children: React.ReactNode }) {
+  return React.createElement(PortalSessionContext.Provider, { value: session }, children);
+}
+
+export function usePortalSession(): PortalSession | null {
+  return React.useContext(PortalSessionContext);
+}
+
+/** Workspaces the signed-in user can open (falls back to the dev list outside the portal). */
+export function useAllowedPersonas(): Persona[] {
+  const session = usePortalSession();
+  return session?.allowedPersonas ?? getAllowedPersonas();
+}
+
+export function useAllowedProfiles(): Profile[] {
+  const session = usePortalSession();
+  return session?.profiles ?? getAllowedProfiles();
+}
+
+/** Display name for a workspace, e.g. "Dr. Damian Lewis" for the doctor profile. */
+export function useDisplayName(persona: Persona): string {
+  const profile = useProfileByPersona(persona);
+  const session = usePortalSession();
+  return profile?.displayName ?? session?.name ?? DEV_PROFILES[persona].displayName;
+}
+
+export function useProfileByPersona(persona: Persona | null | undefined): Profile | null {
+  const profiles = useAllowedProfiles();
+  if (!persona) return null;
+  return profiles.find((p) => p.persona === persona) ?? null;
+}
 
 /**
  * Comma-separated list in NEXT_PUBLIC_DEV_PERSONAS (e.g. "patient,doctor").

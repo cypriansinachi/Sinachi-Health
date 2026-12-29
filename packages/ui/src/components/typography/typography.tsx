@@ -15,17 +15,17 @@ type TextVariant = 'display' | 'lg' | 'md' | 'sm' | 'xs' | 'label' | 'caption' |
 export interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
   as?: HeadingLevel;
   size?: HeadingSize;
-  weight?: 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black';
+  weight?: 'normal' | 'medium' | 'semibold';
   color?: string;
   children: React.ReactNode;
 }
 
 const headingSizes: Record<HeadingSize, string> = {
-  '1': "text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight",
-  '2': "text-3xl md:text-4xl font-bold tracking-tight",
-  '3': "text-2xl md:text-3xl font-bold tracking-tight",
-  '4': "text-xl md:text-2xl font-semibold",
-  '5': "text-lg md:text-xl font-semibold",
+  '1': "text-4xl md:text-5xl font-semibold tracking-tight",
+  '2': "text-2xl md:text-3xl font-semibold tracking-tight",
+  '3': "text-xl md:text-2xl font-semibold tracking-tight",
+  '4': "text-lg md:text-xl font-semibold",
+  '5': "text-base md:text-lg font-semibold",
   '6': "text-base font-semibold",
 };
 
@@ -57,18 +57,18 @@ Heading.displayName = 'Heading';
 export interface TextProps extends React.HTMLAttributes<HTMLElement> {
   as?: TextTag;
   variant?: TextVariant;
-  weight?: 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black';
+  weight?: 'normal' | 'medium' | 'semibold';
   color?: string;
   children: React.ReactNode;
 }
 
 const textVariants: Record<TextVariant, string> = {
-  'display': "text-2xl md:text-3xl font-bold tracking-tight text-foreground",
+  'display': "text-2xl md:text-3xl font-semibold tracking-tight text-foreground",
   'lg': "text-lg md:text-xl text-text-medium",
   'md': "text-base text-text-medium",
   'sm': "text-sm text-text-medium",
   'xs': "text-xs text-text-medium",
-  'label': "text-lg font-bold text-foreground",
+  'label': "text-base font-semibold text-foreground",
   'caption': "text-xs font-medium text-text-muted",
   'micro': "text-micro",
   'muted': "text-sm text-text-muted",

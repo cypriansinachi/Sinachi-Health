@@ -1,6 +1,7 @@
 import type { Persona, Profile } from '@/types/portal';
-import { PERSONAS } from '@/types/portal';
-import { cookies } from 'next/headers';
+import { isPersona, PERSONAS } from '@/types/portal';
+import { cache } from 'react';
+import { gatewayMe, getSessionToken, type GatewayUser } from '@/lib/gateway/server';
 
 export interface PortalUser {
   id: string;
@@ -12,26 +13,43 @@ export interface PortalUser {
 }
 
 /**
- * Derive the authenticated user and their allowed workspaces from the session.
+ * The signed-in user and their workspaces, from the API gateway session.
  *
- * Today: reads a dev cookie / env-var and returns a mock user.
- * Tomorrow: decode a JWT / call an auth service to produce real claims.
- * The caller does not need to change when the source of truth switches.
+ * The session cookie holds the gateway JWT set at sign-in; `/auth/me` resolves it.
+ * In development, a missing session (or an unreachable gateway) falls back to the
+ * demo user so the portal still opens without the backend running.
  */
-export async function getPortalUser(): Promise<PortalUser | null> {
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get('session')?.value;
+export const getPortalUser = cache(async (): Promise<PortalUser | null> => {
+  const isDev = process.env.NODE_ENV === 'development';
+  const token = await getSessionToken();
+  if (!token) return isDev ? getDevUser() : null;
 
-  if (process.env.NODE_ENV === 'development' && !sessionToken) {
-    return getDevUser();
-  }
+  const user = await gatewayMe(token);
+  if (user) return fromGatewayUser(user);
+  return isDev ? getDevUser() : null;
+});
 
-  if (!sessionToken) return null;
-
-  // TODO: Replace with real session decoding / auth-service call.
-  // const claims = await verifySession(sessionToken);
-  // return mapClaimsToPortalUser(claims);
-  return getDevUser();
+function fromGatewayUser(user: GatewayUser): PortalUser {
+  const allowedPersonas = user.personas.filter(isPersona);
+  const profiles: Profile[] = user.profiles
+    .filter((p) => isPersona(p.persona))
+    .map((p) => ({
+      id: p.id,
+      persona: p.persona as Persona,
+      displayName: p.displayName,
+      typeLabel: p.typeLabel,
+      avatarUrl: p.avatarUrl,
+      initials: p.initials,
+      ...(p.isPrimary ? { isPrimary: true } : {}),
+    }));
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    avatarLabel: user.initials,
+    allowedPersonas: allowedPersonas.length ? allowedPersonas : ['patient'],
+    profiles,
+  };
 }
 
 function getDevUser(): PortalUser {

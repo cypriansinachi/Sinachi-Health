@@ -1,14 +1,13 @@
-"use client";
+'use client';
 
-import { WarningCircle } from "@phosphor-icons/react";
-import {
-  Button,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@sinachi/ui";
-import { useModalStore } from "@/store/modalStore";
+import { useId, useState } from 'react';
+import { CalendarX, CheckCircle } from '@phosphor-icons/react';
+import { HStack, Text, VStack } from '@sinachi/ui';
+import { useModalStore } from '@/store/modalStore';
+import { cancelReasons } from '@/lib/mocks/appointments-board';
+import { findAppointment, modeForAppointment, useAppointmentsStore } from '@/components/portal/appointments/appointments-store';
+import { ModalAction, ModalResult, ModalShell } from '../ModalShell';
+import { AppointmentSummary, ChoicePill, FieldGroup, FieldLabel, NotFoundBody, textareaClass } from './parts';
 
 export interface CancelAppointmentModalProps {
   instanceId: string;
@@ -16,64 +15,98 @@ export interface CancelAppointmentModalProps {
   providerName?: string;
 }
 
-export function CancelAppointmentModal({
-  instanceId,
-  providerName,
-}: CancelAppointmentModalProps) {
+export function CancelAppointmentModal({ instanceId, appointmentId }: CancelAppointmentModalProps) {
   const closeModal = useModalStore((s) => s.closeModal);
+  const appointment = useAppointmentsStore((s) => (appointmentId ? findAppointment(s, appointmentId) : null));
+  const cancel = useAppointmentsStore((s) => s.cancel);
+  const [reason, setReason] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [done, setDone] = useState(false);
+  const noteId = useId();
+  const reasonsId = useId();
+  const close = () => closeModal(instanceId);
 
-  const handleConfirm = () => {
-    closeModal(instanceId);
+  if (!appointment) {
+    return (
+      <ModalShell title="Appointment not found" icon={CalendarX} iconTone="neutral" size="sm" sheet="auto" footer={<ModalAction onClick={close}>Close</ModalAction>}>
+        <NotFoundBody />
+      </ModalShell>
+    );
+  }
+
+  const isDoctor = modeForAppointment(appointment.id) === 'doctor';
+
+  if (done) {
+    return (
+      <ModalShell title="Appointment cancelled" size="sm" sheet="auto" footer={<ModalAction onClick={close}>Done</ModalAction>}>
+        <ModalResult icon={CheckCircle} title={`${appointment.title} is cancelled`}>
+          {isDoctor
+            ? `${appointment.counterpart.name} has been notified and the slot is free again.`
+            : `We have let ${appointment.counterpart.name} know. You can book a new visit any time.`}
+        </ModalResult>
+      </ModalShell>
+    );
+  }
+
+  const confirm = () => {
+    if (!reason) return;
+    cancel(appointment.id, reason === 'Something else' && note.trim() ? note.trim() : reason);
+    setDone(true);
   };
 
   return (
-    <DialogContent className="max-w-md border-border bg-surface shadow-premium sm:rounded-2xl">
-      <div className="flex flex-col items-center px-1 pt-1 text-center">
-        <div
-          className="mb-5 flex size-16 items-center justify-center rounded-full bg-warning/15 text-warning ring-4 ring-warning/10"
-          aria-hidden
-        >
-          <WarningCircle className="size-9" weight="fill" />
-        </div>
-        <DialogHeader className="w-full space-y-2 text-center sm:text-center">
-          <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
+    <ModalShell
+      title="Cancel this appointment?"
+      description={
+        isDoctor
+          ? 'The patient is notified straight away and the slot is released.'
+          : 'Cancelling more than 24 hours before the visit is free. Your provider is notified straight away.'
+      }
+      icon={CalendarX}
+      iconTone="error"
+      size="md"
+      footer={
+        <>
+          <ModalAction tone="secondary" onClick={close}>
+            Keep appointment
+          </ModalAction>
+          <ModalAction tone="danger" disabled={!reason} onClick={confirm}>
             Cancel appointment
-          </DialogTitle>
-          <DialogDescription className="text-balance text-sm text-text-muted">
-            Are you sure you want to cancel
-            {providerName ? (
-              <>
-                {" "}
-                your visit with{" "}
-                <span className="font-semibold text-foreground">
-                  {providerName}
-                </span>
-              </>
-            ) : (
-              " this appointment"
-            )}
-            ? This cannot be undone from here.
-          </DialogDescription>
-        </DialogHeader>
-      </div>
-      <div className="mt-6 flex flex-col gap-2.5">
-        <Button
-          type="button"
-          variant="primary"
-          className="h-12 w-full rounded-xl border-0 bg-error font-bold text-text-light shadow-sm hover:opacity-95"
-          onClick={handleConfirm}
-        >
-          Yes, cancel appointment
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          className="h-12 w-full rounded-xl font-bold"
-          onClick={() => closeModal(instanceId)}
-        >
-          Keep appointment
-        </Button>
-      </div>
-    </DialogContent>
+          </ModalAction>
+        </>
+      }
+    >
+      <VStack gap={6}>
+        <AppointmentSummary appointment={appointment} />
+
+        <FieldGroup id={reasonsId} label="Reason for cancelling" hint="Required">
+          <HStack gap={2} wrap="wrap" role="radiogroup" aria-labelledby={reasonsId}>
+            {cancelReasons.map((option) => (
+              <ChoicePill key={option} selected={reason === option} onSelect={() => setReason(option)}>
+                {option}
+              </ChoicePill>
+            ))}
+          </HStack>
+        </FieldGroup>
+
+        <VStack gap={2}>
+          <FieldLabel htmlFor={noteId} hint="Optional">
+            Note for {isDoctor ? 'the patient' : 'your provider'}
+          </FieldLabel>
+          <textarea
+            id={noteId}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder={isDoctor ? 'e.g. I am away at a conference — please rebook for next week.' : 'e.g. I will rebook once I am back in Lagos.'}
+            className={textareaClass}
+          />
+          {!reason && (
+            <Text variant="caption" className="text-text-muted">
+              Choose a reason to continue.
+            </Text>
+          )}
+        </VStack>
+      </VStack>
+    </ModalShell>
   );
 }

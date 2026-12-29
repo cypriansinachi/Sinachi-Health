@@ -20,28 +20,29 @@ interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
   ({ className, variant = "brand", children, ...props }, ref) => {
     const variants = {
-      brand: "bg-brand-primary/10 text-brand-primary border-brand-primary/20",
-      secondary: "bg-brand-secondary/10 text-brand-secondary border-brand-secondary/20",
-      accent: "bg-brand-accent/10 text-brand-accent border-brand-accent/20",
-      success: "bg-success/10 text-success border-success/20",
-      error: "bg-error/10 text-error border-error/20",
-      warning: "bg-warning/10 text-warning border-warning/20",
-      info: "bg-info/10 text-info border-info/20",
-      outline: "bg-transparent text-text-muted border-border/40",
+      brand: "bg-brand-primary/10 text-brand-primary",
+      secondary: "bg-brand-secondary/20 text-text-medium",
+      accent: "bg-brand-accent/10 text-brand-accent",
+      success: "bg-success/10 text-success",
+      error: "bg-error/10 text-error",
+      warning: "bg-warning/15 text-text-medium",
+      info: "bg-info/10 text-info",
+      outline: "bg-surface-muted text-text-muted",
     }
 
     return (
       <Box
         ref={ref}
-        as="div"
+        as="span"
         className={cn(
-          "inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors",
+          "inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs font-medium leading-5 whitespace-nowrap",
           variants[variant],
           className
         )}
         {...props}
       >
-        <Text variant="micro" className="font-black tracking-widest">{children}</Text>
+        {variant === "warning" && <span aria-hidden className="size-1.5 rounded-full bg-warning" />}
+        {children}
       </Box>
     )
   }

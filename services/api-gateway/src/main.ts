@@ -1,31 +1,36 @@
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe, Logger } from '@nestjs/common';
 
 async function bootstrap() {
   const logger = new Logger('APIGateway');
   const app = await NestFactory.create(AppModule);
 
-  // Enable CORS for frontend communication
-  app.enableCors();
+  const origins = (
+    process.env.CORS_ORIGINS ?? 'http://localhost:3000,http://localhost:5174'
+  )
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  app.enableCors({ origin: origins, credentials: true });
 
-  // Set a global prefix for your routes (e.g. /api/users)
   app.setGlobalPrefix('api');
 
-  // Enable graceful shutdown (SIGINT/SIGTERM) for Kubernetes/Docker container lifecycle
+  // Graceful shutdown (SIGINT/SIGTERM) also closes the database connection.
   app.enableShutdownHooks();
 
-  // Enable robust global validation using DTOs
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true, // Strips away unspecified properties in your DTOs
-      forbidNonWhitelisted: true, // Throws error if payload has Extra fields
-      transform: true, // Auto-transforms payloads to your DTO classes
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
     }),
   );
 
-  const port = process.env.PORT ?? 3000;
+  const port = Number(process.env.PORT ?? 4000);
   await app.listen(port);
-  logger.log(`🚀 API Gateway is running on: http://localhost:${port}/api`);
+  logger.log(
+    `API Gateway listening on http://localhost:${port}/api (CORS: ${origins.join(', ')})`,
+  );
 }
-bootstrap();
+void bootstrap();

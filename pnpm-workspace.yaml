@@ -2,3 +2,9 @@ packages:
   - 'apps/*'
   - 'services/*'
   - 'packages/*'
+
+# Native/postinstall builds allowed by pnpm 10 (api-gateway: Prisma + SQLite driver).
+onlyBuiltDependencies:
+  - better-sqlite3
+  - '@prisma/engines'
+  - prisma

@@ -169,6 +169,22 @@ Every data loader returns an `AsyncResult<T>` envelope with five possible states
 
 Patient UI is split under [`components/portal/patient/`](components/portal/patient/) with typed mock data. The route file mounts [`PatientHomeDashboard`](components/portal/patient/PatientHomeDashboard.tsx) which uses the async data loading seam with loading/error/empty/denied states.
 
+## Layout & design conventions
+
+Pages are composed from two layers:
+
+1. **`@sinachi/ui` layout primitives** ([`packages/ui/src/components/layout.tsx`](../../packages/ui/src/components/layout.tsx)): `VStack`/`Stack` (column), `HStack` (row, already `align="center"`), `Flex`, `Grid`, `Box`, `Container`.
+2. **Portal Kit** ([`components/portal/shared/PortalKit.tsx`](components/portal/shared/PortalKit.tsx)): `PortalPage`, `PageHeader`, `SectionCard`, `StatGrid`/`StatCard`, `StatusBadge`, `ProgressBar`, `ListGroup`/`ListRow`, `FilterPills`, `Avatar`, `EmptyHint`.
+
+Rules:
+
+- No raw `<div className="flex …">` / `grid` containers. ESLint enforces this (`no-restricted-syntax` in [`eslint.config.mjs`](eslint.config.mjs)).
+- Spacing goes through props: `gap={4}`, `p={{ initial: 4, lg: 6 }}`, `px`, `py`, `mt`, … — not `gap-*` / `p-*` classes on primitives.
+- Don't pass `align="center"` to `HStack` (it is the default). Use `Flex` for rows that should not be vertically centred, or `HStack align="start"`.
+- Interactive containers keep native semantics with `asChild`: `<HStack asChild gap={2}><button type="button">…</button></HStack>`.
+- Colours only via theme tokens (`brand-primary`, `surface`, `surface-muted`, `border`, `text-muted`, `success`/`warning`/`error`/`info`), so dark mode works. Tokens live in [`packages/ui/src/theme.css`](../../packages/ui/src/theme.css).
+- Custom font sizes (`text-micro`, `text-2xs`, `text-9xs`) are registered with `tailwind-merge` in `packages/ui/src/lib/utils.ts`; add any new custom scale values there too, or `cn()` will drop them.
+
 ## Testing
 
 Tests live in `tests/` and run with Vitest:

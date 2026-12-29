@@ -37,7 +37,11 @@ export function portalGuard(
   }
 
   const secondSegment = rest[1];
-  if (!secondSegment) return null;
+  if (!secondSegment) {
+    // /portal → the first workspace this user can open.
+    const first = getAllowedPersonasFromRequest(request)[0] ?? 'patient';
+    return NextResponse.redirect(new URL(`/${locale}/portal/${first}`, request.url));
+  }
 
   if (isSharedPortalSegment(secondSegment)) return null;
 
@@ -69,12 +73,15 @@ function checkAuthenticated(request: NextRequest): boolean {
 }
 
 /**
- * Extract allowed personas from the request.
- *
- * Today: reads from the dev env var.
- * Tomorrow: decode from JWT claims baked into the session cookie.
+ * Allowed personas for routing. With a gateway session, they come from the JWT's
+ * `personas` claim. The claim is only decoded here, not verified: it steers navigation,
+ * and the gateway verifies the token on every API call. Without a session (local
+ * development), the dev env var decides.
  */
-function getAllowedPersonasFromRequest(_request: NextRequest): Persona[] {
+function getAllowedPersonasFromRequest(request: NextRequest): Persona[] {
+  const claimed = personasFromToken(request.cookies.get('session')?.value);
+  if (claimed) return claimed;
+
   const raw = process.env.NEXT_PUBLIC_DEV_PERSONAS;
   if (!raw?.trim()) return [...PERSONAS];
   const parsed = raw
@@ -82,4 +89,19 @@ function getAllowedPersonasFromRequest(_request: NextRequest): Persona[] {
     .map((s) => s.trim())
     .filter((s): s is Persona => (PERSONAS as readonly string[]).includes(s));
   return parsed.length ? parsed : [...PERSONAS];
+}
+
+function personasFromToken(token: string | undefined): Persona[] | null {
+  const part = token?.split('.')[1];
+  if (!part) return null;
+  try {
+    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+    const claims = JSON.parse(json) as { personas?: unknown; exp?: number };
+    if (claims.exp && claims.exp * 1000 < Date.now()) return null;
+    if (!Array.isArray(claims.personas)) return null;
+    const personas = claims.personas.filter((p): p is Persona => typeof p === 'string' && isPersona(p));
+    return personas.length ? personas : null;
+  } catch {
+    return null;
+  }
 }

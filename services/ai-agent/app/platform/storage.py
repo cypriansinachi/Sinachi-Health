@@ -2,15 +2,17 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from threading import Lock
 from typing import Any
 from uuid import uuid4
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import HTTPException, status
 
 from app.core.config import BASE_DIR, Settings, get_settings
+from app.platform import gateway
 
 
 class JsonDataStore:
@@ -47,15 +49,21 @@ class JsonDataStore:
             )
 
         patient_id = patient["id"]
+        tz = _zone(self.settings.timezone)
+        # The portal's saved appointments when a gateway session came with the request.
+        live_appointments = gateway.patient_appointments(patient_id)
         return {
             "patient": patient,
             "appointments": _sort_appointments_for_timeline(
-                [
-                    record
+                live_appointments
+                if live_appointments is not None
+                else [
+                    _resolve_relative_datetime(record, tz)
                     for record in db["appointments"]
                     if record["patientId"] == patient_id
                 ],
             ),
+            "vitals": [record for record in db.get("vitals", []) if record.get("patientId") == patient_id],
             "diagnoses": [
                 record for record in db["diagnoses"] if record["patientId"] == patient_id
             ],
@@ -75,7 +83,7 @@ class JsonDataStore:
             ),
             "providers": db.get("providers", []),
             "medicalRecords": [
-                record
+                _resolve_relative_date(record, tz)
                 for record in db.get("medicalRecords", [])
                 if record["patientId"] == patient_id
             ],
@@ -93,7 +101,7 @@ class JsonDataStore:
             ],
             "notifications": _sort_notifications(
                 [
-                    record
+                    _resolve_relative_timestamp(record)
                     for record in db.get("notifications", [])
                     if record.get("userId") == user_id
                 ],
@@ -162,6 +170,18 @@ class JsonDataStore:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Patient context not found for this user",
             )
+
+        scheduled = _parse_appointment_datetime(date)
+        if scheduled is not None:
+            saved = gateway.request_appointment(
+                patient_id=patient["id"],
+                specialist=specialist,
+                department=department,
+                when=scheduled,
+                summary=summary,
+            )
+            if saved is not None:
+                return saved
 
         appointment = {
             "id": f"appt_{uuid4().hex[:10]}",
@@ -292,6 +312,37 @@ class JsonDataStore:
         data.setdefault("conversations", [])
         data.setdefault("livekitSessions", [])
         _sanitize_saved_conversations(data)
+
+
+def _zone(name: str) -> ZoneInfo | timezone:
+    try:
+        return ZoneInfo(name)
+    except ZoneInfoNotFoundError:
+        return timezone.utc
+
+
+def _resolve_relative_datetime(record: dict[str, Any], tz: ZoneInfo | timezone) -> dict[str, Any]:
+    """Seed appointments use `dayOffset` + `time` so the demo stays current on any day."""
+    if record.get("date") or "dayOffset" not in record:
+        return record
+    hour, minute = (int(part) for part in str(record.get("time", "09:00")).split(":")[:2])
+    local_day = datetime.now(tz).date() + timedelta(days=int(record["dayOffset"]))
+    local_dt = datetime(local_day.year, local_day.month, local_day.day, hour, minute, tzinfo=tz)
+    return {**record, "date": local_dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")}
+
+
+def _resolve_relative_date(record: dict[str, Any], tz: ZoneInfo | timezone) -> dict[str, Any]:
+    if record.get("date") or "dayOffset" not in record:
+        return record
+    day = datetime.now(tz).date() + timedelta(days=int(record["dayOffset"]))
+    return {**record, "date": day.isoformat()}
+
+
+def _resolve_relative_timestamp(record: dict[str, Any]) -> dict[str, Any]:
+    if record.get("createdAt") or "minutesAgo" not in record:
+        return record
+    created = datetime.now(timezone.utc) - timedelta(minutes=int(record["minutesAgo"]))
+    return {**record, "createdAt": created.isoformat()}
 
 
 def _sort_appointments_for_timeline(records: list[dict[str, Any]]) -> list[dict[str, Any]]:

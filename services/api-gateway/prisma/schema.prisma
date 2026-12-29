@@ -1,0 +1,401 @@
+// Sinachi Health data model.
+//
+// Runs on SQLite locally (no Docker, no Postgres). To move to Postgres:
+//   1. change `provider` below to "postgresql",
+//   2. point DATABASE_URL at the server (postgresql://...),
+//   3. `pnpm add @prisma/adapter-pg` (PrismaService picks the adapter from the URL),
+//   4. delete prisma/migrations and run `pnpm db:setup` to create Postgres migrations.
+//
+// JSON-ish fields are stored as `String` holding JSON, so the same schema works on
+// both databases. Enum-like fields are `String` with the allowed values noted.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  /// patient | doctor | admin
+  role         String
+  /// JSON Profile[] (apps/client/types/portal.ts) — the workspaces this person can switch between.
+  personas     String    @default("[]")
+  initials     String
+  avatarUrl    String?
+  phone        String?
+  /// Backoffice team role for admins: Owner | Admin | Reviewer | Finance | Read only
+  teamRole     String?
+  lastActiveAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  patientProfile      PatientProfile?
+  provider            Provider?
+  settings            UserSettings?
+  notifications       Notification[]
+  patientAppointments Appointment[]    @relation("PatientAppointments")
+  doctorAppointments  Appointment[]    @relation("DoctorAppointments")
+  orders              Order[]
+  ownedOptions        BookableOption[] @relation("OptionOwner")
+  patientOptions      BookableOption[] @relation("OptionPatient")
+  auditLogs           AuditLog[]
+}
+
+model PatientProfile {
+  id                String    @id @default(cuid())
+  userId            String?   @unique
+  user              User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName          String
+  email             String?
+  avatarUrl         String?
+  /// YYYY-MM-DD
+  dateOfBirth       String?
+  heightCm          Int?
+  /// F | M
+  sex               String?
+  mrn               String?
+  city              String
+  phone             String
+  /// Basic | Family | Premium | Corporate
+  plan              String
+  lastVisit         DateTime?
+  /// active | inactive
+  status            String    @default("active")
+  /// JSON Condition[]
+  conditions        String    @default("[]")
+  /// JSON string[]
+  allergies         String    @default("[]")
+  /// JSON CareProgramme[]
+  carePlan          String    @default("[]")
+  /// JSON Record<string, DiagnosticResult>
+  diagnosticResults String    @default("{}")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  prescriptions  Prescription[]
+  refillRequests RefillRequest[]
+  labResults     LabResult[]
+  healthMetrics  HealthMetric[]
+}
+
+model Provider {
+  id              String       @id @default(cuid())
+  /// Set when the provider is also a login (e.g. Dr. Damian Lewis).
+  userId          String?      @unique
+  user            User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  applicationId   String?      @unique
+  application     Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  name            String
+  /// doctor | hospital | pharmacy | diagnostic
+  type            String
+  /// Specialty for doctors, service line for facilities (admin "detail").
+  detail          String
+  city            String
+  /// pending | active | suspended
+  status          String       @default("active")
+  rating          Float        @default(0)
+  reviews         Int          @default(0)
+  joinedAt        DateTime     @default(now())
+  volume30d       Int          @default(0)
+  email           String
+  /// Display order; newly onboarded providers get a lower number so they list first.
+  listOrder       Int          @default(0)
+
+  // Patient-facing directory fields (apps/client/lib/mocks/patient-resources.ts).
+  specialty       String?
+  facility        String?
+  area            String?
+  address         String?
+  distanceKm      Float?
+  nextSlot        String?
+  nextSlotInHours Int?
+  hours           String?
+  /// JSON string[]
+  languages       String       @default("[]")
+  /// JSON string[]
+  hmos            String       @default("[]")
+  fee             Int?
+  telehealth      Boolean      @default(false)
+  verified        Boolean      @default(false)
+  about           String?
+  /// JSON string[]
+  services        String       @default("[]")
+  yearsExperience Int?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  appointments    Appointment[]
+  bookableOptions BookableOption[]
+}
+
+model Application {
+  id          String    @id
+  name        String
+  /// doctor | hospital | pharmacy | diagnostic
+  type        String
+  detail      String
+  city        String
+  contactName String
+  email       String
+  submittedAt DateTime
+  /// pending | info_requested | approved | rejected
+  status      String    @default("pending")
+  /// JSON ApplicationDocument[]
+  documents   String    @default("[]")
+  note        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  provider    Provider?
+}
+
+model Appointment {
+  id              String    @id @default(cuid())
+  patientUserId   String?
+  patient         User?     @relation("PatientAppointments", fields: [patientUserId], references: [id], onDelete: SetNull)
+  doctorUserId    String?
+  doctor          User?     @relation("DoctorAppointments", fields: [doctorUserId], references: [id], onDelete: SetNull)
+  providerId      String?
+  provider        Provider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  title           String
+  description     String
+  /// requested | upcoming | in_progress | completed | cancelled
+  status          String
+  statusNote      String
+  /// in_person | video
+  visitMode       String
+  /// YYYY-MM-DD (plain strings, like the client mocks)
+  date            String
+  /// HH:MM, null while the provider has not offered a slot
+  time            String?
+  durationMinutes Int
+  /// Counterpart shown to the doctor.
+  patientName     String
+  patientSubtitle String
+  /// Counterpart shown to the patient.
+  providerName    String
+  providerSubtitle String
+  careSetting     String
+  /// Facility name (dashboard `location`).
+  location        String?
+  /// Street address (dashboard `address`); the board shows "location, address".
+  address         String?
+  meetingUrl      String?
+  prepNote        String?
+  /// JSON string[]
+  attachments     String    @default("[]")
+  cancelReason    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([patientUserId])
+  @@index([doctorUserId])
+}
+
+model BookableOption {
+  id            String    @id @default(cuid())
+  /// provider (a patient books with it) | patient (a doctor schedules them)
+  kind          String
+  /// For kind=patient: the doctor whose panel this patient is on.
+  ownerUserId   String?
+  owner         User?     @relation("OptionOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  /// For kind=provider: the provider record (its userId receives booking notifications).
+  providerId    String?
+  provider      Provider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  /// For kind=patient: the patient's login, when they have one.
+  patientUserId String?
+  patientUser   User?     @relation("OptionPatient", fields: [patientUserId], references: [id], onDelete: SetNull)
+  name          String
+  subtitle      String
+  careSetting   String
+  /// JSON VisitMode[]
+  modes         String    @default("[]")
+  location      String?
+  fee           Int       @default(0)
+  nextAvailable String
+  sortOrder     Int       @default(0)
+}
+
+model Prescription {
+  id             String          @id @default(cuid())
+  patientId      String
+  patient        PatientProfile  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  name           String
+  instruction    String
+  purpose        String?
+  /// JSON { morning, afternoon, evening }
+  schedule       String
+  /// JSON MedicationDose[]
+  doses          String          @default("[]")
+  supplyDays     Int?
+  prescriber     String?
+  sortOrder      Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  refillRequests RefillRequest[]
+}
+
+model RefillRequest {
+  id             String         @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription   @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  /// requested | approved | dispensed | declined
+  status         String         @default("requested")
+  pharmacy       String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([prescriptionId])
+}
+
+model LabResult {
+  id        String         @id @default(cuid())
+  patientId String
+  patient   PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  title     String
+  summary   String
+  takenAt   DateTime
+  /// normal | borderline | abnormal | improving
+  status    String
+  orderedBy String
+  createdAt DateTime       @default(now())
+}
+
+/// A vital / health metric with its trend series (HealthMetric in apps/client/lib/portal/types.ts).
+model HealthMetric {
+  id              String         @id @default(cuid())
+  patientId       String
+  patient         PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  /// Client-facing id, e.g. "bp"
+  key             String
+  /// bloodPressure | heartRate | glucose | spo2 | weight
+  kind            String?
+  label           String
+  value           String
+  unit            String
+  /// normal | good | low | high | critical
+  status          String
+  iconKey         String
+  measuredAt      DateTime?
+  source          String?
+  /// JSON Record<'7d'|'30d'|'90d', number[]>
+  series          String?
+  secondarySeries String?
+  sortOrder       Int            @default(0)
+  updatedAt       DateTime       @updatedAt
+
+  @@unique([patientId, key])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  /// Owner for audience=user; null for the shared admin inbox.
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// user | admin
+  audience  String   @default("user")
+  title     String
+  body      String
+  /// Client tone: appointment | care | marketplace | message | system
+  tone      String?
+  /// Admin section: verifications | transactions | system | providers
+  section   String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([audience])
+}
+
+model Product {
+  id                   String   @id
+  name                 String
+  category             String
+  price                Int
+  currency             String   @default("NGN")
+  icon                 String
+  pack                 String
+  description          String
+  howToUse             String
+  seller               String
+  rating               Float
+  reviews              Int
+  stock                Int
+  /// JSON string[]
+  tags                 String   @default("[]")
+  /// JSON string[]
+  careGoals            String   @default("[]")
+  pharmacistReview     Boolean  @default(false)
+  requiresPrescription Boolean  @default(false)
+  delivery             String
+  sortOrder            Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Order {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// JSON [{ productId, name, qty, unitPrice, lineTotal }]
+  items       String
+  total       Int
+  currency    String       @default("NGN")
+  /// placed | delivered | cancelled
+  status      String       @default("placed")
+  createdAt   DateTime     @default(now())
+  transaction Transaction?
+}
+
+model Transaction {
+  id            String   @id
+  /// consultation | pharmacy | lab
+  kind          String
+  patientName   String
+  providerName  String
+  amount        Int
+  /// Card | Bank transfer | USSD | HMO
+  method        String
+  /// settled | pending | refunded | flagged
+  status        String
+  flagReason    String?
+  reviewed      Boolean  @default(false)
+  orderId       String?  @unique
+  order         Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id
+  actorName   String
+  actorUserId String?
+  actor       User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  action      String
+  target      String
+  createdAt   DateTime @default(now())
+}
+
+model UserSettings {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// JSON settings object, merged over role defaults on read.
+  data      String   @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+/// Historical weekly consultation totals (admin overview chart). The live week
+/// adds appointments from the Appointment table on top.
+model WeeklyConsultationStat {
+  /// Monday 00:00 (Africa/Lagos) that starts the week.
+  weekOf        DateTime @id
+  consultations Int
+}

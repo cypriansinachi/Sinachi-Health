@@ -4,7 +4,8 @@ export interface PortalNotification {
   id: string;
   title: string;
   body: string;
-  createdAt: string;
+  /** Minutes before "now". Rendered relatively, so the demo never looks stale. */
+  minutesAgo: number;
   tone: PortalNotificationTone;
   read: boolean;
 }
@@ -12,42 +13,52 @@ export interface PortalNotification {
 export const portalNotifications: PortalNotification[] = [
   {
     id: 'notif-appointment-reminder',
-    title: 'Appointment reminder',
-    body: 'Your cardiology follow-up with Dr. Damian Lewis starts today at 6:00 PM.',
-    createdAt: '2026-06-17T08:15:00+01:00',
+    title: 'Appointment today',
+    body: 'Blood pressure review with Dr. Damian Lewis at 4:30 PM.',
+    minutesAgo: 25,
     tone: 'appointment',
+    read: false,
+  },
+  {
+    id: 'notif-refill',
+    title: 'Refill due soon',
+    body: 'Atorvastatin has about 4 days left. Request a refill from Sinachi Pharmacy.',
+    minutesAgo: 140,
+    tone: 'care',
     read: false,
   },
   {
     id: 'notif-lab-reviewed',
     title: 'Lab result reviewed',
-    body: 'Sinachi AI found a new care insight from your latest glucose trend.',
-    createdAt: '2026-06-17T06:40:00+01:00',
+    body: 'Dr. Michael Chen reviewed your HbA1c. It is in the prediabetes range.',
+    minutesAgo: 60 * 20,
     tone: 'care',
-    read: false,
-  },
-  {
-    id: 'notif-care-market',
-    title: 'Care Market update',
-    body: 'Your pharmacist has confirmed availability for the recommended wellness bundle.',
-    createdAt: '2026-06-16T17:20:00+01:00',
-    tone: 'marketplace',
-    read: false,
+    read: true,
   },
   {
     id: 'notif-provider-message',
-    title: 'Provider message',
-    body: 'Dr. Michael Chen added preparation notes for your metabolic follow-up.',
-    createdAt: '2026-06-16T14:05:00+01:00',
+    title: 'Message from Kemi Adeyemi',
+    body: 'Meal ideas for this week are ready ahead of your nutrition session.',
+    minutesAgo: 60 * 26,
     tone: 'message',
     read: true,
   },
   {
-    id: 'notif-security',
-    title: 'Account sign-in',
-    body: 'A new session was started from your patient portal workspace.',
-    createdAt: '2026-06-15T19:30:00+01:00',
-    tone: 'system',
+    id: 'notif-order',
+    title: 'Order delivered',
+    body: 'Your home blood pressure monitor was delivered.',
+    minutesAgo: 60 * 24 * 3,
+    tone: 'marketplace',
     read: true,
   },
 ];
+
+/** "25 min ago", "2 hr ago", "Yesterday", "3 days ago". */
+export function formatMinutesAgo(minutes: number): string {
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hr ago`;
+  const days = Math.floor(hours / 24);
+  return days === 1 ? 'Yesterday' : `${days} days ago`;
+}

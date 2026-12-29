@@ -9,7 +9,7 @@ const Card = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement> & { variant?: 'default' | 'glass' | 'outline' | 'ghost' }
 >(({ className, variant = 'default', ...props }, ref) => {
   const variants = {
-    default: "bg-card text-card-foreground shadow-premium border border-border",
+    default: "bg-card text-card-foreground border border-border",
     glass: "glass-card",
     outline: "bg-transparent border border-border",
     ghost: "bg-transparent",
@@ -19,7 +19,7 @@ const Card = React.forwardRef<
     <Box
       ref={ref}
       className={cn(
-        "rounded-2xl transition-all duration-300",
+        "rounded-xl transition-colors",
         variants[variant],
         className
       )}
